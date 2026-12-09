@@ -1,0 +1,311 @@
+# Skolni partak 0.4 - cisty soubor pro prime nahrani
+name: Skolni partak 0.4 PDF
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/skolni-v04-pdf.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Sestavit a podepsat APK
+        shell: bash
+        env:
+          ANDROID_SIGNING: ${{ secrets.ANDROID_SIGNING }}
+        run: |
+          set -euo pipefail
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          JAR="$ANDROID_HOME/platforms/android-35/android.jar"
+          test -f "$JAR"
+          test -x "$BT/aapt2"
+          test -n "$ANDROID_SIGNING" || { echo 'Chybi GitHub Secret ANDROID_SIGNING'; exit 1; }
+          SIGN_DIR="$(mktemp -d)"
+          export SIGN_DIR
+          trap 'rm -rf "$SIGN_DIR"' EXIT
+          python3 - <<'PYKEY'
+          import os, json, base64
+          from pathlib import Path
+          os.umask(0o077)
+          data=json.loads(os.environ['ANDROID_SIGNING'])
+          for field in ('key','cert'):
+              (Path(os.environ['SIGN_DIR']) / (field+'.der')).write_bytes(base64.b64decode(data[field], validate=True))
+          PYKEY
+          unset ANDROID_SIGNING
+          mkdir -p classes dex
+          cat > AndroidManifest.xml <<'XML'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android"
+            package="cz.skolnipartak.prototyp" android:versionCode="BUILD_CODE" android:versionName="0.4.BUILD_CODE">
+            <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="34" />
+            <uses-permission android:name="android.permission.INTERNET" />
+            <application android:label="Školní parťák" android:allowBackup="false" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+              <activity android:name=".MainActivity" android:exported="true">
+                <intent-filter>
+                  <action android:name="android.intent.action.MAIN"/>
+                  <category android:name="android.intent.category.LAUNCHER"/>
+                </intent-filter>
+              </activity>
+            </application>
+          </manifest>
+          XML
+          cat > MainActivity.java <<'JAVA'
+          package cz.skolnipartak.prototyp;
+          
+          import android.app.Activity;
+          import android.content.Intent;
+          import android.os.Bundle;
+          import android.widget.*;
+          import android.graphics.Color;
+          import org.json.*;
+          import java.io.*;
+          import java.net.URL;
+          import javax.net.ssl.HttpsURLConnection;
+          import java.nio.charset.StandardCharsets;
+          import java.util.HashSet;
+          
+          public class MainActivity extends Activity {
+              private static final String PACK_URL="https://github.com/bostikpet/Skolni-partak/releases/download/ucivo-6/rocnik-6.json";
+              private static final int PICK_PACK=61, MAX_BYTES=256*1024;
+              private static final String[][] ORIGINAL={
+                {"Kolik cm² je 1 dm²?","10","100","1000","100"},
+                {"Z čeho se vyrábí bronz?","Měď a cín","Železo a zinek","Měď a železo","Měď a cín"},
+                {"Jak se měří hmotnost?","Teploměrem","Pravítkem","Váhami","Váhami"},
+                {"Kdo budoval oppida?","Keltové","Vikingové","Slované","Keltové"},
+                {"Kolik stěn má krychle?","4","6","8","6"}
+              };
+              private static final class Pack {
+                  final int revision; final String title; final String json; final String[][] questions;
+                  Pack(int r,String t,String j,String[][] q){revision=r;title=t;json=j;questions=q;}
+              }
+              private Pack pack;
+              private String[][] active=ORIGINAL;
+              private int i=0,score=0,quizRevision=0;
+              private boolean loading=false;
+              private String status="";
+              private LinearLayout panel;
+              @Override public void onCreate(Bundle b){super.onCreate(b);try{String raw=getPreferences(0).getString("pack6",null);if(raw!=null)pack=parse(raw);}catch(Exception e){status="Uložený balíček se nepodařilo načíst. Importuj jej znovu.";}home();}
+              String version(){try{return getPackageManager().getPackageInfo(getPackageName(),0).versionName;}catch(Exception e){return "0.4";}}
+              int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
+              void base(){ScrollView s=new ScrollView(this);panel=new LinearLayout(this);panel.setOrientation(1);panel.setPadding(dp(20),dp(24),dp(20),dp(24));panel.setBackgroundColor(Color.rgb(242,249,245));s.addView(panel);setContentView(s);text("Školní parťák • "+version(),24);}
+              void text(String v,int size){TextView t=new TextView(this);t.setText(v);t.setTextSize(size);t.setTextColor(Color.rgb(23,54,43));t.setPadding(0,dp(10),0,dp(10));panel.addView(t);}
+              void button(String v,Runnable r){Button b=new Button(this);b.setText(v);b.setAllCaps(false);b.setEnabled(!loading);b.setOnClickListener(w->r.run());panel.addView(b);}
+              void home(){base();text("Zkušební kvíz – 5 otázek",20);text("Poslední výsledek: "+getPreferences(0).getString("score","zatím žádný"),16);button("Spustit původní kvíz",()->start(ORIGINAL,0));text("6. ročník – balíček učiva",20);if(pack==null){text("Balíček není nainstalovaný.",16);}else{text(pack.title+" • verze "+pack.revision+" • "+pack.questions.length+" otázek",16);String saved=getPreferences(0).getString("packScore","zatím žádný");text("Poslední výsledek balíčku: "+saved,16);button("Spustit kvíz z balíčku",()->start(pack.questions,pack.revision));}button("Stáhnout / aktualizovat balíček",()->download());button("Importovat balíček ze souboru",()->pick());text("Týdenní plán školy",20);button("Importovat týdenní plán PDF",()->pickPlan());button("Zadat týdenní plán ručně",()->manualPlan());button("Archiv týdenních plánů",()->planArchive());if(!status.isEmpty())text(status,16);text("Internet je potřeba jen při stahování. Kvízy i výsledky zůstávají v telefonu.",14);}
+              void start(String[][] q,int revision){active=q;quizRevision=revision;i=0;score=0;question();}
+              void question(){base();text("Otázka "+(i+1)+" / "+active.length,16);text(active[i][0],22);for(int j=1;j<=3;j++){final String answer=active[i][j];button(answer,()->feedback(answer));}button("Ukončit kvíz",()->home());}
+              void feedback(String a){boolean ok=a.equals(active[i][4]);if(ok)score++;base();text(ok?"Správně!":"Správná odpověď: "+active[i][4],22);button("Pokračovat",()->{i++;if(i==active.length)finishQuiz();else question();});}
+              void finishQuiz(){String result=score+" / "+active.length;boolean saved=quizRevision==0?getPreferences(0).edit().putString("score",result).commit():getPreferences(0).edit().putString("packScore",result+" (balíček v"+quizRevision+")").commit();base();text("Výsledek: "+result,24);if(!saved)text("Výsledek se nepodařilo uložit.",16);button("Zpět na úvod",()->home());}
+              void pick(){try{Intent in=new Intent(Intent.ACTION_OPEN_DOCUMENT);in.setType("*/*");in.addCategory(Intent.CATEGORY_OPENABLE);startActivityForResult(in,PICK_PACK);}catch(Exception e){status="Výběr souboru není dostupný.";home();}}
+              @Override protected void onActivityResult(int request,int result,Intent data){super.onActivityResult(request,result,data);if(request==PICK_PLAN&&result==RESULT_OK&&data!=null&&data.getData()!=null){importPlan(data.getData());return;}if(request==PICK_PACK&&result==RESULT_OK&&data!=null&&data.getData()!=null){final android.net.Uri uri=data.getData();load(()->{try(InputStream in=getContentResolver().openInputStream(uri)){if(in==null)throw new IOException();return read(in);}});}}
+              interface Source{String readText() throws Exception;}
+              void download(){load(()->fetch());}
+              void load(Source source){if(loading)return;loading=true;status="Načítám balíček…";home();new Thread(()->{Pack next=null;String error=null;try{next=parse(source.readText());}catch(JSONException|IllegalArgumentException e){error="Soubor není platný balíček učiva pro 6. ročník.";}catch(Exception e){error="Balíček nelze načíst. Zkontroluj připojení nebo vyber platný soubor.";}final Pack candidate=next;final String problem=error;runOnUiThread(()->{if(isFinishing()||isDestroyed())return;loading=false;if(problem!=null){status=problem+" Původní data zůstala zachována.";}else{install(candidate);}home();});}).start();}
+              void install(Pack next){if(pack!=null&&next.revision<pack.revision){status="Starší balíček nebyl nainstalován. Zachována verze "+pack.revision+".";return;}if(pack!=null&&next.revision==pack.revision){status=next.json.equals(pack.json)?"Balíček už je aktuální (v"+pack.revision+").":"Stejné číslo verze, ale odlišný obsah. Původní balíček zachován.";return;}if(getPreferences(0).edit().putString("pack6",next.json).commit()){pack=next;status="Balíček v"+next.revision+" byl uložen. Funguje i bez internetu.";}else status="Uložení selhalo. Zkus to znovu.";}
+              static String read(InputStream in) throws IOException{ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] buf=new byte[8192];int n;while((n=in.read(buf))!=-1){if(out.size()+n>MAX_BYTES)throw new IOException("limit");out.write(buf,0,n);}return new String(out.toByteArray(),StandardCharsets.UTF_8);}
+              static String fetch() throws Exception{URL url=new URL(PACK_URL);for(int count=0;count<6;count++){if(!"https".equalsIgnoreCase(url.getProtocol()))throw new IOException("https");HttpsURLConnection c=(HttpsURLConnection)url.openConnection();c.setInstanceFollowRedirects(false);c.setConnectTimeout(15000);c.setReadTimeout(15000);c.setRequestProperty("Accept","application/octet-stream, application/json");try{int code=c.getResponseCode();if(code==301||code==302||code==303||code==307||code==308){String to=c.getHeaderField("Location");if(to==null)throw new IOException("redirect");url=new URL(url,to);continue;}if(code!=200)throw new IOException("HTTP "+code);if(c.getContentLength()>MAX_BYTES)throw new IOException("limit");try(InputStream in=c.getInputStream()){return read(in);}}finally{c.disconnect();}}throw new IOException("redirect limit");}
+              static int integer(JSONObject o,String key) throws JSONException{Object v=o.get(key);if(!(v instanceof Integer)&&!(v instanceof Long))throw new JSONException("number");long n=((Number)v).longValue();if(n<0||n>Integer.MAX_VALUE)throw new JSONException("range");return (int)n;}
+              static String checked(Object v,int max) throws JSONException{if(!(v instanceof String))throw new JSONException("text");String s=((String)v).trim();if(s.isEmpty()||s.length()>max)throw new JSONException("text length");return s;}
+              static Pack parse(String raw) throws JSONException{if(raw==null||raw.length()>MAX_BYTES)throw new JSONException("limit");if(raw.startsWith("\ufeff"))raw=raw.substring(1);JSONTokener tok=new JSONTokener(raw);Object root=tok.nextValue();if(!(root instanceof JSONObject)||tok.nextClean()!=0)throw new JSONException("root");JSONObject p=(JSONObject)root;if(integer(p,"schema")!=1||integer(p,"grade")!=6)throw new JSONException("schema/grade");int revision=integer(p,"version");if(revision<1)throw new JSONException("version");String title=checked(p.get("title"),100);JSONArray arr=p.getJSONArray("questions");if(arr.length()<1||arr.length()>1000)throw new JSONException("count");String[][] q=new String[arr.length()][5];HashSet<String> ids=new HashSet<>();for(int k=0;k<arr.length();k++){JSONObject x=arr.getJSONObject(k);String id=checked(x.get("id"),100);if(!ids.add(id))throw new JSONException("duplicate id");q[k][0]=checked(x.get("question"),500);JSONArray opts=x.getJSONArray("options");if(opts.length()!=3)throw new JSONException("options");HashSet<String> distinct=new HashSet<>();for(int j=0;j<3;j++){q[k][j+1]=checked(opts.get(j),200);if(!distinct.add(q[k][j+1]))throw new JSONException("duplicate options");}int correct=integer(x,"correct");if(correct>2)throw new JSONException("answer");q[k][4]=q[k][correct+1];}return new Pack(revision,title,p.toString(),q);}
+
+              private static final int PICK_PLAN=62, MAX_PDF=10*1024*1024;
+              private File draftPdf;
+              private String draftName="", draftRaw="";
+              private File archiveRoot(){return new File(getFilesDir(),"weeklyPlans");}
+              void pickPlan(){
+                  if(android.os.Build.VERSION.SDK_INT<35){status="Automatické čtení PDF vyžaduje Android 15 nebo novější. Použij ruční zadání.";home();return;}
+                  try{Intent in=new Intent(Intent.ACTION_OPEN_DOCUMENT);in.setType("application/pdf");in.addCategory(Intent.CATEGORY_OPENABLE);startActivityForResult(in,PICK_PLAN);}catch(Exception e){status="Výběr PDF není dostupný.";home();}
+              }
+              void manualPlan(){draftPdf=null;draftName="Ruční týdenní plán";draftRaw="";reviewPlan("", "");}
+              void importPlan(android.net.Uri uri){
+                  if(loading)return;loading=true;status="Čtu PDF v telefonu…";home();
+                  new Thread(()->{
+                      File tmp=null;String raw="",name="Týdenní plán PDF",warning="";
+                      try{
+                          try(android.database.Cursor c=getContentResolver().query(uri,null,null,null,null)){if(c!=null&&c.moveToFirst()){int col=c.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME);if(col>=0&&c.getString(col)!=null)name=c.getString(col);}}
+                          tmp=File.createTempFile("weekly-",".pdf",getCacheDir());
+                          try(InputStream in=getContentResolver().openInputStream(uri);OutputStream out=new FileOutputStream(tmp)){if(in==null)throw new IOException("input");copyLimit(in,out,MAX_PDF);}
+                          try{raw=readPdf(tmp);if(raw.trim().isEmpty())warning="PDF nemá čitelnou textovou vrstvu. Vyplň plán ručně.";}catch(Exception e){warning="Text PDF nelze načíst. Vyplň plán ručně nebo se vrať zpět.";}
+                      }catch(Exception e){if(tmp!=null)tmp.delete();tmp=null;warning="PDF nelze otevřít nebo přesahuje 10 MB.";}
+                      final File file=tmp;final String title=name,body=raw,note=warning;
+                      runOnUiThread(()->{if(isFinishing()||isDestroyed()){if(file!=null)file.delete();return;}loading=false;if(file==null){status=note;home();return;}draftPdf=file;draftName=title;draftRaw=body;status=note;reviewPlan(body,assessments(body));});
+                  }).start();
+              }
+              static void copyLimit(InputStream in,OutputStream out,int max)throws IOException{byte[] buf=new byte[8192];int n,total=0;while((n=in.read(buf))!=-1){total+=n;if(total>max)throw new IOException("limit");out.write(buf,0,n);}}
+              @android.annotation.TargetApi(35)
+              static String readPdf(File file)throws IOException{
+                  StringBuilder all=new StringBuilder();
+                  android.os.ParcelFileDescriptor fd=android.os.ParcelFileDescriptor.open(file,android.os.ParcelFileDescriptor.MODE_READ_ONLY);
+                  android.graphics.pdf.PdfRenderer renderer;
+                  try{renderer=new android.graphics.pdf.PdfRenderer(fd);}catch(Exception e){fd.close();throw new IOException(e);}
+                  try(android.graphics.pdf.PdfRenderer r=renderer){
+                      if(r.getPageCount()>20)throw new IOException("pages");
+                      for(int p=0;p<r.getPageCount();p++)try(android.graphics.pdf.PdfRenderer.Page page=r.openPage(p)){
+                          for(android.graphics.pdf.content.PdfPageTextContent content:page.getTextContents()){
+                              String part=content.getText();if(part!=null&&!part.trim().isEmpty())all.append(part).append('\n');
+                              if(all.length()>200000)throw new IOException("text limit");
+                          }
+                      }
+                  }
+                  return all.toString().trim();
+              }
+              static String assessments(String raw){
+                  String flat=raw.replaceAll("[\\s\\u00a0]+"," ").trim();
+                  java.util.regex.Pattern pattern=java.util.regex.Pattern.compile("(?iu)(?<![\\p{L}\\d.])([1-8])\\.\\s*(OSV|Ang|Mat|Zem|Děj|Pra|Fyz|Čes|Pří|Vo|Těl(?:\\s*-\\s*(?:D|Ch))?|Výt|Hud)(?!\\p{L})");
+                  java.util.regex.Matcher m=pattern.matcher(flat);
+                  String[] weekdays={"Pondělí","Úterý","Středa","Čtvrtek","Pátek"};
+                  String[] dates=new String[5];
+                  java.util.regex.Matcher range=java.util.regex.Pattern.compile("(\\d{1,2})\\.\\s*(\\d{1,2})\\.\\s*[-–—]\\s*(\\d{1,2})\\.\\s*(\\d{1,2})\\.\\s*(\\d{4})").matcher(flat);
+                  if(range.find())try{
+                      int year=Integer.parseInt(range.group(5)),month=Integer.parseInt(range.group(2)),lastMonth=Integer.parseInt(range.group(4));
+                      java.util.Calendar c=new java.util.GregorianCalendar(year-(month>lastMonth?1:0),month-1,Integer.parseInt(range.group(1)));
+                      c.setLenient(false);c.getTime();
+                      if(c.get(java.util.Calendar.DAY_OF_WEEK)==java.util.Calendar.MONDAY){
+                          String[] candidate=new String[5];java.text.SimpleDateFormat fmt=new java.text.SimpleDateFormat("d.M.yyyy",java.util.Locale.getDefault());
+                          for(int d=0;d<5;d++){candidate[d]=fmt.format(c.getTime());if(d<4)c.add(java.util.Calendar.DATE,1);}
+                          if(c.get(java.util.Calendar.YEAR)==year&&c.get(java.util.Calendar.MONTH)==lastMonth-1&&c.get(java.util.Calendar.DAY_OF_MONTH)==Integer.parseInt(range.group(3)))dates=candidate;
+                      }
+                  }catch(Exception ignored){}
+                  int day=-1,start=0;String subject=null,priorDay="";StringBuilder result=new StringBuilder();
+                  while(m.find()){
+                      if(subject!=null)addAssessment(result,priorDay,subject,flat.substring(start,m.start()));
+                      if("1".equals(m.group(1)))day++;
+                      priorDay=day>=0&&day<5?weekdays[day]+(dates[day]==null?" (ověř datum)":" "+dates[day]):"Den ověř";
+                      subject=m.group(2);start=m.end();
+                  }
+                  if(subject!=null)addAssessment(result,priorDay,subject,flat.substring(start));
+                  return result.toString().trim();
+              }
+              static void addAssessment(StringBuilder out,String day,String subject,String body){
+                  String s=body.replaceAll("(?iu)(?<!\\p{L})(?:PONDĚLÍ|ÚTERÝ|STŘEDA|ČTVRTEK|PÁTEK)(?!\\p{L})(?:\\s*\\d{1,2}\\.\\s*\\d{1,2}\\.)?", " ").trim();
+                  if(s.isEmpty())return;
+                  if(java.util.regex.Pattern.compile("(?iu)(?<!\\p{L})(?:test\\p{L}*|písem\\p{L}*|desetiminutov\\p{L}*|prověrk\\p{L}*)(?!\\p{L})").matcher(s).find()){
+                      java.util.regex.Matcher footer=java.util.regex.Pattern.compile("\\s1\\.\\s+\\d{1,2}\\.\\d{1,2}\\.\\d{4}").matcher(s);if(footer.find())s=s.substring(0,footer.start()).trim();
+                      if(s.length()>400)s=s.substring(0,400)+"…";
+                      out.append(day).append(" • ").append(subject).append(" • ").append(s).append('\n');
+                  }
+              }
+              EditText editPlanText(String initial,String hint,int lines){EditText e=new EditText(this);e.setText(initial);e.setHint(hint);e.setTextSize(15);e.setGravity(android.view.Gravity.TOP);e.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE);e.setMinLines(lines);panel.addView(e);return e;}
+              void reviewPlan(String body,String tests){
+                  base();text("Kontrola týdenního plánu",22);text(draftName,15);if(!status.isEmpty())text(status,15);
+                  text("Načtené učivo – zkontroluj pořadí a případně oprav text.",17);EditText plan=editPlanText(body,"Zadej dny, předměty a učivo",8);
+                  text("Nalezené písemky – návrh, ověř předmět, den a rozsah. Prázdný seznam neznamená, že žádné nejsou.",17);EditText exam=editPlanText(tests,"Doplň termíny a témata",4);
+                  button("Přepočítat návrh písemek z textu",()->exam.setText(assessments(plan.getText().toString())));
+                  button("Potvrdit a uložit do archivu",()->savePlan(plan.getText().toString(),exam.getText().toString()));
+                  button("Zrušit bez uložení",()->{if(draftPdf!=null)draftPdf.delete();draftPdf=null;status="Import zrušen.";home();});
+              }
+              void savePlan(String body,String tests){
+                  if(body.trim().isEmpty()){android.widget.Toast.makeText(this,"Doplň text plánu.",android.widget.Toast.LENGTH_LONG).show();return;}
+                  if(body.length()>200000||tests.length()>50000){android.widget.Toast.makeText(this,"Text je příliš dlouhý.",android.widget.Toast.LENGTH_LONG).show();return;}
+                  File stage=null;
+                  try{
+                      File root=archiveRoot();if(!root.isDirectory()&&!root.mkdirs())throw new IOException("directory");
+                      String id=System.currentTimeMillis()+"-"+java.util.UUID.randomUUID().toString();stage=new File(root,"pending-"+id);if(!stage.mkdir())throw new IOException("directory");
+                      JSONObject j=new JSONObject();j.put("name",draftName);j.put("confirmedAt",System.currentTimeMillis());j.put("text",body);j.put("tests",tests);j.put("originalText",draftRaw);j.put("hasPdf",draftPdf!=null);
+                      if(draftPdf!=null)try(InputStream in=new FileInputStream(draftPdf);OutputStream out=new FileOutputStream(new File(stage,"original.pdf"))){copyLimit(in,out,MAX_PDF);}
+                      try(FileOutputStream out=new FileOutputStream(new File(stage,"plan.json"))){out.write(j.toString().getBytes(StandardCharsets.UTF_8));out.getFD().sync();}
+                      if(!stage.renameTo(new File(root,id)))throw new IOException("commit");
+                      if(draftPdf!=null)draftPdf.delete();draftPdf=null;status="Týdenní plán potvrzen a uložen v telefonu.";home();
+                  }catch(Exception e){if(stage!=null){File[] files=stage.listFiles();if(files!=null)for(File f:files)f.delete();stage.delete();}android.widget.Toast.makeText(this,"Uložení selhalo. Zkus znovu.",android.widget.Toast.LENGTH_LONG).show();}
+              }
+              void planArchive(){
+                  base();text("Archiv týdenních plánů",22);File[] plans=archiveRoot().listFiles(f->f.isDirectory()&&!f.getName().startsWith("pending-")&&new File(f,"plan.json").isFile());
+                  if(plans==null||plans.length==0)text("Zatím není uložen žádný plán.",16);else{
+                      java.util.Arrays.sort(plans,(a,b)->b.getName().compareTo(a.getName()));
+                      for(File dir:plans){try{JSONObject j=readPlan(dir);String when=new java.text.SimpleDateFormat("d.M.yyyy HH:mm",java.util.Locale.getDefault()).format(new java.util.Date(j.getLong("confirmedAt")));button(j.getString("name")+" • "+when,()->showPlan(dir));}catch(Exception e){text("Jeden plán nelze načíst.",15);}}
+                  }button("Zpět na úvod",()->home());
+              }
+              JSONObject readPlan(File dir)throws Exception{try(InputStream in=new FileInputStream(new File(dir,"plan.json"));ByteArrayOutputStream out=new ByteArrayOutputStream()){copyLimit(in,out,4*1024*1024);return new JSONObject(new String(out.toByteArray(),StandardCharsets.UTF_8));}}
+              void showPlan(File dir){base();try{JSONObject j=readPlan(dir);text(j.getString("name"),22);text("Potvrzené písemky",18);text(j.optString("tests").isEmpty()?"Nezadány":j.optString("tests"),16);text("Potvrzené učivo",18);text(j.getString("text"),15);text(new File(dir,"original.pdf").isFile()?"Původní PDF je archivováno beze změny v telefonu.":"Ručně zadaný plán.",14);}catch(Exception e){text("Plán nelze načíst.",16);}button("Zpět do archivu",()->planArchive());}
+          }
+          JAVA
+          sed -i "s/BUILD_CODE/$((GITHUB_RUN_NUMBER + 1))/g" AndroidManifest.xml
+          "$BT/aapt2" link -I "$JAR" --manifest AndroidManifest.xml -o base.apk
+          javac -encoding UTF-8 -source 8 -target 8 -classpath "$JAR" -d classes MainActivity.java
+          "$BT/d8" --lib "$JAR" --min-api 23 --output dex $(find classes -name '*.class')
+          zip -j base.apk dex/classes.dex
+          "$BT/zipalign" -f 4 base.apk aligned.apk
+          "$BT/apksigner" sign --key "$SIGN_DIR/key.der" --cert "$SIGN_DIR/cert.der" --out Skolni-partak.apk aligned.apk
+          "$BT/apksigner" verify --verbose --print-certs Skolni-partak.apk
+      - name: Zverejnit samostatny balicek uciva
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cat > rocnik-6.json <<'PACK'
+          {
+            "schema": 1,
+            "grade": 6,
+            "version": 1,
+            "title": "6. ročník – technický zkušební balíček",
+            "questions": [
+              {
+                "id": "fyz-obsah-1",
+                "question": "Kolik cm² je 1 dm²?",
+                "options": [
+                  "10",
+                  "100",
+                  "1000"
+                ],
+                "correct": 1
+              },
+              {
+                "id": "dej-bronz-1",
+                "question": "Z čeho se vyrábí bronz?",
+                "options": [
+                  "Měď a cín",
+                  "Železo a zinek",
+                  "Měď a železo"
+                ],
+                "correct": 0
+              },
+              {
+                "id": "fyz-hmotnost-1",
+                "question": "Čím měříme hmotnost?",
+                "options": [
+                  "Teploměrem",
+                  "Pravítkem",
+                  "Váhami"
+                ],
+                "correct": 2
+              },
+              {
+                "id": "dej-kelt-1",
+                "question": "Kdo budoval oppida?",
+                "options": [
+                  "Keltové",
+                  "Vikingové",
+                  "Slované"
+                ],
+                "correct": 0
+              },
+              {
+                "id": "mat-krychle-1",
+                "question": "Kolik stěn má krychle?",
+                "options": [
+                  "4",
+                  "6",
+                  "8"
+                ],
+                "correct": 1
+              }
+            ]
+          }
+          PACK
+          if gh release view ucivo-6 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            if ! gh release view ucivo-6 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | grep -Fxq 'rocnik-6.json'; then
+              gh release upload ucivo-6 rocnik-6.json --repo "$GITHUB_REPOSITORY"
+            fi
+          else
+            gh release create ucivo-6 rocnik-6.json --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "Ucivo 6. rocnik" --notes "Samostatny technicky testovaci balicek."
+          fi
+      - name: Zverejnit instalacni soubor
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "stable-test-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" Skolni-partak.apk \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Skolni partak 0.4 - sestaveni ${GITHUB_RUN_NUMBER}" --notes "Offline import a archiv tydennich planu PDF na Androidu 15+. Zachovani balicku a vysledku." --latest
