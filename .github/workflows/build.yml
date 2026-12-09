@@ -13,6 +13,8 @@ jobs:
     steps:
       - name: Sestavit a podepsat APK
         shell: bash
+        env:
+          ANDROID_SIGNING: ${{ secrets.ANDROID_SIGNING }}
         run: |
           set -euo pipefail
           export JAVA_HOME="$JAVA_HOME_17_X64"
@@ -21,10 +23,23 @@ jobs:
           JAR="$ANDROID_HOME/platforms/android-35/android.jar"
           test -f "$JAR"
           test -x "$BT/aapt2"
+          test -n "$ANDROID_SIGNING" || { echo 'Chybi GitHub Secret ANDROID_SIGNING'; exit 1; }
+          SIGN_DIR="$(mktemp -d)"
+          export SIGN_DIR
+          trap 'rm -rf "$SIGN_DIR"' EXIT
+          python3 - <<'PYKEY'
+          import os, json, base64
+          from pathlib import Path
+          os.umask(0o077)
+          data=json.loads(os.environ['ANDROID_SIGNING'])
+          for field in ('key','cert'):
+              (Path(os.environ['SIGN_DIR']) / (field+'.der')).write_bytes(base64.b64decode(data[field], validate=True))
+          PYKEY
+          unset ANDROID_SIGNING
           mkdir -p classes dex
           cat > AndroidManifest.xml <<'XML'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-            package="cz.skolnipartak.prototyp" android:versionCode="1" android:versionName="0.1">
+            package="cz.skolnipartak.prototyp" android:versionCode="BUILD_CODE" android:versionName="0.2.BUILD_CODE">
             <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="34" />
             <application android:label="Školní parťák" android:allowBackup="false" android:theme="@android:style/Theme.Material.Light.NoActionBar">
               <activity android:name=".MainActivity" android:exported="true">
@@ -53,12 +68,13 @@ jobs:
             int i=0, score=0;
             LinearLayout panel;
             public void onCreate(Bundle b){super.onCreate(b); home();}
+            String version(){try{return getPackageManager().getPackageInfo(getPackageName(),0).versionName;}catch(Exception e){return "0.2";}}
             int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
             void base(){
               ScrollView s=new ScrollView(this); panel=new LinearLayout(this);
               panel.setOrientation(1); panel.setPadding(dp(20),dp(24),dp(20),dp(24));
               panel.setBackgroundColor(Color.rgb(242,249,245)); s.addView(panel); setContentView(s);
-              text("Školní parťák • 0.1",24);
+              text("Školní parťák • "+version(),24);
             }
             void text(String v,int size){TextView t=new TextView(this);t.setText(v);t.setTextSize(size);t.setTextColor(Color.rgb(23,54,43));t.setPadding(0,dp(10),0,dp(10));panel.addView(t);}
             void button(String v,Runnable r){Button b=new Button(this);b.setText(v);b.setAllCaps(false);b.setOnClickListener(w->r.run());panel.addView(b);}
@@ -68,18 +84,18 @@ jobs:
             void finishQuiz(){getPreferences(0).edit().putString("score",score+" / "+q.length).commit();base();text("Výsledek: "+score+" / "+q.length,24);button("Zpět na úvod",()->home());}
           }
           JAVA
+          sed -i "s/BUILD_CODE/$((GITHUB_RUN_NUMBER + 1))/g" AndroidManifest.xml
           "$BT/aapt2" link -I "$JAR" --manifest AndroidManifest.xml -o base.apk
           javac -encoding UTF-8 -source 8 -target 8 -classpath "$JAR" -d classes MainActivity.java
           "$BT/d8" --lib "$JAR" --min-api 23 --output dex $(find classes -name '*.class')
           zip -j base.apk dex/classes.dex
           "$BT/zipalign" -f 4 base.apk aligned.apk
-          keytool -genkeypair -keystore test.jks -storepass android -keypass android -alias test -keyalg RSA -keysize 2048 -validity 365 -dname 'CN=Skolni partak test'
-          "$BT/apksigner" sign --ks test.jks --ks-pass pass:android --key-pass pass:android --out Skolni-partak.apk aligned.apk
-          "$BT/apksigner" verify --verbose Skolni-partak.apk
+          "$BT/apksigner" sign --key "$SIGN_DIR/key.der" --cert "$SIGN_DIR/cert.der" --out Skolni-partak.apk aligned.apk
+          "$BT/apksigner" verify --verbose --print-certs Skolni-partak.apk
       - name: Zverejnit instalacni soubor
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "test-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" Skolni-partak.apk \
+          gh release create "stable-test-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" Skolni-partak.apk \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "Skolni partak 0.1 - zkouska" --notes "Offline prototyp, docasny testovaci podpis."
+            --title "Skolni partak 0.2 - sestaveni ${GITHUB_RUN_NUMBER}" --notes "Offline prototyp, trvaly podpis. Prvni instalace vyzaduje odstranit verzi 0.1."
