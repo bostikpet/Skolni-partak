@@ -1,0 +1,22 @@
+<!doctype html><html lang="cs"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'"><title>Školní parťák – trvalý podpis</title><style>body{font:17px system-ui,sans-serif;background:#f3f7f4;color:#173c36;margin:0;padding:24px;max-width:640px;margin:auto}h1{font-size:26px}button{background:#185746;color:white;border:0;border-radius:12px;padding:15px;margin:6px 0;width:100%;font-size:17px}button:disabled{opacity:.5}textarea{width:100%;box-sizing:border-box;font:14px monospace;border:1px solid #789;border-radius:8px;padding:10px}small{display:block;color:#38534c}#status{font-weight:bold}</style><h1>Trvalý podpis aplikace</h1><p>Tento soubor vytvoří podpisový klíč pouze v tomto zařízení. Nic neodesílá na internet. Klíč vytvoř jen jednou a bezpečně jej zálohuj.</p><button id="gen">Vytvořit soukromý klíč</button><p id="status" role="status">Klíč zatím neexistuje.</p><div id="out" hidden><p>Celý obsah pole ulož do GitHub Actions Secret s názvem <b>ANDROID_SIGNING</b>.</p><textarea id="secret" readonly rows="5" spellcheck="false" autocomplete="off" aria-label="Soukromý podpisový klíč"></textarea><button id="copy">Kopírovat celý klíč</button><p><strong>Záloha:</strong> stejný obsah ulož do zabezpečeného správce hesel jako soukromou poznámku. Neodesílej jej nikomu ani ho nevkládej do veřejného repozitáře. Při ztrátě klíče nebude možné běžně aktualizovat aplikaci.</p><small>Po záloze můžeš stránku zavřít. Klíč se zde trvale neukládá. Po vložení do GitHubu vymaž citlivou položku ze schránky klávesnice, pokud ji uchovává.</small></div><script>const cat=(...parts)=>{let n=parts.reduce((s,p)=>s+p.length,0),a=new Uint8Array(n),o=0;for(let p of parts){a.set(p,o);o+=p.length}return a};
+const bytes=(...n)=>Uint8Array.from(n);
+function der(t,...p){const a=cat(...p);let l=a.length,h=[];if(l<128)h=[l];else{while(l){h.unshift(l&255);l=Math.floor(l/256)}h.unshift(128|h.length)}return cat(bytes(t,...h),a)}
+const seq=(...p)=>der(48,...p), oid=(...p)=>der(6,bytes(...p)), int=(p)=>der(2,p), enc=s=>new TextEncoder().encode(s);
+const alg=seq(oid(42,134,72,134,247,13,1,1,11),der(5));
+function date(d){const t=d.toISOString().replace(/[-:T]/g,'').replace(/\.\d{3}Z$/,'Z');return d.getUTCFullYear()<2050?der(23,enc(t.slice(2))):der(24,enc(t))}
+function b64(a){let s='';for(let i=0;i<a.length;i+=4096)s+=String.fromCharCode(...a.subarray(i,i+4096));return btoa(s)}
+async function generate(){
+ if(!globalThis.crypto?.subtle)throw new Error('Prohlížeč neposkytuje bezpečné kryptografické prostředí. Klíč nebyl vytvořen.');
+ const kp=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLength:3072,publicExponent:bytes(1,0,1),hash:'SHA-256'},true,['sign','verify']);
+ const pk=new Uint8Array(await crypto.subtle.exportKey('pkcs8',kp.privateKey));
+ const spki=new Uint8Array(await crypto.subtle.exportKey('spki',kp.publicKey));
+ const serial=crypto.getRandomValues(new Uint8Array(16));serial[0]=(serial[0]&127)|1;
+ const name=seq(der(49,seq(oid(85,4,3),der(12,enc('Skolni partak Android')))));
+ const start=new Date(Date.now()-86400000),end=new Date();end.setUTCFullYear(end.getUTCFullYear()+30);
+ const tbs=seq(der(160,int(bytes(2))),int(serial),alg,name,seq(date(start),date(end)),name,spki);
+ const sig=new Uint8Array(await crypto.subtle.sign('RSASSA-PKCS1-v1_5',kp.privateKey,tbs));
+ const cert=seq(tbs,alg,der(3,bytes(0),sig));
+ return JSON.stringify({key:b64(pk),cert:b64(cert)});
+}
+
+const g=document.getElementById('gen'),s=document.getElementById('status'),v=document.getElementById('secret');g.onclick=async()=>{g.disabled=true;s.textContent='Vytvářím podpis…';try{v.value=await generate();document.getElementById('out').hidden=false;s.textContent='Klíč je připraven.';}catch(e){s.textContent='Chyba: '+e.message;g.disabled=false;}};document.getElementById('copy').onclick=async()=>{try{await navigator.clipboard.writeText(v.value);s.textContent='Klíč zkopírován.';}catch(e){v.focus();v.select();v.setSelectionRange(0,v.value.length);s.textContent='V poli zvol Vybrat vše a Kopírovat.';}};</script></html>
