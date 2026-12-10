@@ -1,0 +1,207 @@
+name: Skolni partak 0.7 - univerzalni ucivo
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Nacist overenou zakladnu 0.5.0
+        uses: actions/checkout@v4
+        with:
+          ref: 66726f62e954dd52079caf07b329b8fcd97eec8d
+          persist-credentials: false
+      - name: Pripravit zmeny 0.7.0
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          from textwrap import dedent
+          old = Path('.github/workflows/skolni-v05-dejepis-pilot(1).yml').read_text(encoding='utf-8')
+          lines = old.splitlines(keepends=True)
+          first = next(i for i, line in enumerate(lines) if line.strip() == '- name: Sestavit a podepsat APK')
+          start = next(i for i in range(first+1, len(lines)) if lines[i].strip() == 'run: |') + 1
+          end = next(i for i in range(start, len(lines)) if lines[i].startswith('      - name: '))
+          script = dedent(''.join(lines[start:end]))
+          def replace_once(before, after):
+              global script
+              if script.count(before) != 1:
+                  raise SystemExit('Unexpected base: '+before[:100])
+              script = script.replace(before, after, 1)
+          replace_once('android:versionName="0.5.0"', 'android:versionName="0.7.0"')
+          replace_once('50000 + GITHUB_RUN_NUMBER', '70000 + GITHUB_RUN_NUMBER')
+          replace_once('button("Dějepis – začít učení",()->historyHome());', 'button("Předměty – 6. ročník",()->subjectsHome());')
+          catalog = r'''
+              // Stable subject IDs; curriculum metadata is independent of UI labels.
+              private static final String[][] SUBJECTS = {
+                  {"ces", "Český jazyk", "5"},
+                  {"mat", "Matematika", "5"},
+                  {"ang", "Anglický jazyk", "3"},
+                  {"dej", "Dějepis", "2"},
+                  {"fyz", "Fyzika", "1"},
+                  {"pri", "Přírodopis", "2"},
+                  {"zem", "Zeměpis", "1"},
+                  {"inf", "Informatika", "1"}
+              };
+              void subjectsHome(){
+                  base();
+                  text("Předměty • 6. ročník",24);
+                  text("8 předmětů pro domácí přípravu",16);if(!uNotice.isEmpty()){text(uNotice,16);uNotice="";}
+                  text("Výběr z učebního plánu ZŠ Nečín, dodatek č. 3 od 1. 9. 2023.",14);
+                  for(String[] subject:SUBJECTS){
+                      final String id=subject[0];
+                      final String title=subject[1];
+                      final String hours=subject[2];
+                      button(title+((id.equals("dej")||uPack(id)!=null)?" • učivo dostupné":" • připravujeme"),()->subjectHome(id,title,hours));
+                  }
+                  button("Importovat učivo ze souboru",()->uPick("pri"));
+                  button("Zpět na úvod",()->home());
+              }
+              private static final int PICK_U=73, U_LIMIT=16*1024*1024;
+              private static final String U_PILOT="{\"schema\":2,\"grade\":6,\"subject\":\"pri\",\"version\":1,\"title\":\"Přírodopis – prvoci a žahavci\",\"source\":\"ŠVP ZŠ Nečín: biologie živočichů; týdenní plán č. 15, 7.–11. 12. 2026. Vlastní výklad a otázky, nikoli otázky učitele.\",\"chapters\":[{\"id\":\"prvoci\",\"title\":\"Prvoci\",\"keywords\":[\"prvoci\",\"trepka\",\"měňavka\",\"bičíkovci\",\"nálevníci\",\"vakuola\"],\"lesson\":[\"Prvoci jsou tradiční školní označení různých jednobuněčných organismů s buněčným jádrem. Jediná buňka zajišťuje všechny životní funkce: příjem potravy, pohyb, dýchání, vylučování a rozmnožování. Mnozí žijí ve vodě nebo vlhku, někteří jako paraziti.\",\"Měňavka se pohybuje panožkami, jimiž také obklopuje potravu. Trepka se pohybuje brvami, které jí pomáhají přihánět potravu k buněčným ústům. Bičíkovci se pohybují pomocí bičíků. Krásnoočko zelené může na světle fotosyntetizovat.\",\"Potravní vakuoly slouží k trávení potravy. Stažitelné (pulzující) vakuoly sladkovodních prvoků odvádějí přebytečnou vodu. Mnozí prvoci se nepohlavně rozmnožují dělením buňky.\",\"Prvoci jsou součástí potravních sítí. Někteří se živí bakteriemi, jiní jsou sami potravou drobných živočichů. Někteří paraziti způsobují onemocnění, například zimničky způsobují malárii.\"],\"questions\":[{\"id\":\"prvoci-001\",\"question\":\"Kolik buněk tvoří tělo typického prvoka?\",\"options\":[\"Dvě\",\"Mnoho\",\"Jedna\"],\"correct\":2,\"explanation\":\"Jediná buňka zajišťuje životní funkce organismu.\",\"difficulty\":1,\"keywords\":[\"buňka\",\"jednobuněčný\"]},{\"id\":\"prvoci-002\",\"question\":\"Jak se pohybuje měňavka?\",\"options\":[\"Bičíky\",\"Panožkami\",\"Brvami\"],\"correct\":1,\"explanation\":\"Panožky jsou dočasné výběžky buňky.\",\"difficulty\":1,\"keywords\":[\"měňavka\",\"panožky\"]},{\"id\":\"prvoci-003\",\"question\":\"Čím se pohybuje trepka?\",\"options\":[\"Brvami\",\"Panožkami\",\"Svalovými vlákny\"],\"correct\":0,\"explanation\":\"Brvy koordinovaným pohybem pohánějí trepku.\",\"difficulty\":1,\"keywords\":[\"trepka\",\"brvy\"]},{\"id\":\"prvoci-004\",\"question\":\"Jaký útvar pomáhá měňavce pohltit potravu?\",\"options\":[\"Stažitelná vakuola\",\"Buněčné jádro\",\"Panožky\"],\"correct\":2,\"explanation\":\"Panožky obklopí částici potravy.\",\"difficulty\":2,\"keywords\":[\"měňavka\",\"panožky\",\"potrava\"]},{\"id\":\"prvoci-005\",\"question\":\"K čemu slouží potravní vakuola?\",\"options\":[\"K odvádění přebytečné vody\",\"K trávení potravy\",\"K pohybu buňky\"],\"correct\":1,\"explanation\":\"V potravní vakuole se rozkládá pohlcená potrava.\",\"difficulty\":1,\"keywords\":[\"potravní vakuola\",\"trávení\"]},{\"id\":\"prvoci-006\",\"question\":\"Co odvádí stažitelná vakuola sladkovodní trepky?\",\"options\":[\"Přebytečnou vodu\",\"Buněčné jádro\",\"Brvy\"],\"correct\":0,\"explanation\":\"Pomáhá udržovat vhodné množství vody uvnitř buňky.\",\"difficulty\":2,\"keywords\":[\"trepka\",\"stažitelná vakuola\",\"voda\"]},{\"id\":\"prvoci-007\",\"question\":\"Jak se mnozí prvoci nepohlavně rozmnožují?\",\"options\":[\"Tvorbou semen\",\"Kladením vajec\",\"Dělením buňky\"],\"correct\":2,\"explanation\":\"Při dělení vznikají z jedné buňky nové buňky.\",\"difficulty\":1,\"keywords\":[\"rozmnožování\",\"dělení\"]},{\"id\":\"prvoci-008\",\"question\":\"Který prvok tradičně řazený k bičíkovcům může na světle fotosyntetizovat?\",\"options\":[\"Trepka velká\",\"Krásnoočko zelené\",\"Měňavka velká\"],\"correct\":1,\"explanation\":\"Krásnoočko má chloroplasty, které umožňují fotosyntézu.\",\"difficulty\":2,\"keywords\":[\"krásnoočko\",\"bičík\",\"fotosyntéza\"]},{\"id\":\"prvoci-009\",\"question\":\"Které onemocnění způsobují zimničky?\",\"options\":[\"Malárii\",\"Chřipku\",\"Tetanus\"],\"correct\":0,\"explanation\":\"Malárii způsobují paraziti rodu Plasmodium (zimničky).\",\"difficulty\":1,\"keywords\":[\"zimnička\",\"malárie\",\"parazit\"]},{\"id\":\"prvoci-010\",\"question\":\"Jaký význam mají mnozí volně žijící prvoci v potravních sítích?\",\"options\":[\"Jsou pouze rozkladači hornin\",\"Jsou výhradně parazity člověka\",\"Jsou konzumenty i potravou jiných organismů\"],\"correct\":2,\"explanation\":\"Mnozí konzumují bakterie a sami slouží jako potrava.\",\"difficulty\":2,\"keywords\":[\"potravní síť\",\"bakterie\"]},{\"id\":\"prvoci-011\",\"question\":\"Proč nemá trepka soustavu trávicích orgánů jako živočich?\",\"options\":[\"Potravu získává pouze fotosyntézou\",\"Je jednobuněčná\",\"Nemusí přijímat živiny\"],\"correct\":1,\"explanation\":\"Životní funkce zajišťují struktury uvnitř jedné buňky.\",\"difficulty\":3,\"keywords\":[\"trepka\",\"jednobuněčný\",\"trávení\"]},{\"id\":\"prvoci-012\",\"question\":\"Co by hrozilo sladkovodní trepce při selhání stažitelné vakuoly?\",\"options\":[\"Nadměrné hromadění vody v buňce\",\"Okamžitá ztráta buněčného jádra\",\"Změna brv na bičíky\"],\"correct\":0,\"explanation\":\"Voda by se v buňce mohla hromadit a narušit její fungování.\",\"difficulty\":3,\"keywords\":[\"vakuola\",\"voda\",\"trepka\"]}]},{\"id\":\"zahavci\",\"title\":\"Žahavci\",\"keywords\":[\"žahavci\",\"nezmar\",\"medúza\",\"korál\",\"sasanka\",\"polyp\",\"žahavé buňky\"],\"lesson\":[\"Žahavci jsou mnohobuněční vodní živočichové, většinou mořští. Mají paprsčitou souměrnost těla a žahavé buňky, které používají k lovu a obraně. Žahavé buňky jsou často soustředěny na chapadlech.\",\"Nezmar žije ve sladké vodě jako polyp. Má přisedlou nohu, válcovité tělo a chapadla kolem ústního otvoru. Potrava se dostává do láčky (trávicí dutiny); nestrávené zbytky odcházejí stejným otvorem. Nervové buňky tvoří rozptýlenou nervovou síť.\",\"Polyp bývá přisedlý, medúza volně plave. U některých žahavců se tato stadia střídají, u jiných ne. Nezmar se může nepohlavně rozmnožovat pučením.\",\"Medúzy, sasanky a koráli patří mezi žahavce. Někteří koráli vytvářejí vápenaté kostry a budují korálové útesy, které jsou prostředím pro mnoho dalších organismů.\"],\"questions\":[{\"id\":\"zahavci-001\",\"question\":\"Jakou typickou strukturu mají žahavci?\",\"options\":[\"Panožky\",\"Schránku z chitinu\",\"Žahavé buňky\"],\"correct\":2,\"explanation\":\"Žahavé buňky slouží k obraně a zachycení kořisti.\",\"difficulty\":1,\"keywords\":[\"žahavé buňky\",\"žahavci\"]},{\"id\":\"zahavci-002\",\"question\":\"Kde žije nezmar?\",\"options\":[\"V suché půdě\",\"Ve sladké vodě\",\"Pouze v mořské vodě\"],\"correct\":1,\"explanation\":\"Nezmar je příkladem sladkovodního žahavce.\",\"difficulty\":1,\"keywords\":[\"nezmar\",\"sladká voda\"]},{\"id\":\"zahavci-003\",\"question\":\"Jaký tvar těla má nezmar?\",\"options\":[\"Polyp\",\"Medúza\",\"Článkovaná larva\"],\"correct\":0,\"explanation\":\"Nezmar je žahavec ve formě polypa.\",\"difficulty\":1,\"keywords\":[\"nezmar\",\"polyp\"]},{\"id\":\"zahavci-004\",\"question\":\"K čemu nezmarovi slouží chapadla?\",\"options\":[\"K tvorbě vápenaté kostry\",\"K filtraci krve\",\"K zachycení kořisti\"],\"correct\":2,\"explanation\":\"Chapadla nesou žahavé buňky a přivádějí kořist k ústům.\",\"difficulty\":2,\"keywords\":[\"chapadla\",\"lov\",\"nezmar\"]},{\"id\":\"zahavci-005\",\"question\":\"Jak se nazývá trávicí dutina nezmara?\",\"options\":[\"Žaludek s odděleným střevem\",\"Láčka\",\"Potravní vakuola\"],\"correct\":1,\"explanation\":\"Láčka je dutina, kde probíhá trávení potravy.\",\"difficulty\":1,\"keywords\":[\"láčka\",\"trávení\"]},{\"id\":\"zahavci-006\",\"question\":\"Jak nezmar odstraňuje nestrávené zbytky?\",\"options\":[\"Ústním otvorem\",\"Samostatným řitním otvorem\",\"Stažitelnou vakuolou\"],\"correct\":0,\"explanation\":\"Láčka má jeden otvor pro příjem potravy i odstranění zbytků.\",\"difficulty\":2,\"keywords\":[\"láčka\",\"ústní otvor\"]},{\"id\":\"zahavci-007\",\"question\":\"Jaká je typická souměrnost těla žahavců?\",\"options\":[\"Dvoustranná\",\"Spirální\",\"Paprsčitá\"],\"correct\":2,\"explanation\":\"Části těla jsou uspořádané kolem hlavní osy.\",\"difficulty\":1,\"keywords\":[\"paprsčitá\",\"souměrnost\"]},{\"id\":\"zahavci-008\",\"question\":\"Jak je uspořádána nervová soustava nezmara?\",\"options\":[\"Nervový pruh s velkými uzlinami\",\"Rozptýlená nervová síť\",\"Mozek a mícha\"],\"correct\":1,\"explanation\":\"Nervové buňky tvoří síť bez centrálního mozku.\",\"difficulty\":2,\"keywords\":[\"nezmar\",\"nervová síť\"]},{\"id\":\"zahavci-009\",\"question\":\"Jak se může nezmar nepohlavně rozmnožovat?\",\"options\":[\"Pučením\",\"Kladením vajec\",\"Tvorbou semen\"],\"correct\":0,\"explanation\":\"Na těle vzniká pupen, který se vyvine v nového jedince.\",\"difficulty\":1,\"keywords\":[\"pučení\",\"rozmnožování\"]},{\"id\":\"zahavci-010\",\"question\":\"Která tělní forma žahavců obvykle volně plave?\",\"options\":[\"Přisedlý polyp\",\"Vápenatá kostra korálu\",\"Medúza\"],\"correct\":2,\"explanation\":\"Medúza se obvykle pohybuje ve vodě, zatímco polyp bývá přisedlý.\",\"difficulty\":1,\"keywords\":[\"medúza\",\"polyp\"]},{\"id\":\"zahavci-011\",\"question\":\"Kteří žahavci mohou budovat korálové útesy?\",\"options\":[\"Volně plovoucí medúzy\",\"Útesotvorní koráli\",\"Sladkovodní nezmaři\"],\"correct\":1,\"explanation\":\"Útesotvorní koráli vytvářejí vápenaté kostry.\",\"difficulty\":2,\"keywords\":[\"korál\",\"útes\",\"kostra\"]},{\"id\":\"zahavci-012\",\"question\":\"Proč může nezmar lovit i bez rychlého pohybu?\",\"options\":[\"Chapadly a žahavými buňkami znehybní kořist\",\"Kořist získává výhradně fotosyntézou\",\"Využívá zuby v oddělených čelistech\"],\"correct\":0,\"explanation\":\"Žahavé buňky umožňují zachytit a znehybnit drobnou kořist.\",\"difficulty\":3,\"keywords\":[\"nezmar\",\"lov\",\"žahavé buňky\"]}]}]}";
+              private final java.util.Map<String,JSONObject> uCache=new java.util.HashMap<>();
+              private final java.util.Set<String> uLoaded=new HashSet<>();
+              private String uNotice="";
+              private String uTitle(String id){for(String[] s:SUBJECTS)if(s[0].equals(id))return s[1];return null;}
+              private String uId(Object x)throws JSONException{String s=checked(x,100);if(!s.equals(x)||!s.matches("[a-z0-9][a-z0-9_-]{0,99}"))throw new JSONException("id");return s;}
+              private void uWords(JSONObject o)throws JSONException{JSONArray a=o.getJSONArray("keywords");if(a.length()<1||a.length()>100)throw new JSONException("keywords");for(int k=0;k<a.length();k++)checked(a.get(k),120);}
+              private JSONObject uValidate(String raw)throws JSONException{
+                  if(raw.length()>U_LIMIT)throw new JSONException("limit");
+                  if(raw.startsWith("\ufeff"))raw=raw.substring(1);
+                  JSONTokener tok=new JSONTokener(raw);Object root=tok.nextValue();
+                  if(!(root instanceof JSONObject)||tok.nextClean()!=0)throw new JSONException("root");
+                  JSONObject p=(JSONObject)root;
+                  if(integer(p,"schema")!=2||integer(p,"grade")!=6||integer(p,"version")<1||uTitle(uId(p.get("subject")))==null)throw new JSONException("schema");
+                  checked(p.get("title"),150);checked(p.get("source"),2000);
+                  JSONArray cs=p.getJSONArray("chapters");if(cs.length()<1||cs.length()>500)throw new JSONException("chapters");
+                  HashSet<String> ci=new HashSet<>(), qi=new HashSet<>();int total=0;
+                  for(int k=0;k<cs.length();k++){
+                      JSONObject c=cs.getJSONObject(k);if(!ci.add(uId(c.get("id"))))throw new JSONException("chapter id");
+                      checked(c.get("title"),150);uWords(c);
+                      JSONArray l=c.getJSONArray("lesson");if(l.length()<1||l.length()>100)throw new JSONException("lesson");for(int j=0;j<l.length();j++)checked(l.get(j),12000);
+                      JSONArray qs=c.getJSONArray("questions");if(qs.length()<1||(total+=qs.length())>6000)throw new JSONException("count");
+                      for(int j=0;j<qs.length();j++){
+                          JSONObject q=qs.getJSONObject(j);if(!qi.add(uId(q.get("id"))))throw new JSONException("question id");
+                          checked(q.get("question"),1000);checked(q.get("explanation"),3000);uWords(q);
+                          int d=integer(q,"difficulty");if(d<1||d>3)throw new JSONException("difficulty");
+                          JSONArray opts=q.getJSONArray("options");if(opts.length()<2||opts.length()>5||integer(q,"correct")>=opts.length())throw new JSONException("options");
+                          HashSet<String> os=new HashSet<>();for(int z=0;z<opts.length();z++)if(!os.add(checked(opts.get(z),600).toLowerCase(java.util.Locale.ROOT)))throw new JSONException("duplicate option");
+                      }
+                  }return p;
+              }
+              private android.util.AtomicFile uFile(String id){return new android.util.AtomicFile(new File(getFilesDir(),"ucivo2-"+id+".json"));}
+              private JSONObject uPack(String id){
+                  if(uLoaded.contains(id))return uCache.get(id);uLoaded.add(id);
+                  try{JSONObject p=uValidate(new String(uFile(id).readFully(),StandardCharsets.UTF_8));if(!id.equals(p.optString("subject")))throw new JSONException("subject");uCache.put(id,p);}
+                  catch(FileNotFoundException e){}catch(Exception e){uNotice="Uložené učivo nelze načíst: "+uTitle(id)+". Importuj platný balíček.";}
+                  if(!uCache.containsKey(id)&&id.equals("pri"))try{uCache.put(id,uValidate(U_PILOT));}catch(Exception e){uNotice="Pilotní balíček nelze načíst.";}
+                  return uCache.get(id);
+              }
+              private void uPick(String id){try{Intent in=new Intent(Intent.ACTION_OPEN_DOCUMENT);in.setType("*/*");in.addCategory(Intent.CATEGORY_OPENABLE);startActivityForResult(in,PICK_U);}catch(Exception e){uNotice="Výběr souboru není dostupný.";subjectHome(id,uTitle(id),"");}}
+              private void uImport(android.net.Uri uri){
+                  if(loading)return;loading=true;base();text("Načítám učivo…",20);
+                  new Thread(()->{
+                      JSONObject next=null;String error=null;
+                      try(InputStream in=getContentResolver().openInputStream(uri);ByteArrayOutputStream out=new ByteArrayOutputStream()){
+                          if(in==null)throw new IOException("input");copyLimit(in,out,U_LIMIT);next=uValidate(new String(out.toByteArray(),StandardCharsets.UTF_8));
+                      }catch(Exception e){error="Soubor není platný balíček učiva (schema 2), nebo je příliš velký.";}
+                      final JSONObject candidate=next;final String problem=error;
+                      runOnUiThread(()->{if(isFinishing()||isDestroyed())return;loading=false;if(problem!=null){uNotice=problem+" Původní učivo zůstalo zachováno.";subjectsHome();return;}
+                          String id=candidate.optString("subject");JSONObject prior=uPack(id);int v=candidate.optInt("version");
+                          if(prior!=null&&v<=prior.optInt("version")){uNotice=v==prior.optInt("version")?"Tato verze již existuje. Pro změnu obsahu zvyš číslo verze.":"Starší balíček nebyl nainstalován.";subjectHome(id,uTitle(id),"");return;}
+                          base();text("Potvrdit nové učivo",24);text(uTitle(id)+" • verze "+v,18);text(candidate.optString("title"),18);text("Balíček nahrazuje učivo tohoto předmětu. Výsledky zůstanou uloženy; ostatní předměty se nemění.",16);
+                          button("Potvrdit import",()->uInstall(id,candidate));button("Zrušit",()->subjectsHome());
+                      });
+                  }).start();
+              }
+              private void uInstall(String id,JSONObject p){android.util.AtomicFile af=uFile(id);FileOutputStream o=null;
+                  try{o=af.startWrite();o.write(p.toString().getBytes(StandardCharsets.UTF_8));af.finishWrite(o);o=null;uCache.put(id,p);uLoaded.add(id);uNotice="Učivo uloženo. Funguje offline.";}
+                  catch(Exception e){if(o!=null)af.failWrite(o);uNotice="Uložení selhalo. Původní učivo zachováno.";}subjectHome(id,uTitle(id),"");
+              }
+              private java.util.ArrayList<JSONObject> uQuestions(JSONObject p,String cid){java.util.ArrayList<JSONObject> out=new java.util.ArrayList<>();if(p==null)return out;JSONArray cs=p.optJSONArray("chapters");for(int k=0;k<cs.length();k++){JSONObject c=cs.optJSONObject(k);if(cid==null||cid.equals(c.optString("id"))){JSONArray qs=c.optJSONArray("questions");for(int j=0;j<qs.length();j++)out.add(qs.optJSONObject(j));}}return out;}
+              private HashSet<String> uMissed(String id){return new HashSet<>(getPreferences(0).getStringSet("u2.missed."+id,new HashSet<String>()));}
+              private java.util.ArrayList<JSONObject> uErrors(String id){HashSet<String> missed=uMissed(id);java.util.ArrayList<JSONObject> a=uQuestions(uPack(id),null);for(java.util.Iterator<JSONObject> it=a.iterator();it.hasNext();)if(!missed.contains(it.next().optString("id")))it.remove();return a;}
+              void subjectHome(String id,String title,String hours){
+                  JSONObject p=uPack(id);if(id.equals("dej")&&p==null){historyHome();return;}
+                  base();text(title+" • 6. ročník",24);
+                  if(!uNotice.isEmpty()){text(uNotice,16);uNotice="";}
+                  if(p==null)text("Učivo tohoto předmětu zatím není připravené.",18);
+                  else{
+                      text(p.optString("title")+" • v"+p.optInt("version")+" • "+uQuestions(p,null).size()+" otázek",16);
+                      text(p.optString("source"),14);
+                      JSONArray cs=p.optJSONArray("chapters");for(int k=0;k<cs.length();k++){final JSONObject c=cs.optJSONObject(k);button(c.optString("title"),()->uChapter(id,c));}
+                      text("Poslední písemka: "+getPreferences(0).getString("u2.test."+id,"zatím žádná"),16);
+                      text("Poslední procvičování: "+getPreferences(0).getString("u2.practice."+id,"zatím žádné"),16);
+                      button("Zkušební písemka • 10 otázek",()->uStart(id,null,1));
+                      int n=uErrors(id).size();text("Otázky k opakování: "+n,16);if(n>0)button("Opakovat všechny chyby",()->uStart(id,null,2));
+                  }
+                  if(id.equals("dej"))button("Původní dějepis a výsledky",()->historyHome());
+                  button("Importovat učivo ze souboru",()->uPick(id));button("Zpět na předměty",()->subjectsHome());
+              }
+              private void uChapter(String id,JSONObject c){base();text(c.optString("title"),24);JSONArray l=c.optJSONArray("lesson");for(int k=0;k<l.length();k++)text(l.optString(k),17);String cid=c.optString("id");button("Procvičovat kapitolu • 8 otázek",()->uStart(id,cid,0));button("Písemka z kapitoly • 10 otázek",()->uStart(id,cid,1));button("Zpět na předmět",()->subjectHome(id,uTitle(id),""));}
+              private java.util.ArrayList<JSONObject> uActive;
+              private java.util.ArrayList<String> uWrong;
+              private String uSubject;private int uIndex,uScore,uMode;
+              private HashSet<String> uPending;
+              private void uStart(String id,String cid,int mode){
+                  java.util.ArrayList<JSONObject> a=mode==2?uErrors(id):uQuestions(uPack(id),cid);
+                  java.util.Collections.shuffle(a);uPending=uMissed(id);
+                  if(mode==0)java.util.Collections.sort(a,(x,y)->Boolean.compare(uPending.contains(y.optString("id")),uPending.contains(x.optString("id"))));
+                  int cap=mode==0?8:mode==1?10:a.size();uActive=new java.util.ArrayList<>(a.subList(0,Math.min(cap,a.size())));if(uActive.isEmpty()){subjectHome(id,uTitle(id),"");return;}
+                  uSubject=id;uMode=mode;uIndex=0;uScore=0;uWrong=new java.util.ArrayList<>();uQuestion();
+              }
+              private void uQuestion(){JSONObject q=uActive.get(uIndex);base();text(uMode==1?"Zkušební písemka":"Procvičování",22);text("Otázka "+(uIndex+1)+" / "+uActive.size(),16);text(q.optString("question"),22);
+                  JSONArray opts=q.optJSONArray("options");java.util.ArrayList<Integer> order=new java.util.ArrayList<>();for(int j=0;j<opts.length();j++)order.add(j);java.util.Collections.shuffle(order);for(final int ix:order)button(opts.optString(ix),()->uAnswer(ix));
+                  button("Ukončit bez uložení",()->subjectHome(uSubject,uTitle(uSubject),""));
+              }
+              private void uAnswer(int ix){JSONObject q=uActive.get(uIndex);JSONArray opts=q.optJSONArray("options");int correct=q.optInt("correct");boolean ok=ix==correct;String id=q.optString("id");
+                  if(ok){uScore++;uPending.remove(id);}else{uPending.add(id);uWrong.add(q.optString("question")+"\nTvoje odpověď: "+opts.optString(ix)+"\nSprávně: "+opts.optString(correct)+"\n"+q.optString("explanation"));}
+                  if(uMode==1){uAdvance();return;}
+                  base();text(ok?"Správně!":"Správná odpověď: "+opts.optString(correct),22);text(q.optString("explanation"),17);button("Pokračovat",()->uAdvance());
+              }
+              private void uAdvance(){uIndex++;if(uIndex>=uActive.size())uFinish();else uQuestion();}
+              private void uFinish(){String score=uScore+" / "+uActive.size();String key=(uMode==1?"u2.test.":"u2.practice.")+uSubject;
+                  boolean saved=getPreferences(0).edit().putString(key,score).putStringSet("u2.missed."+uSubject,new HashSet<>(uPending)).commit();base();text("Výsledek: "+score,24);if(!saved)text("Výsledek se nepodařilo uložit.",16);
+                  if(!uWrong.isEmpty()){text("Co si ještě zopakovat",20);for(String s:uWrong)text(s,17);}
+                  if(saved&&uErrors(uSubject).size()>0)button("Opakovat otázky s chybou",()->uStart(uSubject,null,2));button("Zpět na předmět",()->subjectHome(uSubject,uTitle(uSubject),""));
+              }
+          '''
+          replace_once('void historyHome(){', catalog+'\n    void historyHome(){')
+          replace_once('super.onActivityResult(request,result,data);', 'super.onActivityResult(request,result,data);if(request==PICK_U){if(result==RESULT_OK&&data!=null&&data.getData()!=null)uImport(data.getData());return;}')
+          # Change only the navigation button on the history landing screen.
+          before = 'if(n>0)button("Opakovat všechny chyby",()->historyAllMissed());'
+          if script.count(before) != 1:
+              raise SystemExit('History navigation anchor missing')
+          pos=script.index(before)+len(before)
+          endpos=script.index('void historyLesson(',pos)
+          section=script[pos:endpos]
+          target='button("Zpět na úvod",()->home());'
+          if section.count(target)!=1:
+              raise SystemExit('History navigation mismatch')
+          script=script[:pos]+section.replace(target,'button("Zpět na předměty",()->subjectsHome());')+script[endpos:]
+          # Keep the application ID, history IDs, preference keys and signing unchanged.
+          assert 'package="cz.skolnipartak.prototyp"' in script
+          assert 'history.lastTest' in script and 'history.lastPractice' in script
+          assert 'history.missed.' in script and 'ANDROID_SIGNING' in script
+          Path('build-v07.sh').write_text(script,encoding='utf-8')
+          Path('ucivo-6-pri-v1.json').write_text('{\n  "schema": 2,\n  "grade": 6,\n  "subject": "pri",\n  "version": 1,\n  "title": "Přírodopis – prvoci a žahavci",\n  "source": "ŠVP ZŠ Nečín: biologie živočichů; týdenní plán č. 15, 7.–11. 12. 2026. Vlastní výklad a otázky, nikoli otázky učitele.",\n  "chapters": [\n    {\n      "id": "prvoci",\n      "title": "Prvoci",\n      "keywords": [\n        "prvoci",\n        "trepka",\n        "měňavka",\n        "bičíkovci",\n        "nálevníci",\n        "vakuola"\n      ],\n      "lesson": [\n        "Prvoci jsou tradiční školní označení různých jednobuněčných organismů s buněčným jádrem. Jediná buňka zajišťuje všechny životní funkce: příjem potravy, pohyb, dýchání, vylučování a rozmnožování. Mnozí žijí ve vodě nebo vlhku, někteří jako paraziti.",\n        "Měňavka se pohybuje panožkami, jimiž také obklopuje potravu. Trepka se pohybuje brvami, které jí pomáhají přihánět potravu k buněčným ústům. Bičíkovci se pohybují pomocí bičíků. Krásnoočko zelené může na světle fotosyntetizovat.",\n        "Potravní vakuoly slouží k trávení potravy. Stažitelné (pulzující) vakuoly sladkovodních prvoků odvádějí přebytečnou vodu. Mnozí prvoci se nepohlavně rozmnožují dělením buňky.",\n        "Prvoci jsou součástí potravních sítí. Někteří se živí bakteriemi, jiní jsou sami potravou drobných živočichů. Někteří paraziti způsobují onemocnění, například zimničky způsobují malárii."\n      ],\n      "questions": [\n        {\n          "id": "prvoci-001",\n          "question": "Kolik buněk tvoří tělo typického prvoka?",\n          "options": [\n            "Dvě",\n            "Mnoho",\n            "Jedna"\n          ],\n          "correct": 2,\n          "explanation": "Jediná buňka zajišťuje životní funkce organismu.",\n          "difficulty": 1,\n          "keywords": [\n            "buňka",\n            "jednobuněčný"\n          ]\n        },\n        {\n          "id": "prvoci-002",\n          "question": "Jak se pohybuje měňavka?",\n          "options": [\n            "Bičíky",\n            "Panožkami",\n            "Brvami"\n          ],\n          "correct": 1,\n          "explanation": "Panožky jsou dočasné výběžky buňky.",\n          "difficulty": 1,\n          "keywords": [\n            "měňavka",\n            "panožky"\n          ]\n        },\n        {\n          "id": "prvoci-003",\n          "question": "Čím se pohybuje trepka?",\n          "options": [\n            "Brvami",\n            "Panožkami",\n            "Svalovými vlákny"\n          ],\n          "correct": 0,\n          "explanation": "Brvy koordinovaným pohybem pohánějí trepku.",\n          "difficulty": 1,\n          "keywords": [\n            "trepka",\n            "brvy"\n          ]\n        },\n        {\n          "id": "prvoci-004",\n          "question": "Jaký útvar pomáhá měňavce pohltit potravu?",\n          "options": [\n            "Stažitelná vakuola",\n            "Buněčné jádro",\n            "Panožky"\n          ],\n          "correct": 2,\n          "explanation": "Panožky obklopí částici potravy.",\n          "difficulty": 2,\n          "keywords": [\n            "měňavka",\n            "panožky",\n            "potrava"\n          ]\n        },\n        {\n          "id": "prvoci-005",\n          "question": "K čemu slouží potravní vakuola?",\n          "options": [\n            "K odvádění přebytečné vody",\n            "K trávení potravy",\n            "K pohybu buňky"\n          ],\n          "correct": 1,\n          "explanation": "V potravní vakuole se rozkládá pohlcená potrava.",\n          "difficulty": 1,\n          "keywords": [\n            "potravní vakuola",\n            "trávení"\n          ]\n        },\n        {\n          "id": "prvoci-006",\n          "question": "Co odvádí stažitelná vakuola sladkovodní trepky?",\n          "options": [\n            "Přebytečnou vodu",\n            "Buněčné jádro",\n            "Brvy"\n          ],\n          "correct": 0,\n          "explanation": "Pomáhá udržovat vhodné množství vody uvnitř buňky.",\n          "difficulty": 2,\n          "keywords": [\n            "trepka",\n            "stažitelná vakuola",\n            "voda"\n          ]\n        },\n        {\n          "id": "prvoci-007",\n          "question": "Jak se mnozí prvoci nepohlavně rozmnožují?",\n          "options": [\n            "Tvorbou semen",\n            "Kladením vajec",\n            "Dělením buňky"\n          ],\n          "correct": 2,\n          "explanation": "Při dělení vznikají z jedné buňky nové buňky.",\n          "difficulty": 1,\n          "keywords": [\n            "rozmnožování",\n            "dělení"\n          ]\n        },\n        {\n          "id": "prvoci-008",\n          "question": "Který prvok tradičně řazený k bičíkovcům může na světle fotosyntetizovat?",\n          "options": [\n            "Trepka velká",\n            "Krásnoočko zelené",\n            "Měňavka velká"\n          ],\n          "correct": 1,\n          "explanation": "Krásnoočko má chloroplasty, které umožňují fotosyntézu.",\n          "difficulty": 2,\n          "keywords": [\n            "krásnoočko",\n            "bičík",\n            "fotosyntéza"\n          ]\n        },\n        {\n          "id": "prvoci-009",\n          "question": "Které onemocnění způsobují zimničky?",\n          "options": [\n            "Malárii",\n            "Chřipku",\n            "Tetanus"\n          ],\n          "correct": 0,\n          "explanation": "Malárii způsobují paraziti rodu Plasmodium (zimničky).",\n          "difficulty": 1,\n          "keywords": [\n            "zimnička",\n            "malárie",\n            "parazit"\n          ]\n        },\n        {\n          "id": "prvoci-010",\n          "question": "Jaký význam mají mnozí volně žijící prvoci v potravních sítích?",\n          "options": [\n            "Jsou pouze rozkladači hornin",\n            "Jsou výhradně parazity člověka",\n            "Jsou konzumenty i potravou jiných organismů"\n          ],\n          "correct": 2,\n          "explanation": "Mnozí konzumují bakterie a sami slouží jako potrava.",\n          "difficulty": 2,\n          "keywords": [\n            "potravní síť",\n            "bakterie"\n          ]\n        },\n        {\n          "id": "prvoci-011",\n          "question": "Proč nemá trepka soustavu trávicích orgánů jako živočich?",\n          "options": [\n            "Potravu získává pouze fotosyntézou",\n            "Je jednobuněčná",\n            "Nemusí přijímat živiny"\n          ],\n          "correct": 1,\n          "explanation": "Životní funkce zajišťují struktury uvnitř jedné buňky.",\n          "difficulty": 3,\n          "keywords": [\n            "trepka",\n            "jednobuněčný",\n            "trávení"\n          ]\n        },\n        {\n          "id": "prvoci-012",\n          "question": "Co by hrozilo sladkovodní trepce při selhání stažitelné vakuoly?",\n          "options": [\n            "Nadměrné hromadění vody v buňce",\n            "Okamžitá ztráta buněčného jádra",\n            "Změna brv na bičíky"\n          ],\n          "correct": 0,\n          "explanation": "Voda by se v buňce mohla hromadit a narušit její fungování.",\n          "difficulty": 3,\n          "keywords": [\n            "vakuola",\n            "voda",\n            "trepka"\n          ]\n        }\n      ]\n    },\n    {\n      "id": "zahavci",\n      "title": "Žahavci",\n      "keywords": [\n        "žahavci",\n        "nezmar",\n        "medúza",\n        "korál",\n        "sasanka",\n        "polyp",\n        "žahavé buňky"\n      ],\n      "lesson": [\n        "Žahavci jsou mnohobuněční vodní živočichové, většinou mořští. Mají paprsčitou souměrnost těla a žahavé buňky, které používají k lovu a obraně. Žahavé buňky jsou často soustředěny na chapadlech.",\n        "Nezmar žije ve sladké vodě jako polyp. Má přisedlou nohu, válcovité tělo a chapadla kolem ústního otvoru. Potrava se dostává do láčky (trávicí dutiny); nestrávené zbytky odcházejí stejným otvorem. Nervové buňky tvoří rozptýlenou nervovou síť.",\n        "Polyp bývá přisedlý, medúza volně plave. U některých žahavců se tato stadia střídají, u jiných ne. Nezmar se může nepohlavně rozmnožovat pučením.",\n        "Medúzy, sasanky a koráli patří mezi žahavce. Někteří koráli vytvářejí vápenaté kostry a budují korálové útesy, které jsou prostředím pro mnoho dalších organismů."\n      ],\n      "questions": [\n        {\n          "id": "zahavci-001",\n          "question": "Jakou typickou strukturu mají žahavci?",\n          "options": [\n            "Panožky",\n            "Schránku z chitinu",\n            "Žahavé buňky"\n          ],\n          "correct": 2,\n          "explanation": "Žahavé buňky slouží k obraně a zachycení kořisti.",\n          "difficulty": 1,\n          "keywords": [\n            "žahavé buňky",\n            "žahavci"\n          ]\n        },\n        {\n          "id": "zahavci-002",\n          "question": "Kde žije nezmar?",\n          "options": [\n            "V suché půdě",\n            "Ve sladké vodě",\n            "Pouze v mořské vodě"\n          ],\n          "correct": 1,\n          "explanation": "Nezmar je příkladem sladkovodního žahavce.",\n          "difficulty": 1,\n          "keywords": [\n            "nezmar",\n            "sladká voda"\n          ]\n        },\n        {\n          "id": "zahavci-003",\n          "question": "Jaký tvar těla má nezmar?",\n          "options": [\n            "Polyp",\n            "Medúza",\n            "Článkovaná larva"\n          ],\n          "correct": 0,\n          "explanation": "Nezmar je žahavec ve formě polypa.",\n          "difficulty": 1,\n          "keywords": [\n            "nezmar",\n            "polyp"\n          ]\n        },\n        {\n          "id": "zahavci-004",\n          "question": "K čemu nezmarovi slouží chapadla?",\n          "options": [\n            "K tvorbě vápenaté kostry",\n            "K filtraci krve",\n            "K zachycení kořisti"\n          ],\n          "correct": 2,\n          "explanation": "Chapadla nesou žahavé buňky a přivádějí kořist k ústům.",\n          "difficulty": 2,\n          "keywords": [\n            "chapadla",\n            "lov",\n            "nezmar"\n          ]\n        },\n        {\n          "id": "zahavci-005",\n          "question": "Jak se nazývá trávicí dutina nezmara?",\n          "options": [\n            "Žaludek s odděleným střevem",\n            "Láčka",\n            "Potravní vakuola"\n          ],\n          "correct": 1,\n          "explanation": "Láčka je dutina, kde probíhá trávení potravy.",\n          "difficulty": 1,\n          "keywords": [\n            "láčka",\n            "trávení"\n          ]\n        },\n        {\n          "id": "zahavci-006",\n          "question": "Jak nezmar odstraňuje nestrávené zbytky?",\n          "options": [\n            "Ústním otvorem",\n            "Samostatným řitním otvorem",\n            "Stažitelnou vakuolou"\n          ],\n          "correct": 0,\n          "explanation": "Láčka má jeden otvor pro příjem potravy i odstranění zbytků.",\n          "difficulty": 2,\n          "keywords": [\n            "láčka",\n            "ústní otvor"\n          ]\n        },\n        {\n          "id": "zahavci-007",\n          "question": "Jaká je typická souměrnost těla žahavců?",\n          "options": [\n            "Dvoustranná",\n            "Spirální",\n            "Paprsčitá"\n          ],\n          "correct": 2,\n          "explanation": "Části těla jsou uspořádané kolem hlavní osy.",\n          "difficulty": 1,\n          "keywords": [\n            "paprsčitá",\n            "souměrnost"\n          ]\n        },\n        {\n          "id": "zahavci-008",\n          "question": "Jak je uspořádána nervová soustava nezmara?",\n          "options": [\n            "Nervový pruh s velkými uzlinami",\n            "Rozptýlená nervová síť",\n            "Mozek a mícha"\n          ],\n          "correct": 1,\n          "explanation": "Nervové buňky tvoří síť bez centrálního mozku.",\n          "difficulty": 2,\n          "keywords": [\n            "nezmar",\n            "nervová síť"\n          ]\n        },\n        {\n          "id": "zahavci-009",\n          "question": "Jak se může nezmar nepohlavně rozmnožovat?",\n          "options": [\n            "Pučením",\n            "Kladením vajec",\n            "Tvorbou semen"\n          ],\n          "correct": 0,\n          "explanation": "Na těle vzniká pupen, který se vyvine v nového jedince.",\n          "difficulty": 1,\n          "keywords": [\n            "pučení",\n            "rozmnožování"\n          ]\n        },\n        {\n          "id": "zahavci-010",\n          "question": "Která tělní forma žahavců obvykle volně plave?",\n          "options": [\n            "Přisedlý polyp",\n            "Vápenatá kostra korálu",\n            "Medúza"\n          ],\n          "correct": 2,\n          "explanation": "Medúza se obvykle pohybuje ve vodě, zatímco polyp bývá přisedlý.",\n          "difficulty": 1,\n          "keywords": [\n            "medúza",\n            "polyp"\n          ]\n        },\n        {\n          "id": "zahavci-011",\n          "question": "Kteří žahavci mohou budovat korálové útesy?",\n          "options": [\n            "Volně plovoucí medúzy",\n            "Útesotvorní koráli",\n            "Sladkovodní nezmaři"\n          ],\n          "correct": 1,\n          "explanation": "Útesotvorní koráli vytvářejí vápenaté kostry.",\n          "difficulty": 2,\n          "keywords": [\n            "korál",\n            "útes",\n            "kostra"\n          ]\n        },\n        {\n          "id": "zahavci-012",\n          "question": "Proč může nezmar lovit i bez rychlého pohybu?",\n          "options": [\n            "Chapadly a žahavými buňkami znehybní kořist",\n            "Kořist získává výhradně fotosyntézou",\n            "Využívá zuby v oddělených čelistech"\n          ],\n          "correct": 0,\n          "explanation": "Žahavé buňky umožňují zachytit a znehybnit drobnou kořist.",\n          "difficulty": 3,\n          "keywords": [\n            "nezmar",\n            "lov",\n            "žahavé buňky"\n          ]\n        }\n      ]\n    }\n  ]\n}\n',encoding='utf-8')
+          PY
+          bash -n build-v07.sh
+      - name: Sestavit a podepsat APK
+        shell: bash
+        env:
+          ANDROID_SIGNING: ${{ secrets.ANDROID_SIGNING }}
+        run: bash build-v07.sh
+      - name: Zverejnit instalacni soubor
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release create "stable-v07-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" Skolni-partak.apk ucivo-6-pri-v1.json \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Skolni partak 0.7 - univerzalni ucivo - sestaveni ${GITHUB_RUN_NUMBER}" \
+            --notes "Univerzalni balicky schema 2; pilot prirodopisu (24 otazek). Dosavadni dejepis a ulozena data zachovany. Import souboru bez noveho APK." --latest
