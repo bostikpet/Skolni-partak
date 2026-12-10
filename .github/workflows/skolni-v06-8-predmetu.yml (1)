@@ -1,0 +1,105 @@
+name: Skolni partak 0.6 - predmety
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Nacist overenou zakladnu 0.5.0
+        uses: actions/checkout@v4
+        with:
+          ref: 66726f62e954dd52079caf07b329b8fcd97eec8d
+          persist-credentials: false
+      - name: Pripravit zmeny 0.6.0
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          from textwrap import dedent
+          old = Path('.github/workflows/skolni-v05-dejepis-pilot(1).yml').read_text(encoding='utf-8')
+          lines = old.splitlines(keepends=True)
+          first = next(i for i, line in enumerate(lines) if line.strip() == '- name: Sestavit a podepsat APK')
+          start = next(i for i in range(first+1, len(lines)) if lines[i].strip() == 'run: |') + 1
+          end = next(i for i in range(start, len(lines)) if lines[i].startswith('      - name: '))
+          script = dedent(''.join(lines[start:end]))
+          def replace_once(before, after):
+              global script
+              if script.count(before) != 1:
+                  raise SystemExit('Unexpected base: '+before[:100])
+              script = script.replace(before, after, 1)
+          replace_once('android:versionName="0.5.0"', 'android:versionName="0.6.0"')
+          replace_once('50000 + GITHUB_RUN_NUMBER', '60000 + GITHUB_RUN_NUMBER')
+          replace_once('button("Dějepis – začít učení",()->historyHome());', 'button("Předměty – 6. ročník",()->subjectsHome());')
+          catalog = '''
+              // Stable subject IDs; curriculum metadata is independent of UI labels.
+              private static final String[][] SUBJECTS = {
+                  {"ces", "Český jazyk", "5"},
+                  {"mat", "Matematika", "5"},
+                  {"ang", "Anglický jazyk", "3"},
+                  {"dej", "Dějepis", "2"},
+                  {"fyz", "Fyzika", "1"},
+                  {"pri", "Přírodopis", "2"},
+                  {"zem", "Zeměpis", "1"},
+                  {"inf", "Informatika", "1"}
+              };
+              void subjectsHome(){
+                  base();
+                  text("Předměty • 6. ročník",24);
+                  text("8 předmětů pro domácí přípravu",16);
+                  text("Výběr z učebního plánu ZŠ Nečín, dodatek č. 3 od 1. 9. 2023.",14);
+                  for(String[] subject:SUBJECTS){
+                      final String id=subject[0];
+                      final String title=subject[1];
+                      final String hours=subject[2];
+                      button(title+(id.equals("dej")?" • učivo dostupné":" • připravujeme"),()->subjectHome(id,title,hours));
+                  }
+                  button("Zpět na úvod",()->home());
+              }
+              void subjectHome(String id,String title,String hours){
+                  if(id.equals("dej")){historyHome();return;}
+                  base();
+                  text(title+" • 6. ročník",24);
+                  text("Hodin týdně: "+hours,16);
+                  text("Učivo tohoto předmětu zatím není připravené.",18);
+                  text("Plánované režimy: Nauč se, Procvičuj, Vyzkoušej se a Zopakuj si.",16);
+                  button("Zpět na předměty",()->subjectsHome());
+              }
+          '''
+          replace_once('void historyHome(){', catalog+'\n    void historyHome(){')
+          # Change only the navigation button on the history landing screen.
+          before = 'if(n>0)button("Opakovat všechny chyby",()->historyAllMissed());'
+          if script.count(before) != 1:
+              raise SystemExit('History navigation anchor missing')
+          pos=script.index(before)+len(before)
+          endpos=script.index('void historyLesson(',pos)
+          section=script[pos:endpos]
+          target='button("Zpět na úvod",()->home());'
+          if section.count(target)!=1:
+              raise SystemExit('History navigation mismatch')
+          script=script[:pos]+section.replace(target,'button("Zpět na předměty",()->subjectsHome());')+script[endpos:]
+          # Keep the application ID, history IDs, preference keys and signing unchanged.
+          assert 'package="cz.skolnipartak.prototyp"' in script
+          assert 'history.lastTest' in script and 'history.lastPractice' in script
+          assert 'history.missed.' in script and 'ANDROID_SIGNING' in script
+          Path('build-v06.sh').write_text(script,encoding='utf-8')
+          PY
+          bash -n build-v06.sh
+      - name: Sestavit a podepsat APK
+        shell: bash
+        env:
+          ANDROID_SIGNING: ${{ secrets.ANDROID_SIGNING }}
+        run: bash build-v06.sh
+      - name: Zverejnit instalacni soubor
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release create "stable-v06-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" Skolni-partak.apk \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Skolni partak 0.6 - predmety - sestaveni ${GITHUB_RUN_NUMBER}" \
+            --notes "Nabidka 8 predmetu 6. rocniku pro domaci pripravu. Dejepis a dosavadni funkce zachovany; dalsi predmety zatim bez uciva." --latest
