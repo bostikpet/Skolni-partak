@@ -1,0 +1,334 @@
+name: Skolni partak 0.8 - zalohy a prenos uciva
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Nacist overenou zakladnu 0.5.0
+        uses: actions/checkout@v4
+        with:
+          ref: 66726f62e954dd52079caf07b329b8fcd97eec8d
+          persist-credentials: false
+      - name: Pripravit zmeny 0.8.0
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          from textwrap import dedent
+          old = Path('.github/workflows/skolni-v05-dejepis-pilot(1).yml').read_text(encoding='utf-8')
+          lines = old.splitlines(keepends=True)
+          first = next(i for i, line in enumerate(lines) if line.strip() == '- name: Sestavit a podepsat APK')
+          start = next(i for i in range(first+1, len(lines)) if lines[i].strip() == 'run: |') + 1
+          end = next(i for i in range(start, len(lines)) if lines[i].startswith('      - name: '))
+          script = dedent(''.join(lines[start:end]))
+          def replace_once(before, after):
+              global script
+              if script.count(before) != 1:
+                  raise SystemExit('Unexpected base: '+before[:100])
+              script = script.replace(before, after, 1)
+          replace_once('android:versionName="0.5.0"', 'android:versionName="0.8.0"')
+          replace_once('50000 + GITHUB_RUN_NUMBER', '80000 + GITHUB_RUN_NUMBER')
+          replace_once('button("Dějepis – začít učení",()->historyHome());', 'button("Předměty – 6. ročník",()->subjectsHome());')
+          catalog = r'''
+              // Stable subject IDs; curriculum metadata is independent of UI labels.
+              private static final String[][] SUBJECTS = {
+                  {"ces", "Český jazyk", "5"},
+                  {"mat", "Matematika", "5"},
+                  {"ang", "Anglický jazyk", "3"},
+                  {"dej", "Dějepis", "2"},
+                  {"fyz", "Fyzika", "1"},
+                  {"pri", "Přírodopis", "2"},
+                  {"zem", "Zeměpis", "1"},
+                  {"inf", "Informatika", "1"}
+              };
+              // Backup schema 1: export and read-only verification, never restores live data.
+              private static final int B_FULL=74, B_SHARE=75, B_CHECK=76, B_WITH_PLANS=77;
+              private static final long B_TOTAL=128L*1024*1024;
+              private static final int B_MAX_ENTRIES=2000;
+              private static final String B_FORMAT="skolni-partak-backup";
+              private void bHome(){
+                  base();text("Zálohy a přenos učiva",24);
+                  text("Kompletní záloha obsahuje učivo, uložené výsledky a archiv plánů včetně originálních PDF. Uchovávej ji soukromě.",16);
+                  button("Vytvořit kompletní zálohu",()->bPick(B_FULL));
+                  text("Přenos učiva je určen pro další telefon nebo spolužáky. Neobsahuje výsledky, nastavení ani školní plány.",16);
+                  button("Exportovat pouze učivo",()->bPick(B_SHARE));
+                  text("Pro vlastní rodinu lze přidat i potvrzené týdenní plány. Mohou obsahovat osobní údaje.",16);
+                  button("Exportovat učivo a plány",()->bPick(B_WITH_PLANS));
+                  button("Ověřit soubor zálohy",()->bPick(B_CHECK));
+                  text("Tato verze zálohy pouze vytváří a ověřuje. Obnova zatím není aktivní.",15);
+                  button("Zpět na předměty",()->subjectsHome());
+              }
+              private void bPick(int request){
+                  if(loading)return;
+                  try{
+                      Intent in=new Intent(request==B_CHECK?Intent.ACTION_OPEN_DOCUMENT:Intent.ACTION_CREATE_DOCUMENT);
+                      in.addCategory(Intent.CATEGORY_OPENABLE);in.setType(request==B_CHECK?"*/*":"application/zip");
+                      if(request!=B_CHECK){String stamp=new java.text.SimpleDateFormat("yyyyMMdd-HHmmss",java.util.Locale.ROOT).format(new java.util.Date());
+                          in.putExtra(Intent.EXTRA_TITLE,"skolni-partak-"+(request==B_FULL?"zaloha":request==B_WITH_PLANS?"ucivo-plany":"ucivo")+"-"+stamp+".zip");}
+                      startActivityForResult(in,request);
+                  }catch(Exception e){bResult("Výběr souboru není dostupný.");}
+              }
+              private void bResult(String message){base();text("Zálohy a přenos učiva",24);text(message,17);button("Zpět k zálohám",()->bHome());button("Zpět na předměty",()->subjectsHome());}
+              private byte[] bRead(InputStream in,int max)throws IOException{if(in==null)throw new IOException("Soubor nelze otevřít");ByteArrayOutputStream out=new ByteArrayOutputStream();copyLimit(in,out,max);return out.toByteArray();}
+              private byte[] bReadFile(File f,int max)throws IOException{try(InputStream in=new FileInputStream(f)){return bRead(in,max);}}
+              private String bHash(byte[] bytes)throws Exception{byte[] hash=java.security.MessageDigest.getInstance("SHA-256").digest(bytes);StringBuilder s=new StringBuilder();for(byte b:hash)s.append(String.format(java.util.Locale.ROOT,"%02x",b&255));return s.toString();}
+              private JSONObject bJson(byte[] bytes)throws JSONException{JSONTokener t=new JSONTokener(new String(bytes,StandardCharsets.UTF_8));Object x=t.nextValue();if(!(x instanceof JSONObject)||t.nextClean()!=0)throw new JSONException("Neplatný JSON");return (JSONObject)x;}
+              private byte[] bBytes(JSONObject j){return j.toString().getBytes(StandardCharsets.UTF_8);}
+              private JSONObject bPrefs()throws Exception{
+                  JSONObject out=new JSONObject();
+                  for(java.util.Map.Entry<String,?> entry:getPreferences(0).getAll().entrySet()){
+                      Object v=entry.getValue();JSONObject item=new JSONObject();
+                      if(v instanceof String){item.put("type","string");item.put("value",v);}
+                      else if(v instanceof Integer){item.put("type","int");item.put("value",v);}
+                      else if(v instanceof Long){item.put("type","long");item.put("value",v);}
+                      else if(v instanceof Float){item.put("type","float");item.put("value",((Float)v).toString());}
+                      else if(v instanceof Boolean){item.put("type","boolean");item.put("value",v);}
+                      else if(v instanceof java.util.Set){JSONArray a=new JSONArray();for(Object value:(java.util.Set<?>)v){if(!(value instanceof String))throw new IOException("Neznámý typ nastavení");a.put(value);}item.put("type","strings");item.put("value",a);}
+                      else throw new IOException("Neznámý typ nastavení");
+                      out.put(entry.getKey(),item);
+                  }return out;
+              }
+              private void bValidatePrefs(JSONObject p)throws Exception{
+                  java.util.Iterator<String> it=p.keys();while(it.hasNext()){String k=it.next();JSONObject x=p.getJSONObject(k);String t=x.getString("type");Object v=x.get("value");boolean ok=false;
+                      if(t.equals("string"))ok=v instanceof String;
+                      else if(t.equals("int"))ok=v instanceof Integer;
+                      else if(t.equals("long"))ok=v instanceof Integer||v instanceof Long;
+                      else if(t.equals("float")&&v instanceof String){float f=Float.parseFloat((String)v);ok=!Float.isNaN(f)&&!Float.isInfinite(f);}
+                      else if(t.equals("boolean"))ok=v instanceof Boolean;
+                      else if(t.equals("strings")&&v instanceof JSONArray){ok=true;JSONArray a=(JSONArray)v;for(int i=0;i<a.length();i++)if(!(a.get(i) instanceof String))ok=false;}
+                      if(!ok)throw new IOException("Neplatné nastavení v záloze");
+                  }
+                  if(p.has("pack6"))parse(p.getJSONObject("pack6").getString("value"));
+              }
+              private void bAdd(java.util.zip.ZipOutputStream z,JSONObject entries,String name,byte[] bytes,long[] total)throws Exception{
+                  if(entries.has(name)||entries.length()>=B_MAX_ENTRIES-1||bytes.length>U_LIMIT||(total[0]+=bytes.length)>B_TOTAL)throw new IOException("Záloha přesahuje bezpečný limit nebo obsahuje duplicitu");
+                  JSONObject item=new JSONObject();item.put("bytes",bytes.length);item.put("sha256",bHash(bytes));entries.put(name,item);
+                  z.putNextEntry(new java.util.zip.ZipEntry(name));z.write(bytes);z.closeEntry();
+              }
+              private void bMake(File target,int mode)throws Exception{
+                  JSONObject entries=new JSONObject();long[] total={0};
+                  try(java.util.zip.ZipOutputStream z=new java.util.zip.ZipOutputStream(new BufferedOutputStream(new FileOutputStream(target)))){
+                      for(String[] subject:SUBJECTS){String id=subject[0];byte[] raw;
+                          try(InputStream in=uFile(id).openRead()){raw=bRead(in,U_LIMIT);}catch(FileNotFoundException e){if(id.equals("pri"))raw=U_PILOT.getBytes(StandardCharsets.UTF_8);else continue;}
+                          JSONObject p=uValidate(new String(raw,StandardCharsets.UTF_8));if(!id.equals(p.getString("subject")))throw new IOException("Nesouhlasí předmět: "+id);
+                          bAdd(z,entries,"ucivo/"+id+".json",raw,total);
+                      }
+                      if(mode==B_FULL)bAdd(z,entries,"nastaveni.json",bBytes(bPrefs()),total);
+                      if(mode!=B_SHARE){File root=archiveRoot();File[] plans=root.listFiles();if(root.isDirectory()&&plans==null)throw new IOException("Archiv nelze načíst");if(plans!=null)for(File dir:plans){if(!dir.isDirectory()||dir.getName().startsWith("pending-"))continue;
+                          if(!dir.getName().matches("[0-9]+-[0-9a-fA-F-]{36}"))throw new IOException("Neznámá složka plánu");
+                          String prefix="plany/"+dir.getName()+"/";
+                          byte[] raw=bReadFile(new File(dir,"plan.json"),4*1024*1024);JSONObject p=bJson(raw);boolean has=p.getBoolean("hasPdf");File pdf=new File(dir,"original.pdf");if(has!=pdf.isFile())throw new IOException("Nekompletní plán");
+                          bAdd(z,entries,prefix+"plan.json",raw,total);if(has)bAdd(z,entries,prefix+"original.pdf",bReadFile(pdf,MAX_PDF),total);
+                      }}
+                      JSONObject m=new JSONObject();m.put("format",B_FORMAT);m.put("schema",1);m.put("app",getPackageName());m.put("appVersion",version());m.put("createdAt",System.currentTimeMillis());m.put("mode",mode==B_FULL?"full":mode==B_WITH_PLANS?"content-plans":"content");m.put("entries",entries);
+                      byte[] raw=bBytes(m);if(raw.length>1024*1024)throw new IOException("Manifest je příliš velký");z.putNextEntry(new java.util.zip.ZipEntry("manifest.json"));z.write(raw);z.closeEntry();
+                  }
+              }
+              private String bVerify(File input)throws Exception{
+                  if(input==null||input.length()>B_TOTAL+4*1024*1024)throw new IOException("Soubor nelze otevřít nebo je příliš velký");
+                  JSONObject seen=new JSONObject(),manifest=null;java.util.Map<String,Boolean> plans=new java.util.HashMap<>();java.util.Set<String> pdfs=new HashSet<>();java.util.Map<String,Integer> counts=new java.util.LinkedHashMap<>();boolean prefs=false;int prefCount=0;long total=0;int n=0;
+                  try(java.util.zip.ZipFile z=new java.util.zip.ZipFile(input)){java.util.Enumeration<? extends java.util.zip.ZipEntry> all=z.entries();
+                      while(all.hasMoreElements()){java.util.zip.ZipEntry e=all.nextElement();String name=e.getName();if(++n>B_MAX_ENTRIES||e.isDirectory()||seen.has(name)||(name.equals("manifest.json")&&manifest!=null))throw new IOException("Neplatná nebo duplicitní položka ZIP");
+                          int limit;
+                          if(name.equals("manifest.json"))limit=1024*1024;
+                          else if(name.equals("nastaveni.json")||name.matches("ucivo/[a-z]{3}\\.json"))limit=U_LIMIT;
+                          else if(name.matches("plany/[0-9]+-[0-9a-fA-F-]{36}/plan\\.json"))limit=4*1024*1024;
+                          else if(name.matches("plany/[0-9]+-[0-9a-fA-F-]{36}/original\\.pdf"))limit=MAX_PDF;
+                          else throw new IOException("Nepovolená položka ZIP");
+                          byte[] raw;try(InputStream entry=z.getInputStream(e)){raw=bRead(entry,limit);}if((total+=raw.length)>B_TOTAL+1024*1024)throw new IOException("Záloha je příliš velká");java.util.zip.CRC32 crc=new java.util.zip.CRC32();crc.update(raw);if(e.getSize()!=raw.length||e.getCrc()!=crc.getValue())throw new IOException("Poškozená položka ZIP");
+                          if(name.equals("manifest.json")){manifest=bJson(raw);continue;}
+                          JSONObject item=new JSONObject();item.put("bytes",raw.length);item.put("sha256",bHash(raw));seen.put(name,item);
+                          if(name.equals("nastaveni.json")){JSONObject p=bJson(raw);bValidatePrefs(p);prefs=true;prefCount=p.length();}
+                          else if(name.startsWith("ucivo/")){String id=name.substring(6,9);JSONObject p=uValidate(new String(raw,StandardCharsets.UTF_8));if(!id.equals(p.getString("subject")))throw new IOException("Nesouhlasí předmět");counts.put(id,uQuestions(p,null).size());}
+                          else {String dir=name.substring(0,name.lastIndexOf('/'));if(name.endsWith("plan.json")){JSONObject p=bJson(raw);p.getString("name");p.getLong("confirmedAt");p.getString("text");p.getString("tests");p.getString("originalText");plans.put(dir,p.getBoolean("hasPdf"));}else pdfs.add(dir);}
+                      }
+                  }
+                  if(manifest==null||!B_FORMAT.equals(manifest.getString("format"))||integer(manifest,"schema")!=1||!getPackageName().equals(manifest.getString("app")))throw new IOException("Neznámý formát zálohy");
+                  String mode=manifest.getString("mode");if(!mode.equals("full")&&!mode.equals("content")&&!mode.equals("content-plans"))throw new IOException("Neznámý režim");
+                  if(prefs!=mode.equals("full")||(mode.equals("content")&&(!plans.isEmpty()||!pdfs.isEmpty())))throw new IOException("Obsah neodpovídá režimu");
+                  for(String dir:plans.keySet())if(plans.get(dir)!=pdfs.contains(dir))throw new IOException("Nekompletní plán");for(String dir:pdfs)if(!plans.containsKey(dir))throw new IOException("PDF bez plánu");
+                  JSONObject expected=manifest.getJSONObject("entries");if(expected.length()!=seen.length())throw new IOException("Nesouhlasí počet souborů");java.util.Iterator<String> it=seen.keys();while(it.hasNext()){String key=it.next();JSONObject a=seen.getJSONObject(key),b=expected.getJSONObject(key);if(a.getLong("bytes")!=b.getLong("bytes")||!a.getString("sha256").equals(b.getString("sha256")))throw new IOException("Kontrolní součet nesouhlasí");}
+                  int q=0;StringBuilder detail=new StringBuilder();for(String[] subject:SUBJECTS){Integer count=counts.get(subject[0]);if(count!=null){q+=count;detail.append("\n").append(subject[1]).append(": ").append(count).append(" otázek");}else detail.append("\n").append(subject[1]).append(": chybí");}
+                  return "Ověřeno: "+(mode.equals("full")?"kompletní záloha":mode.equals("content-plans")?"učivo a plány":"pouze učivo")+"\nPředměty: "+counts.size()+" / "+SUBJECTS.length+"\nOtázky: "+q+detail+"\nPotvrzené plány: "+plans.size()+"\nOriginální PDF: "+pdfs.size()+"\nPoložky nastavení a výsledků: "+(prefs?String.valueOf(prefCount):"neobsahuje")+"\nKontrolní součty všech položek souhlasí."+(counts.size()!=SUBJECTS.length?"\nPozor: učivo není kompletní.":"");
+              }
+              private File bReadUri(android.net.Uri uri)throws Exception{
+                  File f=File.createTempFile("skolni-check-",".zip",getCacheDir());boolean ok=false;
+                  try{try(InputStream in=getContentResolver().openInputStream(uri);OutputStream out=new FileOutputStream(f)){if(in==null)throw new IOException("Soubor nelze otevřít");copyLimit(in,out,(int)(B_TOTAL+4*1024*1024));}ok=true;return f;}finally{if(!ok)f.delete();}
+              }
+              private String bFileHash(File f)throws Exception{java.security.MessageDigest md=java.security.MessageDigest.getInstance("SHA-256");try(InputStream in=new FileInputStream(f)){byte[] b=new byte[8192];int n;while((n=in.read(b))!=-1)md.update(b,0,n);}StringBuilder s=new StringBuilder();for(byte b:md.digest())s.append(String.format(java.util.Locale.ROOT,"%02x",b&255));return s.toString();}
+              private void bRun(int mode,android.net.Uri uri){
+                  if(loading)return;loading=true;base();text(mode==B_CHECK?"Ověřuji zálohu…":"Vytvářím zálohu…",20);
+                  new Thread(()->{File tmp=null,readback=null;String result;
+                      try{if(mode==B_CHECK){readback=bReadUri(uri);result=bVerify(readback);}
+                          else{tmp=File.createTempFile("skolni-export-",".zip",getCacheDir());bMake(tmp,mode);String info=bVerify(tmp);
+                              try(InputStream in=new FileInputStream(tmp);OutputStream out=getContentResolver().openOutputStream(uri,"wt")){if(out==null)throw new IOException("Nelze otevřít cíl");copyLimit(in,out,(int)(B_TOTAL+4*1024*1024));}
+                              readback=bReadUri(uri);if(!bFileHash(tmp).equals(bFileHash(readback)))throw new IOException("Uložený soubor se liší");result="Soubor byl uložen.\n"+bVerify(readback);if(!result.endsWith(info))throw new IOException("Ověření uloženého souboru se liší");}
+                      }catch(Exception e){result="Operace nebyla úspěšně ověřena. Původní data zůstala zachována. Pokud vznikl neúplný soubor, nepoužívej jej.\n"+(e.getMessage()==null?e.getClass().getSimpleName():e.getMessage());}
+                      finally{if(tmp!=null)tmp.delete();if(readback!=null)readback.delete();}
+                      final String message=result;runOnUiThread(()->{if(isFinishing()||isDestroyed())return;loading=false;bResult(message);});
+                  }).start();
+              }
+              void subjectsHome(){
+                  base();
+                  text("Předměty • 6. ročník",24);
+                  text("8 předmětů pro domácí přípravu",16);if(!uNotice.isEmpty()){text(uNotice,16);uNotice="";}
+                  text("Výběr z učebního plánu ZŠ Nečín, dodatek č. 3 od 1. 9. 2023.",14);
+                  for(String[] subject:SUBJECTS){
+                      final String id=subject[0];
+                      final String title=subject[1];
+                      final String hours=subject[2];
+                      button(title+((id.equals("dej")||uPack(id)!=null)?" • učivo dostupné":" • připravujeme"),()->subjectHome(id,title,hours));
+                  }
+                  button("Importovat učivo ze souboru",()->uPick("pri"));
+                  button("Zálohy a přenos učiva",()->bHome());
+                  button("Zpět na úvod",()->home());
+              }
+              private static final int PICK_U=73, U_LIMIT=16*1024*1024;
+              private static final String U_PILOT="{\"schema\":2,\"grade\":6,\"subject\":\"pri\",\"version\":1,\"title\":\"Přírodopis – prvoci a žahavci\",\"source\":\"ŠVP ZŠ Nečín: biologie živočichů; týdenní plán č. 15, 7.–11. 12. 2026. Vlastní výklad a otázky, nikoli otázky učitele.\",\"chapters\":[{\"id\":\"prvoci\",\"title\":\"Prvoci\",\"keywords\":[\"prvoci\",\"trepka\",\"měňavka\",\"bičíkovci\",\"nálevníci\",\"vakuola\"],\"lesson\":[\"Prvoci jsou tradiční školní označení různých jednobuněčných organismů s buněčným jádrem. Jediná buňka zajišťuje všechny životní funkce: příjem potravy, pohyb, dýchání, vylučování a rozmnožování. Mnozí žijí ve vodě nebo vlhku, někteří jako paraziti.\",\"Měňavka se pohybuje panožkami, jimiž také obklopuje potravu. Trepka se pohybuje brvami, které jí pomáhají přihánět potravu k buněčným ústům. Bičíkovci se pohybují pomocí bičíků. Krásnoočko zelené může na světle fotosyntetizovat.\",\"Potravní vakuoly slouží k trávení potravy. Stažitelné (pulzující) vakuoly sladkovodních prvoků odvádějí přebytečnou vodu. Mnozí prvoci se nepohlavně rozmnožují dělením buňky.\",\"Prvoci jsou součástí potravních sítí. Někteří se živí bakteriemi, jiní jsou sami potravou drobných živočichů. Někteří paraziti způsobují onemocnění, například zimničky způsobují malárii.\"],\"questions\":[{\"id\":\"prvoci-001\",\"question\":\"Kolik buněk tvoří tělo typického prvoka?\",\"options\":[\"Dvě\",\"Mnoho\",\"Jedna\"],\"correct\":2,\"explanation\":\"Jediná buňka zajišťuje životní funkce organismu.\",\"difficulty\":1,\"keywords\":[\"buňka\",\"jednobuněčný\"]},{\"id\":\"prvoci-002\",\"question\":\"Jak se pohybuje měňavka?\",\"options\":[\"Bičíky\",\"Panožkami\",\"Brvami\"],\"correct\":1,\"explanation\":\"Panožky jsou dočasné výběžky buňky.\",\"difficulty\":1,\"keywords\":[\"měňavka\",\"panožky\"]},{\"id\":\"prvoci-003\",\"question\":\"Čím se pohybuje trepka?\",\"options\":[\"Brvami\",\"Panožkami\",\"Svalovými vlákny\"],\"correct\":0,\"explanation\":\"Brvy koordinovaným pohybem pohánějí trepku.\",\"difficulty\":1,\"keywords\":[\"trepka\",\"brvy\"]},{\"id\":\"prvoci-004\",\"question\":\"Jaký útvar pomáhá měňavce pohltit potravu?\",\"options\":[\"Stažitelná vakuola\",\"Buněčné jádro\",\"Panožky\"],\"correct\":2,\"explanation\":\"Panožky obklopí částici potravy.\",\"difficulty\":2,\"keywords\":[\"měňavka\",\"panožky\",\"potrava\"]},{\"id\":\"prvoci-005\",\"question\":\"K čemu slouží potravní vakuola?\",\"options\":[\"K odvádění přebytečné vody\",\"K trávení potravy\",\"K pohybu buňky\"],\"correct\":1,\"explanation\":\"V potravní vakuole se rozkládá pohlcená potrava.\",\"difficulty\":1,\"keywords\":[\"potravní vakuola\",\"trávení\"]},{\"id\":\"prvoci-006\",\"question\":\"Co odvádí stažitelná vakuola sladkovodní trepky?\",\"options\":[\"Přebytečnou vodu\",\"Buněčné jádro\",\"Brvy\"],\"correct\":0,\"explanation\":\"Pomáhá udržovat vhodné množství vody uvnitř buňky.\",\"difficulty\":2,\"keywords\":[\"trepka\",\"stažitelná vakuola\",\"voda\"]},{\"id\":\"prvoci-007\",\"question\":\"Jak se mnozí prvoci nepohlavně rozmnožují?\",\"options\":[\"Tvorbou semen\",\"Kladením vajec\",\"Dělením buňky\"],\"correct\":2,\"explanation\":\"Při dělení vznikají z jedné buňky nové buňky.\",\"difficulty\":1,\"keywords\":[\"rozmnožování\",\"dělení\"]},{\"id\":\"prvoci-008\",\"question\":\"Který prvok tradičně řazený k bičíkovcům může na světle fotosyntetizovat?\",\"options\":[\"Trepka velká\",\"Krásnoočko zelené\",\"Měňavka velká\"],\"correct\":1,\"explanation\":\"Krásnoočko má chloroplasty, které umožňují fotosyntézu.\",\"difficulty\":2,\"keywords\":[\"krásnoočko\",\"bičík\",\"fotosyntéza\"]},{\"id\":\"prvoci-009\",\"question\":\"Které onemocnění způsobují zimničky?\",\"options\":[\"Malárii\",\"Chřipku\",\"Tetanus\"],\"correct\":0,\"explanation\":\"Malárii způsobují paraziti rodu Plasmodium (zimničky).\",\"difficulty\":1,\"keywords\":[\"zimnička\",\"malárie\",\"parazit\"]},{\"id\":\"prvoci-010\",\"question\":\"Jaký význam mají mnozí volně žijící prvoci v potravních sítích?\",\"options\":[\"Jsou pouze rozkladači hornin\",\"Jsou výhradně parazity člověka\",\"Jsou konzumenty i potravou jiných organismů\"],\"correct\":2,\"explanation\":\"Mnozí konzumují bakterie a sami slouží jako potrava.\",\"difficulty\":2,\"keywords\":[\"potravní síť\",\"bakterie\"]},{\"id\":\"prvoci-011\",\"question\":\"Proč nemá trepka soustavu trávicích orgánů jako živočich?\",\"options\":[\"Potravu získává pouze fotosyntézou\",\"Je jednobuněčná\",\"Nemusí přijímat živiny\"],\"correct\":1,\"explanation\":\"Životní funkce zajišťují struktury uvnitř jedné buňky.\",\"difficulty\":3,\"keywords\":[\"trepka\",\"jednobuněčný\",\"trávení\"]},{\"id\":\"prvoci-012\",\"question\":\"Co by hrozilo sladkovodní trepce při selhání stažitelné vakuoly?\",\"options\":[\"Nadměrné hromadění vody v buňce\",\"Okamžitá ztráta buněčného jádra\",\"Změna brv na bičíky\"],\"correct\":0,\"explanation\":\"Voda by se v buňce mohla hromadit a narušit její fungování.\",\"difficulty\":3,\"keywords\":[\"vakuola\",\"voda\",\"trepka\"]}]},{\"id\":\"zahavci\",\"title\":\"Žahavci\",\"keywords\":[\"žahavci\",\"nezmar\",\"medúza\",\"korál\",\"sasanka\",\"polyp\",\"žahavé buňky\"],\"lesson\":[\"Žahavci jsou mnohobuněční vodní živočichové, většinou mořští. Mají paprsčitou souměrnost těla a žahavé buňky, které používají k lovu a obraně. Žahavé buňky jsou často soustředěny na chapadlech.\",\"Nezmar žije ve sladké vodě jako polyp. Má přisedlou nohu, válcovité tělo a chapadla kolem ústního otvoru. Potrava se dostává do láčky (trávicí dutiny); nestrávené zbytky odcházejí stejným otvorem. Nervové buňky tvoří rozptýlenou nervovou síť.\",\"Polyp bývá přisedlý, medúza volně plave. U některých žahavců se tato stadia střídají, u jiných ne. Nezmar se může nepohlavně rozmnožovat pučením.\",\"Medúzy, sasanky a koráli patří mezi žahavce. Někteří koráli vytvářejí vápenaté kostry a budují korálové útesy, které jsou prostředím pro mnoho dalších organismů.\"],\"questions\":[{\"id\":\"zahavci-001\",\"question\":\"Jakou typickou strukturu mají žahavci?\",\"options\":[\"Panožky\",\"Schránku z chitinu\",\"Žahavé buňky\"],\"correct\":2,\"explanation\":\"Žahavé buňky slouží k obraně a zachycení kořisti.\",\"difficulty\":1,\"keywords\":[\"žahavé buňky\",\"žahavci\"]},{\"id\":\"zahavci-002\",\"question\":\"Kde žije nezmar?\",\"options\":[\"V suché půdě\",\"Ve sladké vodě\",\"Pouze v mořské vodě\"],\"correct\":1,\"explanation\":\"Nezmar je příkladem sladkovodního žahavce.\",\"difficulty\":1,\"keywords\":[\"nezmar\",\"sladká voda\"]},{\"id\":\"zahavci-003\",\"question\":\"Jaký tvar těla má nezmar?\",\"options\":[\"Polyp\",\"Medúza\",\"Článkovaná larva\"],\"correct\":0,\"explanation\":\"Nezmar je žahavec ve formě polypa.\",\"difficulty\":1,\"keywords\":[\"nezmar\",\"polyp\"]},{\"id\":\"zahavci-004\",\"question\":\"K čemu nezmarovi slouží chapadla?\",\"options\":[\"K tvorbě vápenaté kostry\",\"K filtraci krve\",\"K zachycení kořisti\"],\"correct\":2,\"explanation\":\"Chapadla nesou žahavé buňky a přivádějí kořist k ústům.\",\"difficulty\":2,\"keywords\":[\"chapadla\",\"lov\",\"nezmar\"]},{\"id\":\"zahavci-005\",\"question\":\"Jak se nazývá trávicí dutina nezmara?\",\"options\":[\"Žaludek s odděleným střevem\",\"Láčka\",\"Potravní vakuola\"],\"correct\":1,\"explanation\":\"Láčka je dutina, kde probíhá trávení potravy.\",\"difficulty\":1,\"keywords\":[\"láčka\",\"trávení\"]},{\"id\":\"zahavci-006\",\"question\":\"Jak nezmar odstraňuje nestrávené zbytky?\",\"options\":[\"Ústním otvorem\",\"Samostatným řitním otvorem\",\"Stažitelnou vakuolou\"],\"correct\":0,\"explanation\":\"Láčka má jeden otvor pro příjem potravy i odstranění zbytků.\",\"difficulty\":2,\"keywords\":[\"láčka\",\"ústní otvor\"]},{\"id\":\"zahavci-007\",\"question\":\"Jaká je typická souměrnost těla žahavců?\",\"options\":[\"Dvoustranná\",\"Spirální\",\"Paprsčitá\"],\"correct\":2,\"explanation\":\"Části těla jsou uspořádané kolem hlavní osy.\",\"difficulty\":1,\"keywords\":[\"paprsčitá\",\"souměrnost\"]},{\"id\":\"zahavci-008\",\"question\":\"Jak je uspořádána nervová soustava nezmara?\",\"options\":[\"Nervový pruh s velkými uzlinami\",\"Rozptýlená nervová síť\",\"Mozek a mícha\"],\"correct\":1,\"explanation\":\"Nervové buňky tvoří síť bez centrálního mozku.\",\"difficulty\":2,\"keywords\":[\"nezmar\",\"nervová síť\"]},{\"id\":\"zahavci-009\",\"question\":\"Jak se může nezmar nepohlavně rozmnožovat?\",\"options\":[\"Pučením\",\"Kladením vajec\",\"Tvorbou semen\"],\"correct\":0,\"explanation\":\"Na těle vzniká pupen, který se vyvine v nového jedince.\",\"difficulty\":1,\"keywords\":[\"pučení\",\"rozmnožování\"]},{\"id\":\"zahavci-010\",\"question\":\"Která tělní forma žahavců obvykle volně plave?\",\"options\":[\"Přisedlý polyp\",\"Vápenatá kostra korálu\",\"Medúza\"],\"correct\":2,\"explanation\":\"Medúza se obvykle pohybuje ve vodě, zatímco polyp bývá přisedlý.\",\"difficulty\":1,\"keywords\":[\"medúza\",\"polyp\"]},{\"id\":\"zahavci-011\",\"question\":\"Kteří žahavci mohou budovat korálové útesy?\",\"options\":[\"Volně plovoucí medúzy\",\"Útesotvorní koráli\",\"Sladkovodní nezmaři\"],\"correct\":1,\"explanation\":\"Útesotvorní koráli vytvářejí vápenaté kostry.\",\"difficulty\":2,\"keywords\":[\"korál\",\"útes\",\"kostra\"]},{\"id\":\"zahavci-012\",\"question\":\"Proč může nezmar lovit i bez rychlého pohybu?\",\"options\":[\"Chapadly a žahavými buňkami znehybní kořist\",\"Kořist získává výhradně fotosyntézou\",\"Využívá zuby v oddělených čelistech\"],\"correct\":0,\"explanation\":\"Žahavé buňky umožňují zachytit a znehybnit drobnou kořist.\",\"difficulty\":3,\"keywords\":[\"nezmar\",\"lov\",\"žahavé buňky\"]}]}]}";
+              private final java.util.Map<String,JSONObject> uCache=new java.util.HashMap<>();
+              private final java.util.Set<String> uLoaded=new HashSet<>();
+              private String uNotice="";
+              private String uTitle(String id){for(String[] s:SUBJECTS)if(s[0].equals(id))return s[1];return null;}
+              private String uId(Object x)throws JSONException{String s=checked(x,100);if(!s.equals(x)||!s.matches("[a-z0-9][a-z0-9_-]{0,99}"))throw new JSONException("id");return s;}
+              private void uWords(JSONObject o)throws JSONException{JSONArray a=o.getJSONArray("keywords");if(a.length()<1||a.length()>100)throw new JSONException("keywords");for(int k=0;k<a.length();k++)checked(a.get(k),120);}
+              private JSONObject uValidate(String raw)throws JSONException{
+                  if(raw.length()>U_LIMIT)throw new JSONException("limit");
+                  if(raw.startsWith("\ufeff"))raw=raw.substring(1);
+                  JSONTokener tok=new JSONTokener(raw);Object root=tok.nextValue();
+                  if(!(root instanceof JSONObject)||tok.nextClean()!=0)throw new JSONException("root");
+                  JSONObject p=(JSONObject)root;
+                  if(integer(p,"schema")!=2||integer(p,"grade")!=6||integer(p,"version")<1||uTitle(uId(p.get("subject")))==null)throw new JSONException("schema");
+                  checked(p.get("title"),150);checked(p.get("source"),2000);
+                  JSONArray cs=p.getJSONArray("chapters");if(cs.length()<1||cs.length()>500)throw new JSONException("chapters");
+                  HashSet<String> ci=new HashSet<>(), qi=new HashSet<>();int total=0;
+                  for(int k=0;k<cs.length();k++){
+                      JSONObject c=cs.getJSONObject(k);if(!ci.add(uId(c.get("id"))))throw new JSONException("chapter id");
+                      checked(c.get("title"),150);uWords(c);
+                      JSONArray l=c.getJSONArray("lesson");if(l.length()<1||l.length()>100)throw new JSONException("lesson");for(int j=0;j<l.length();j++)checked(l.get(j),12000);
+                      JSONArray qs=c.getJSONArray("questions");if(qs.length()<1||(total+=qs.length())>6000)throw new JSONException("count");
+                      for(int j=0;j<qs.length();j++){
+                          JSONObject q=qs.getJSONObject(j);if(!qi.add(uId(q.get("id"))))throw new JSONException("question id");
+                          checked(q.get("question"),1000);checked(q.get("explanation"),3000);uWords(q);
+                          int d=integer(q,"difficulty");if(d<1||d>3)throw new JSONException("difficulty");
+                          JSONArray opts=q.getJSONArray("options");if(opts.length()<2||opts.length()>5||integer(q,"correct")>=opts.length())throw new JSONException("options");
+                          HashSet<String> os=new HashSet<>();for(int z=0;z<opts.length();z++)if(!os.add(checked(opts.get(z),600).toLowerCase(java.util.Locale.ROOT)))throw new JSONException("duplicate option");
+                      }
+                  }return p;
+              }
+              private android.util.AtomicFile uFile(String id){return new android.util.AtomicFile(new File(getFilesDir(),"ucivo2-"+id+".json"));}
+              private JSONObject uPack(String id){
+                  if(uLoaded.contains(id))return uCache.get(id);uLoaded.add(id);
+                  try{JSONObject p=uValidate(new String(uFile(id).readFully(),StandardCharsets.UTF_8));if(!id.equals(p.optString("subject")))throw new JSONException("subject");uCache.put(id,p);}
+                  catch(FileNotFoundException e){}catch(Exception e){uNotice="Uložené učivo nelze načíst: "+uTitle(id)+". Importuj platný balíček.";}
+                  if(!uCache.containsKey(id)&&id.equals("pri"))try{uCache.put(id,uValidate(U_PILOT));}catch(Exception e){uNotice="Pilotní balíček nelze načíst.";}
+                  return uCache.get(id);
+              }
+              private void uPick(String id){try{Intent in=new Intent(Intent.ACTION_OPEN_DOCUMENT);in.setType("*/*");in.addCategory(Intent.CATEGORY_OPENABLE);startActivityForResult(in,PICK_U);}catch(Exception e){uNotice="Výběr souboru není dostupný.";subjectHome(id,uTitle(id),"");}}
+              private void uImport(android.net.Uri uri){
+                  if(loading)return;loading=true;base();text("Načítám učivo…",20);
+                  new Thread(()->{
+                      JSONObject next=null;String error=null;
+                      try(InputStream in=getContentResolver().openInputStream(uri);ByteArrayOutputStream out=new ByteArrayOutputStream()){
+                          if(in==null)throw new IOException("input");copyLimit(in,out,U_LIMIT);next=uValidate(new String(out.toByteArray(),StandardCharsets.UTF_8));
+                      }catch(Exception e){error="Soubor není platný balíček učiva (schema 2), nebo je příliš velký.";}
+                      final JSONObject candidate=next;final String problem=error;
+                      runOnUiThread(()->{if(isFinishing()||isDestroyed())return;loading=false;if(problem!=null){uNotice=problem+" Původní učivo zůstalo zachováno.";subjectsHome();return;}
+                          String id=candidate.optString("subject");JSONObject prior=uPack(id);int v=candidate.optInt("version");
+                          if(prior!=null&&v<=prior.optInt("version")){uNotice=v==prior.optInt("version")?"Tato verze již existuje. Pro změnu obsahu zvyš číslo verze.":"Starší balíček nebyl nainstalován.";subjectHome(id,uTitle(id),"");return;}
+                          base();text("Potvrdit nové učivo",24);text(uTitle(id)+" • verze "+v,18);text(candidate.optString("title"),18);text("Balíček nahrazuje učivo tohoto předmětu. Výsledky zůstanou uloženy; ostatní předměty se nemění.",16);
+                          button("Potvrdit import",()->uInstall(id,candidate));button("Zrušit",()->subjectsHome());
+                      });
+                  }).start();
+              }
+              private void uInstall(String id,JSONObject p){android.util.AtomicFile af=uFile(id);FileOutputStream o=null;
+                  try{o=af.startWrite();o.write(p.toString().getBytes(StandardCharsets.UTF_8));af.finishWrite(o);o=null;uCache.put(id,p);uLoaded.add(id);uNotice="Učivo uloženo. Funguje offline.";}
+                  catch(Exception e){if(o!=null)af.failWrite(o);uNotice="Uložení selhalo. Původní učivo zachováno.";}subjectHome(id,uTitle(id),"");
+              }
+              private java.util.ArrayList<JSONObject> uQuestions(JSONObject p,String cid){java.util.ArrayList<JSONObject> out=new java.util.ArrayList<>();if(p==null)return out;JSONArray cs=p.optJSONArray("chapters");for(int k=0;k<cs.length();k++){JSONObject c=cs.optJSONObject(k);if(cid==null||cid.equals(c.optString("id"))){JSONArray qs=c.optJSONArray("questions");for(int j=0;j<qs.length();j++)out.add(qs.optJSONObject(j));}}return out;}
+              private HashSet<String> uMissed(String id){return new HashSet<>(getPreferences(0).getStringSet("u2.missed."+id,new HashSet<String>()));}
+              private java.util.ArrayList<JSONObject> uErrors(String id){HashSet<String> missed=uMissed(id);java.util.ArrayList<JSONObject> a=uQuestions(uPack(id),null);for(java.util.Iterator<JSONObject> it=a.iterator();it.hasNext();)if(!missed.contains(it.next().optString("id")))it.remove();return a;}
+              void subjectHome(String id,String title,String hours){
+                  JSONObject p=uPack(id);if(id.equals("dej")&&p==null){historyHome();return;}
+                  base();text(title+" • 6. ročník",24);
+                  if(!uNotice.isEmpty()){text(uNotice,16);uNotice="";}
+                  if(p==null)text("Učivo tohoto předmětu zatím není připravené.",18);
+                  else{
+                      text(p.optString("title")+" • v"+p.optInt("version")+" • "+uQuestions(p,null).size()+" otázek",16);
+                      text(p.optString("source"),14);
+                      JSONArray cs=p.optJSONArray("chapters");for(int k=0;k<cs.length();k++){final JSONObject c=cs.optJSONObject(k);button(c.optString("title"),()->uChapter(id,c));}
+                      text("Poslední písemka: "+getPreferences(0).getString("u2.test."+id,"zatím žádná"),16);
+                      text("Poslední procvičování: "+getPreferences(0).getString("u2.practice."+id,"zatím žádné"),16);
+                      button("Zkušební písemka • 10 otázek",()->uStart(id,null,1));
+                      int n=uErrors(id).size();text("Otázky k opakování: "+n,16);if(n>0)button("Opakovat všechny chyby",()->uStart(id,null,2));
+                  }
+                  if(id.equals("dej"))button("Původní dějepis a výsledky",()->historyHome());
+                  button("Importovat učivo ze souboru",()->uPick(id));button("Zpět na předměty",()->subjectsHome());
+              }
+              private void uChapter(String id,JSONObject c){base();text(c.optString("title"),24);JSONArray l=c.optJSONArray("lesson");for(int k=0;k<l.length();k++)text(l.optString(k),17);String cid=c.optString("id");button("Procvičovat kapitolu • 8 otázek",()->uStart(id,cid,0));button("Písemka z kapitoly • 10 otázek",()->uStart(id,cid,1));button("Zpět na předmět",()->subjectHome(id,uTitle(id),""));}
+              private java.util.ArrayList<JSONObject> uActive;
+              private java.util.ArrayList<String> uWrong;
+              private String uSubject;private int uIndex,uScore,uMode;
+              private HashSet<String> uPending;
+              private void uStart(String id,String cid,int mode){
+                  java.util.ArrayList<JSONObject> a=mode==2?uErrors(id):uQuestions(uPack(id),cid);
+                  java.util.Collections.shuffle(a);uPending=uMissed(id);
+                  if(mode==0)java.util.Collections.sort(a,(x,y)->Boolean.compare(uPending.contains(y.optString("id")),uPending.contains(x.optString("id"))));
+                  int cap=mode==0?8:mode==1?10:a.size();uActive=new java.util.ArrayList<>(a.subList(0,Math.min(cap,a.size())));if(uActive.isEmpty()){subjectHome(id,uTitle(id),"");return;}
+                  uSubject=id;uMode=mode;uIndex=0;uScore=0;uWrong=new java.util.ArrayList<>();uQuestion();
+              }
+              private void uQuestion(){JSONObject q=uActive.get(uIndex);base();text(uMode==1?"Zkušební písemka":"Procvičování",22);text("Otázka "+(uIndex+1)+" / "+uActive.size(),16);text(q.optString("question"),22);
+                  JSONArray opts=q.optJSONArray("options");java.util.ArrayList<Integer> order=new java.util.ArrayList<>();for(int j=0;j<opts.length();j++)order.add(j);java.util.Collections.shuffle(order);for(final int ix:order)button(opts.optString(ix),()->uAnswer(ix));
+                  button("Ukončit bez uložení",()->subjectHome(uSubject,uTitle(uSubject),""));
+              }
+              private void uAnswer(int ix){JSONObject q=uActive.get(uIndex);JSONArray opts=q.optJSONArray("options");int correct=q.optInt("correct");boolean ok=ix==correct;String id=q.optString("id");
+                  if(ok){uScore++;uPending.remove(id);}else{uPending.add(id);uWrong.add(q.optString("question")+"\nTvoje odpověď: "+opts.optString(ix)+"\nSprávně: "+opts.optString(correct)+"\n"+q.optString("explanation"));}
+                  if(uMode==1){uAdvance();return;}
+                  base();text(ok?"Správně!":"Správná odpověď: "+opts.optString(correct),22);text(q.optString("explanation"),17);button("Pokračovat",()->uAdvance());
+              }
+              private void uAdvance(){uIndex++;if(uIndex>=uActive.size())uFinish();else uQuestion();}
+              private void uFinish(){String score=uScore+" / "+uActive.size();String key=(uMode==1?"u2.test.":"u2.practice.")+uSubject;
+                  boolean saved=getPreferences(0).edit().putString(key,score).putStringSet("u2.missed."+uSubject,new HashSet<>(uPending)).commit();base();text("Výsledek: "+score,24);if(!saved)text("Výsledek se nepodařilo uložit.",16);
+                  if(!uWrong.isEmpty()){text("Co si ještě zopakovat",20);for(String s:uWrong)text(s,17);}
+                  if(saved&&uErrors(uSubject).size()>0)button("Opakovat otázky s chybou",()->uStart(uSubject,null,2));button("Zpět na předmět",()->subjectHome(uSubject,uTitle(uSubject),""));
+              }
+          '''
+          replace_once('void historyHome(){', catalog+'\n    void historyHome(){')
+          replace_once('super.onActivityResult(request,result,data);', 'super.onActivityResult(request,result,data);if(request==B_FULL||request==B_SHARE||request==B_WITH_PLANS||request==B_CHECK){if(result==RESULT_OK&&data!=null&&data.getData()!=null)bRun(request,data.getData());else bHome();return;}if(request==PICK_U){if(result==RESULT_OK&&data!=null&&data.getData()!=null)uImport(data.getData());return;}')
+          # Change only the navigation button on the history landing screen.
+          before = 'if(n>0)button("Opakovat všechny chyby",()->historyAllMissed());'
+          if script.count(before) != 1:
+              raise SystemExit('History navigation anchor missing')
+          pos=script.index(before)+len(before)
+          endpos=script.index('void historyLesson(',pos)
+          section=script[pos:endpos]
+          target='button("Zpět na úvod",()->home());'
+          if section.count(target)!=1:
+              raise SystemExit('History navigation mismatch')
+          script=script[:pos]+section.replace(target,'button("Zpět na předměty",()->subjectsHome());')+script[endpos:]
+          # Keep the application ID, history IDs, preference keys and signing unchanged.
+          assert 'package="cz.skolnipartak.prototyp"' in script
+          assert 'history.lastTest' in script and 'history.lastPractice' in script
+          assert 'history.missed.' in script and 'ANDROID_SIGNING' in script
+          Path('build-v08.sh').write_text(script,encoding='utf-8')
+          PY
+          bash -n build-v08.sh
+      - name: Sestavit a podepsat APK
+        shell: bash
+        env:
+          ANDROID_SIGNING: ${{ secrets.ANDROID_SIGNING }}
+        run: bash build-v08.sh
+      - name: Zverejnit instalacni soubor
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release create "stable-v08-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" Skolni-partak.apk \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Skolni partak 0.8 - zalohy a prenos uciva - sestaveni ${GITHUB_RUN_NUMBER}" \
+            --notes "Export a overeni zalohy; kompletni zaloha nebo prenos uciva bez vysledku. Obnova zatim neni aktivni. Zachovana aplikacni identita a podpis." --latest
