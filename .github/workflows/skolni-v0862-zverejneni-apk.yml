@@ -1,0 +1,72 @@
+name: Skolni partak 0.8.6.2 R1 - zverejneni overeneho APK
+on:
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: write
+concurrency:
+  group: publish-0862-r1
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN_ID: '49653397806'
+      ARTIFACT_ID: '16934747511'
+      SOURCE_SHA: eed0bccd29e1b7b90478aba84226135e8ab5b437
+      ZIP_SHA: 62fedf5a7484d51aadae04a1621b9e09fbf25107e87f61b259da1ff39beafc6d
+      TAG: test-v0862-r1-49653397806
+    steps:
+      - name: Overit uspesny beh a stahnout presny artefakt
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = bostikpet/Skolni-partak
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" > run.json
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID" > artifact.json
+          python3 - <<'PY'
+          import os, json
+          r=json.load(open('run.json')); a=json.load(open('artifact.json'))
+          assert r['id']==int(os.environ['RUN_ID']) and r['status']=='completed' and r['conclusion']=='success'
+          assert r['head_sha']==os.environ['SOURCE_SHA'] and r['run_attempt']==1
+          assert r['path']=='.github/workflows/skolni-v0862-univerzalni-import-r1.yml'
+          assert a['id']==int(os.environ['ARTIFACT_ID']) and not a['expired']
+          assert a['name']=='skolni-partak-0862-r1-candidate'
+          assert a['workflow_run']['id']==r['id'] and a['workflow_run']['head_sha']==r['head_sha']
+          assert a['digest']=='sha256:'+os.environ['ZIP_SHA']
+          PY
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" > candidate.zip
+          echo "$ZIP_SHA  candidate.zip" | sha256sum -c -
+          python3 - <<'PY'
+          from zipfile import ZipFile
+          from pathlib import Path
+          with ZipFile('candidate.zip') as z:
+              assert z.namelist()==['Skolni-partak.apk'], z.namelist()
+              assert z.testzip() is None
+              entry=z.getinfo('Skolni-partak.apk')
+              assert 0<entry.file_size<20*1024*1024
+              Path('Skolni-partak.apk').write_bytes(z.read(entry))
+          with ZipFile('Skolni-partak.apk') as z:
+              assert {'AndroidManifest.xml','classes.dex'} <= set(z.namelist())
+              assert z.testzip() is None
+          PY
+          sha256sum Skolni-partak.apk | tee Skolni-partak.apk.sha256
+      - name: Zverejnit beze zmeny APK jako predbezne vydani
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            mkdir -p published
+            gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern Skolni-partak.apk --dir published
+            cmp Skolni-partak.apk published/Skolni-partak.apk
+            echo 'Identicke APK jiz bylo zverejneno.'
+          else
+            gh release create "$TAG" Skolni-partak.apk Skolni-partak.apk.sha256 \
+              --repo "$GITHUB_REPOSITORY" --target "$SOURCE_SHA" \
+              --title 'Skolni partak 0.8.6.2 R1 - univerzalni import ucebnic' \
+              --notes 'Predbezne vydani: nezmenene APK z uspesneho behu 49653397806. Automaticke testy importu, aktualizace a obnovy prosly. Ceka na praktickou kontrolu na telefonu. Stabilni vydani 0.8.6.1 zustava zachovano.' \
+              --prerelease --latest=false
+          fi
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json url,isPrerelease,assets
