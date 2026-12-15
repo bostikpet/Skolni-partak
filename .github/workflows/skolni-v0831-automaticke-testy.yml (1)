@@ -1,0 +1,182 @@
+name: Skolni partak 0.8.3.1 - automaticke testy
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  android-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Stahnout a overit vydane APK 0.8.3
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p test-output
+          gh release download stable-v083-49533912725-1 --repo "$GITHUB_REPOSITORY" --pattern Skolni-partak.apk --dir .
+          echo '7e522aa5d8d68c7d460225c7872eb17279d49b2487e008e541eafffafd44e2c8  Skolni-partak.apk' | sha256sum -c -
+      - name: Overit a pripravit akceleraci KVM
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p test-output
+          {
+            echo 'KVM diagnostics before setup:'
+            id
+            ls -l /dev/kvm || true
+            if [ ! -c /dev/kvm ]; then
+              sudo modprobe kvm || true
+              if grep -qw vmx /proc/cpuinfo; then sudo modprobe kvm_intel || true; fi
+              if grep -qw svm /proc/cpuinfo; then sudo modprobe kvm_amd || true; fi
+            fi
+            if [ -c /dev/kvm ]; then
+              sudo chmod a+rw /dev/kvm || true
+            fi
+            echo 'KVM diagnostics after setup:'
+            ls -l /dev/kvm || true
+            if [ -c /dev/kvm ] && [ -r /dev/kvm ] && [ -w /dev/kvm ]; then
+              echo 'KVM accessible; emulator will try hardware acceleration.'
+            else
+              echo 'KVM unavailable; emulator runner will try software acceleration fallback.'
+            fi
+          } 2>&1 | tee test-output/kvm.txt
+      - name: Pripravit automaticke UI testy
+        shell: bash
+        run: |
+          cat > test-ui.py <<'PY'
+          import subprocess, time, re, traceback, xml.etree.ElementTree as ET
+          from pathlib import Path
+          out = Path('test-output')
+          out.mkdir(exist_ok=True)
+          pkg = 'cz.skolnipartak.prototyp'
+          def adb(*args):
+              return subprocess.check_output(['adb', *args], text=True, timeout=45)
+          def log(s):
+              print(s, flush=True)
+              with (out/'report.txt').open('a', encoding='utf-8') as f: f.write(s+'\n')
+          def nodes():
+              for attempt in range(4):
+                  try:
+                      adb('shell','uiautomator','dump','/sdcard/skolni-ui.xml')
+                      raw=adb('shell','cat','/sdcard/skolni-ui.xml')
+                      root=ET.fromstring(raw)
+                      (out/'last-ui.xml').write_text(raw,encoding='utf-8')
+                      return list(root.iter('node'))
+                  except (subprocess.SubprocessError, ET.ParseError): time.sleep(1)
+              raise AssertionError('Cannot read Android UI')
+          def texts(ns): return [n.get('text','') for n in ns if n.get('text')]
+          def swipe():
+              size=adb('shell','wm','size')
+              w,h=map(int,re.findall(r'(\d+)x(\d+)',size)[-1])
+              adb('shell','input','swipe',str(w//2),str(int(h*.78)),str(w//2),str(int(h*.26)),'400')
+              time.sleep(.35)
+          def tap(label,scroll=True,partial=False):
+              for i in range(18 if scroll else 4):
+                  ns=nodes()
+                  for n in ns:
+                      t=n.get('text','')
+                      if (label in t if partial else label==t) and n.get('enabled')=='true':
+                          a,b,c,d=map(int,re.findall(r'\d+',n.get('bounds','')))
+                          if c>a and d>b:
+                              adb('shell','input','tap',str((a+c)//2),str((b+d)//2)); time.sleep(.5); return
+                  if scroll: swipe()
+                  else: time.sleep(.4)
+              raise AssertionError('Button not found: '+label+' | '+str(texts(ns)))
+          def expect(*phrases):
+              for _ in range(5):
+                  current='\n'.join(texts(nodes()))
+                  if all(x in current for x in phrases): return
+                  time.sleep(.5)
+              raise AssertionError('Expected '+str(phrases)+'; got '+current)
+          def snap(name):
+              with (out/(name+'.png')).open('wb') as f:
+                  subprocess.run(['adb','exec-out','screencap','-p'],stdout=f,check=True,timeout=30)
+          def launch():
+              adb('shell','am','start','-W','-n',pkg+'/.MainActivity'); time.sleep(1)
+              expect('Školní parťák • 0.8.3')
+          def bio():
+              tap('Předměty – 6. ročník')
+              tap('Přírodopis',partial=True)
+          def stats():
+              tap('Statistiky znalostí a historie')
+          # Built-in pilot chapter from the pinned 0.8.1 source: six difficulty-1 questions.
+          answers={
+              'Kolik buněk tvoří tělo typického prvoka?':'Jedna',
+              'Jak se pohybuje měňavka?':'Panožkami',
+              'Čím se pohybuje trepka?':'Brvami',
+              'K čemu slouží potravní vakuola?':'K trávení potravy',
+              'Jak se mnozí prvoci nepohlavně rozmnožují?':'Dělením buňky',
+              'Které onemocnění způsobují zimničky?':'Malárii',
+          }
+          try:
+              log('START clean emulator; no personal data')
+              adb('install','Skolni-partak.apk')
+              adb('shell','pm','clear',pkg)
+              adb('shell','input','keyevent','82')
+              adb('shell','svc','wifi','disable')
+              adb('shell','svc','data','disable')
+              launch(); bio(); stats()
+              expect('Procvičeno různých otázek: 0 / 24','Správně: 0 • Chybně: 0')
+              log('PASS clean install, offline UI, initial statistics'); snap('01-initial')
+              tap('Zpět na předmět'); tap('Prvoci'); tap('Procvičovat kapitolu • 8 otázek')
+              expect('Automatická • hlavně lehká','Lehká • 6 otázek')
+              tap('Lehká • 6 otázek')
+              seen=set()
+              for i in range(6):
+                  ns=nodes(); ts=texts(ns)
+                  found=[q for q in answers if q in ts]
+                  assert len(found)==1, 'Unexpected question '+str(ts)
+                  q=found[0]; assert q not in seen; seen.add(q)
+                  expect('Otázka '+str(i+1)+' / 6 • Lehká')
+                  if i==0:
+                      candidates=[n.get('text','') for n in ns if n.get('class')=='android.widget.Button' and n.get('text') not in (answers[q],'Ukončit bez uložení','')]
+                      assert candidates, 'No wrong answer available'
+                      tap(candidates[0]); expect('Správná odpověď: '+answers[q])
+                  else:
+                      tap(answers[q]); expect('Správně!')
+                  tap('Pokračovat')
+              expect('Výsledek: 5 / 6'); snap('02-result')
+              log('PASS manual difficulty, six unique light questions, 5 correct / 1 wrong')
+              tap('Opakovat otázky s chybou'); expect('Otázka 1 / 1 • Lehká')
+              ns=nodes(); found=[q for q in answers if q in texts(ns)]
+              assert len(found)==1; tap(answers[found[0]]); expect('Správně!'); tap('Pokračovat')
+              expect('Výsledek: 1 / 1'); tap('Zpět na předmět'); stats()
+              expect('Procvičeno různých otázek: 6 / 24','Správně: 6 • Chybně: 1','Úspěšnost odpovědí: 86 %')
+              snap('03-statistics'); log('PASS repeated question, distinct count, accumulated accuracy')
+              adb('shell','am','force-stop',pkg); launch(); bio(); stats()
+              expect('Procvičeno různých otázek: 6 / 24','Správně: 6 • Chybně: 1','Úspěšnost odpovědí: 86 %')
+              snap('04-restart'); log('PASS persistence after process restart')
+              tap('Historie odpovědí'); expect('obtížnost 1'); snap('05-history')
+              log('PASS history rendering'); log('ALL SMOKE TESTS PASSED')
+          except Exception:
+              log(traceback.format_exc())
+              try: snap('failure')
+              except Exception: pass
+              raise
+          finally:
+              try: (out/'logcat.txt').write_text(adb('logcat','-d','-t','1500'),encoding='utf-8')
+              except Exception: pass
+          PY
+          python3 -m py_compile test-ui.py
+      - name: Spustit virtualni Android a testy
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_2
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          disable-animations: true
+          disable-linux-hw-accel: auto
+          emulator-boot-timeout: 1200
+          script: python3 -u test-ui.py
+      - name: Ulozit protokol a snimky
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: skolni-partak-0831-test-report
+          path: test-output/
+          if-no-files-found: warn
+          retention-days: 7
