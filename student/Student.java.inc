@@ -139,7 +139,7 @@
         item.setPadding(0,dp(6),0,dp(5));
         int color=selected?RUST:INK;
         item.addView(new Mark(icon,color),dp(24),dp(24));
-        item.addView(type(label,13,false,color));
+        TextView caption=type(label,13,false,color);caption.setGravity(17);item.addView(caption);
         item.setSelected(selected);clickable(item,action);tabs.addView(item,fill());
     }
     private void footer(LinearLayout frame,String route){
@@ -310,7 +310,7 @@
             tile.setBackground(surface(i%3==1?PEACH:i%3==2?BLUE:SAND,0));
             tile.setPadding(dp(6),dp(10),dp(6),dp(10));
             tile.addView(new Mark(id,i%3==2?INK:RUST),dp(42),dp(42));
-            TextView t=type(names[i],17,false,INK);t.setGravity(17);tile.addView(t);
+            TextView t=type(names[i],17,false,INK);t.setGravity(17);if(columns==1)tile.addView(t,fill());else tile.addView(t);
             clickable(tile,()->subjectHome(id,sub[1],sub[2]));
             LinearLayout.LayoutParams lp=fill();lp.height=-1;if(i%columns==1)lp.leftMargin=dp(8);
             band.addView(tile,lp);
@@ -319,6 +319,7 @@
         text("8 předmětů • ZŠ Nečín",14);
     }
     private void chapters(String id,JSONArray chapters){
+        bookContinue(id);
         heading("Kapitoly");
         for(int i=0;i<chapters.length();i++){
             JSONObject ch=chapters.optJSONObject(i);
@@ -328,7 +329,7 @@
             LinearLayout title=row();title.setPadding(dp(12),dp(5),dp(12),dp(5));
             title.addView(type(String.format(java.util.Locale.ROOT,"%02d   ",i+1),17,false,RUST));
             title.addView(type(ch.optString("title"),18,false,INK),fill());
-            title.addView(type(open?"−":"+",22,false,INK));
+            TextView indicator=type(open?"−":"+",22,false,INK);indicator.setPadding(dp(8),0,0,0);title.addView(indicator);
             clickable(title,()->{
                 expanded=open?"":key;
                 subjectHome(id,uTitle(id),"");
@@ -354,5 +355,4 @@
         link("Zkušební písemka • 10 otázek","ces",()->uStart(id,null,1));
         link("Statistiky znalostí a historie","results",()->sHome(id));
         link("Přehled znalostí","results",()->mHome(id));
-        bookContinue(id);
     }

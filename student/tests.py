@@ -2,6 +2,7 @@
 from pathlib import Path
 import shutil
 for path in Path('.').glob('*test-*.py'):
+    if path.name.startswith('nav-'): continue
     source=path.read_text().replace('0.8.7.1','0.8.7.2')
     if path.name=='test-ui.py':
         source=source.replace("'0.8.6.3','0.8.7.2')","'0.8.6.3','0.8.7.1','0.8.7.2')")
@@ -28,7 +29,10 @@ for path in Path('.').glob('*test-*.py'):
         source=source.replace("expect('Moje příprava do školy','Poslední výsledek: 5 / 5')","expect('Další procvičování','Poslední výsledek: 5 / 5')")
         source=source.replace("expect('Moje příprava do školy')","expect('Vybrat předmět')")
         source=source.replace("    tap('Prvoci')","    tap('Prvoci');expect('Učivo');tap('Učivo')")
-        source=source.replace("    before=snapshot", """    restart();bio();tap('Prvoci');tap('Učivo');expect('Prvoci')
+        source=source.replace("    before=snapshot", """    restart();bio();tap('Prvoci')
+    assert any(n.get('content-desc')=='Symbol předmětu Přírodopis' for n in nodes())
+    snap('student-symbol')
+    tap('Učivo');expect('Prvoci')
     before=snapshot""")
         a=source.index("    tap('Spustit původní kvíz')")
         b=source.index("    bio()",a)
@@ -48,7 +52,8 @@ for path in Path('.').glob('*test-*.py'):
     if 'mInputShown=true' in ns['adb']('shell','dumpsys','input_method'):
         ns['adb']('shell','input','keyevent','4')
     ns['tap']('Potvrdit a uložit do archivu')
-    ns['expect']('Moje příprava do školy')
+    ns['tap']('Archiv týdenních plánů')
+    ns['expect']('Ruční týdenní plán')
     ns['make_fixtures']()""").replace("        for k in a.namelist():","""        assert any(k.startswith('plany/') and b'Plan0871' in a.read(k) for k in a.namelist())
         for k in a.namelist():""")
         path.with_name('nav-'+path.name).write_text(candidate)
