@@ -77,4 +77,6 @@ replace('boolean saved=getPreferences(0).edit().putString(histMode==1?', '''inQu
 for label, callback in [('Ukončit bez uložení','subjectHome(uSubject,uTitle(uSubject),"")'),
                          ('Ukončit kvíz','home()'), ('Ukončit a vrátit se','historyHome()')]:
     replace(f'button("{label}",()->{callback});',f'button("{label}",this::navigateBack);')
+# The content and section sizes change after import. Show the status and the new summary.
+replace('base("subject:"+id);text(title+', 'if(!uNotice.isEmpty() && trail.contains("subject:"+id)) offsets.set(trail.indexOf("subject:"+id),0);base("subject:"+id);text(title+')
 build.write_text(src)

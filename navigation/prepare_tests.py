@@ -10,7 +10,22 @@ for path in Path('.').glob('test-*.py'):
                 adb('shell','input','swipe','400','400','400','1500','120')
                 time.sleep(.8)
             else: swipe()''')
+    if path.name=='test-import.py':
+        source=source.replace("adb('push',name,remote)", "adb('push',name,remote);adb('shell','touch',remote)")
     if path.name=='test-book.py':
+        # The two migration paths and cancellation exports can fill the entire Recent list.
+        # Load the same exact-title DocumentsUI picker as ZIP tests, including scroll and app return.
+        a=source.index('def choose_file():')
+        b=source.index("    tap('Potvrdit import')",a)
+        source=source[:a]+"""def choose_file():
+    helpers=Path('test-import.py').read_text().split('try:\\n    make_fixtures()',1)[0]
+    picker={}
+    exec(compile(helpers,'import-helpers','exec'),picker)
+    name='book-test-fixture.json'
+    picker['send_file'](name)
+    tap('Importovat učivo ze souboru')
+    picker['select_file'](name)
+"""+source[b:]
         source=source.replace("tap('Zavřít obrázek')","""tap('Zavřít obrázek')
     assert tap_node(lambda n:n.get('content-desc')=='Hlemýžď zahradní (Helix pomatia)',2)
     expect('Zavřít obrázek')
