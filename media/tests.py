@@ -7,7 +7,12 @@ for p in list(Path('.').glob('*test-*.py')):
         s=s.replace("tap('Opakovat otázky s chybou')","tap('Procvičit všechny dosavadní chyby' if version=='0.8.7.4' else 'Opakovat otázky s chybou')")
     if p.name=='test-book.py':
         s=s.replace("tap('Písmo');expect", """assert 'Písmo' not in texts(nodes())
-    adb('shell','input','keyevent','4');expect('Kapitoly')
+    adb('shell','input','keyevent','4');expect('Přírodopis','Měkkýši','Učivo','Procvičovat')
+    snap('restored-expanded-chapter')
+    for _ in range(5):
+        if 'Kapitoly' in texts(nodes()):break
+        adb('shell','input','swipe','400','400','400','1500','220');time.sleep(.6)
+    expect('Přírodopis','Kapitoly')
     adb('shell','am','force-stop',ns['pkg']);launch();tap('Nastavení');tap('Velikost písma');expect""")
         s=s.replace("tap('Větší');expect('Chobotnice", """tap('Větší');tap('Hotovo')
     tap('Velikost písma');assert any(n.get('text')=='Větší' and n.get('selected')=='true' for n in nodes())
