@@ -1,0 +1,531 @@
+name: Skolni partak 0.8.6.3 - stabilizace R1
+# Derived from the verified 0.8.6.2 R1 workflow (blob 57e8d3729609811a0f7baadba4770f79218c534b).
+# Candidate prerelease only after all tests. No production or personal data is used.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 85
+    steps:
+      - name: Nacist overenou zakladnu 0.5.0
+        uses: actions/checkout@v4
+        with:
+          ref: 66726f62e954dd52079caf07b329b8fcd97eec8d
+          persist-credentials: false
+      - name: Nacist presny zdroj 0.8.1
+        uses: actions/checkout@v4
+        with:
+          ref: fe89b1226ed57a0d7040df05cdbdb0410cf2336a
+          path: .v081-source
+          persist-credentials: false
+      - name: Nacist stabilni zdroj 0.8.6.1 R2
+        uses: actions/checkout@v4
+        with:
+          ref: 24dd9be5cbe1cdf7b053665a9325ad3ea6dc7f08
+          path: .v0861-source
+          persist-credentials: false
+      - name: Overit a rozbalit stabilni sestavovaci kroky
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > extract.py <<'PY_EXTRACT'
+          from pathlib import Path
+          from textwrap import dedent
+          import subprocess
+          source=Path('.v0861-source/.github/workflows/skolni-v0861-ucebnice-mekkysi-r2.yml')
+          expected='99c2034736c0c23290e4510114246f38fd474994'
+          if subprocess.check_output(['git','hash-object',str(source)],text=True).strip()!=expected:
+              raise SystemExit('Unexpected stable source; refusing to build')
+          lines=source.read_text(encoding='utf-8').splitlines(keepends=True)
+          steps={
+           'prepare-084.sh':'Pripravit inteligentni procvicovani nad 0.8.3',
+           'prepare-085.sh':'Pripravit offline obrazkovy atlas',
+           'prepare-086.sh':'Pripravit scrollovatelnou ucebnici',
+           'prepare-kvm.sh':'Overit a pripravit akceleraci KVM',
+           'prepare-ui.sh':'Pripravit automaticke UI testy',
+          }
+          for target,name in steps.items():
+              start=[i for i,l in enumerate(lines) if l.strip()==f'- name: {name}']
+              assert len(start)==1,(name,start)
+              i=start[0];j=next(n for n in range(i+1,len(lines)) if lines[n].strip()=='run: |')+1
+              end=next(n for n in range(j,len(lines)) if lines[n].startswith('      - name: '))
+              script=dedent(''.join(lines[j:end]));assert script
+              if target=='prepare-ui.sh':
+                  # Reuse the proven regression UI helpers and assertions, with current version identifiers.
+                  script=script.replace("'0.8.6.1'", "'0.8.6.3'")
+                  script=script.replace("('0.8.5','0.8.6','0.8.6.3')", "('0.8.5','0.8.6','0.8.6.1','0.8.6.2','0.8.6.3')")
+                  script=script.replace('TEST_VERSION=0.8.6 TEST_APK=', 'TEST_VERSION=0.8.6.2 TEST_APK=')
+                  script=script.replace('PASS upgrade from 0.8.6 and', 'PASS upgrade from 0.8.6.2 and')
+              Path(target).write_text(script,encoding='utf-8')
+          print('PASS exact stable workflow hash and five extracted build/test steps')
+          PY_EXTRACT
+          python3 extract.py
+          for f in prepare-084.sh prepare-085.sh prepare-086.sh prepare-kvm.sh prepare-ui.sh; do bash -n "$f"; done
+      - name: Pripravit overene puvodni jadro
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash prepare-084.sh
+          bash prepare-085.sh
+          bash prepare-086.sh
+          bash -n build-v086.sh
+      - name: Obnovit referencni ucebnici z trvaleho vydani
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release download stable-v0861-49641881162-1 --repo "$GITHUB_REPOSITORY" --pattern Skolni-partak-ucebnice-mekkysi-v3.zip
+          cat > assets.py <<'PY_ASSETS'
+          from pathlib import Path
+          import hashlib,zipfile,json,re
+          p=Path('Skolni-partak-ucebnice-mekkysi-v3.zip');expected='b9d1c78c8d8dacd1dc524e60c60325e88f3d5f2507e560b3db3e272315036b4e'
+          assert hashlib.sha256(p.read_bytes()).hexdigest()==expected,'Reference textbook release archive changed'
+          with zipfile.ZipFile(p) as z:
+              m=json.loads(z.read('manifest.json'));assert m['format']=='skolni-partak-book' and m['schema']==1 and m['contentVersion']==3
+              assert len(z.namelist())==14 and len(set(z.namelist()))==14
+              expected_names={e['path'] for e in m['entries']};assert expected_names==set(z.namelist())-{'manifest.json'}
+              book=json.loads(z.read('books/pri/mekkysi.json'));assert len(book['blocks'])==69 and len(book['media'])==12
+              fixture=Path('book-test-fixture.json').read_bytes();assert hashlib.sha256(fixture).hexdigest()==book['questionAudit']['sourcePackSHA256']
+              chapter=next(c for c in json.loads(fixture)['chapters'] if c['id']=='mekkysi');assert [q['id'] for q in chapter['questions']]==book['questionAudit']['questionIds'] and len(chapter['questions'])==31
+              for e in m['entries']:
+                  name=e['path'];assert name=='books/pri/mekkysi.json' or re.fullmatch(r'books/media/[a-z0-9_-]+\.webp',name)
+                  data=z.read(name);assert len(data)==e['bytes'] and hashlib.sha256(data).hexdigest()==e['sha256']
+                  target=Path('atlas-assets')/name;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(data)
+          print('PASS permanent release archive, 69 blocks, 12 media, 31 unchanged question IDs')
+          PY_ASSETS
+          python3 assets.py
+      - name: Zapojit univerzalni import a zalohy schema 2
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > book-import.java <<'JAVA_BOOK'
+              // Imported books: immutable SHA-256 objects and an atomic catalog. No question or statistics writes.
+              private static final int BOOK_PICK=80;
+              private static final String BOOK_INDEX="books/catalog.json";
+              private static final String BOOK_OBJECT_PREFIX="books/objects/";
+              private static final int BOOK_OBJECT_MAX=2*1024*1024;
+              private static volatile boolean bookImporting=false;
+              private interface BookBytes { byte[] read(String hash) throws Exception; }
+              private File bookRoot(){return new File(getFilesDir(),"books-v0862");}
+              private File bookIndex(){return new File(bookRoot(),"catalog.json");}
+              private void bookRequire(boolean ok,String message)throws IOException{if(!ok)throw new IOException(message);}
+              private String bookHashId(String s)throws IOException{bookRequire(s.matches("[0-9a-f]{64}"),"Neplatný SHA256");return s;}
+              private String bookKey(String subject,String chapter)throws Exception{
+                  bookRequire(java.util.Arrays.asList("ces","mat","ang","dej","pri","fyz","zem","inf").contains(subject),"Neplatný předmět učebnice");return subject+"/"+uId(chapter);
+              }
+              private void bookKeyCheck(String key)throws Exception{String[] a=key.split("/",-1);bookRequire(a.length==2&&key.equals(bookKey(a[0],a[1])),"Neplatný identifikátor kapitoly");}
+              private File bookObject(String hash)throws Exception{return new File(new File(bookRoot(),"objects"),bookHashId(hash));}
+              private JSONObject bookCatalog()throws Exception{
+                  android.util.AtomicFile af=new android.util.AtomicFile(bookIndex());
+                  try(InputStream in=af.openRead()){JSONObject c=bJson(bRead(in,1024*1024));bookCatalogShape(c);return c;}catch(FileNotFoundException e){return new JSONObject();}
+              }
+              private int bookVersion(JSONObject entry)throws Exception{Object v=entry.get("version");bookRequire(v instanceof Integer&&((Integer)v)>0,"Neplatná verze učebnice");return (Integer)v;}
+              private void bookCatalogShape(JSONObject c)throws Exception{
+                  bookRequire(c.length()<=500,"Příliš mnoho kapitol");java.util.Iterator<String> it=c.keys();while(it.hasNext()){String k=it.next();bookKeyCheck(k);JSONObject e=c.getJSONObject(k);bookRequire(e.length()==2,"Neplatný katalog učebnic");bookVersion(e);bookHashId(e.getString("hash"));}
+              }
+              private byte[] bookReadObject(String hash)throws Exception{byte[] raw=bReadFile(bookObject(hash),BOOK_OBJECT_MAX);bookRequire(bHash(raw).equals(hash),"Poškozené médium nebo učebnice");return raw;}
+              private void bookPutObject(String hash,byte[] raw)throws Exception{
+                  bookRequire(raw.length>0&&raw.length<=BOOK_OBJECT_MAX&&bHash(raw).equals(hash),"Nesouhlasí obsah učebnice");File f=bookObject(hash);File parent=f.getParentFile();if(!parent.isDirectory()&&!parent.mkdirs())throw new IOException("Nelze vytvořit úložiště učebnic");
+                  if(f.isFile()){bookReadObject(hash);return;}bWrite(f,raw);
+              }
+              private void bookCommit(JSONObject c)throws Exception{
+                  bookCatalogShape(c);File p=bookRoot();if(!p.isDirectory()&&!p.mkdirs())throw new IOException("Nelze vytvořit katalog učebnic");bWrite(bookIndex(),bBytes(c));
+              }
+              private String bookString(JSONObject o,String k,int limit)throws Exception{Object v=o.get(k);bookRequire(v instanceof String&&!((String)v).trim().isEmpty()&&((String)v).length()<=limit,"Neplatné pole učebnice: "+k);return (String)v;}
+              private int bookInt(JSONObject o,String k,int max)throws Exception{Object v=o.get(k);bookRequire(v instanceof Integer&&((Integer)v)>0&&((Integer)v)<=max,"Neplatné číslo učebnice: "+k);return (Integer)v;}
+              private void bookMediaCheck(JSONObject m,byte[] raw)throws Exception{
+                  bookRequire(raw.length>=12&&raw.length<=BOOK_OBJECT_MAX&&raw[0]=='R'&&raw[1]=='I'&&raw[2]=='F'&&raw[3]=='F'&&raw[8]=='W'&&raw[9]=='E'&&raw[10]=='B'&&raw[11]=='P',"Neplatný obrázek WebP");
+                  android.graphics.BitmapFactory.Options o=new android.graphics.BitmapFactory.Options();o.inJustDecodeBounds=true;android.graphics.BitmapFactory.decodeByteArray(raw,0,raw.length,o);
+                  bookRequire(o.outWidth==bookInt(m,"width",4096)&&o.outHeight==bookInt(m,"height",4096),"Nesouhlasí rozměry obrázku");bookRequire(bHash(raw).equals(bookHashId(m.getString("sha256"))),"Nesouhlasí obrázek");
+              }
+              // Returns exactly the referenced content hashes, after checking identity, schema, blocks and media.
+              private java.util.Set<String> bookValidate(String key,String hash,BookBytes get)throws Exception{
+                  bookKeyCheck(key);byte[] raw=get.read(bookHashId(hash));bookRequire(raw.length<=1024*1024&&bHash(raw).equals(hash),"Neplatný JSON učebnice");JSONObject p=bJson(raw);String[] k=key.split("/");
+                  bookRequire(p.getInt("schema")==1&&k[0].equals(p.getString("subject"))&&k[1].equals(p.getString("chapterId")),"Nesouhlasí kapitola učebnice");if(p.has("grade"))bookRequire(p.getInt("grade")==6,"Jiný ročník");
+                  java.util.Set<String> refs=new HashSet<>();refs.add(hash);HashSet<String> media=new HashSet<>();JSONArray ma=p.getJSONArray("media");bookRequire(ma.length()<=150,"Příliš mnoho obrázků v kapitole");
+                  for(int i=0;i<ma.length();i++){JSONObject m=ma.getJSONObject(i);String id=uId(m.get("id"));bookRequire(media.add(id),"Duplicitní obrázek");bookRequire(m.getString("path").equals("books/media/"+id+".webp"),"Neplatná cesta obrázku");bookString(m,"alt",2000);String h=bookHashId(m.getString("sha256"));refs.add(h);bookMediaCheck(m,get.read(h));
+                      if(!"process".equals(m.optString("kind"))){bookString(m,"credit",4000);bookString(m,"license",200);bookString(m,"licenseUrl",2000);bookString(m,"source",2000);bookRequire(m.getString("licenseUrl").matches("https?://.+")&&m.getString("source").matches("https?://.+"),"Neplatný zdroj obrázku");bookRequire(java.util.Arrays.asList("CC BY 4.0","CC BY-SA 4.0","CC BY-SA 3.0","CC0").contains(m.getString("license")),"Nepodporovaná licence");bookString(m,"changes",2000);}}
+                  HashSet<String> blocks=new HashSet<>();JSONArray a=p.getJSONArray("blocks");bookRequire(a.length()>0&&a.length()<=250,"Neplatný počet bloků");
+                  for(int i=0;i<a.length();i++){JSONObject b=a.getJSONObject(i);bookRequire(blocks.add(uId(b.get("id"))),"Duplicitní blok");String t=b.getString("type");if("image".equals(t))bookRequire(media.contains(b.getString("mediaId")),"Chybí obrázek bloku");else{bookRequire(java.util.Arrays.asList("heading","paragraph","definition","extra","summary").contains(t),"Nepodporovaný typ bloku");bookString(b,"text",12000);}
+                      if(b.has("emphasis")){JSONArray e=b.getJSONArray("emphasis");bookRequire(e.length()<=30,"Příliš mnoho zvýraznění");for(int j=0;j<e.length();j++)bookRequire(e.get(j) instanceof String&&e.getString(j).length()<=150,"Neplatné zvýraznění");}}
+                  if(p.has("anchorAliases")){JSONObject al=p.getJSONObject("anchorAliases");bookRequire(al.length()<=1000,"Příliš mnoho mapování záložek");java.util.Iterator<String> it=al.keys();while(it.hasNext()){String id=it.next();uId(id);bookRequire(blocks.contains(al.getString(id)),"Neplatné mapování záložky");}}
+                  return refs;
+              }
+              private void bookCheckAnchors(JSONObject old,JSONObject next)throws Exception{
+                  if(old==null)return;HashSet<String> ids=new HashSet<>();JSONArray a=next.getJSONArray("blocks");for(int i=0;i<a.length();i++)ids.add(a.getJSONObject(i).getString("id"));JSONObject aliases=next.optJSONObject("anchorAliases");JSONArray prev=old.getJSONArray("blocks");
+                  for(int i=0;i<prev.length();i++){String k=prev.getJSONObject(i).getString("id");bookRequire(ids.contains(k)||(aliases!=null&&ids.contains(aliases.optString(k))),"Aktualizace ztrácí záložku: "+k);}
+                  JSONObject prevAliases=old.optJSONObject("anchorAliases");if(prevAliases!=null){java.util.Iterator<String> it=prevAliases.keys();while(it.hasNext()){String k=it.next();bookRequire(ids.contains(k)||(aliases!=null&&ids.contains(aliases.optString(k))),"Aktualizace ztrácí starší záložku: "+k);}}
+              }
+              private int bookBundledVersion(String key){return "pri/mekkysi".equals(key)?3:0;}
+              private byte[] bookBundled(String key)throws Exception{if(bookBundledVersion(key)==0)return null;try(InputStream in=getAssets().open("books/"+key+".json")){return bRead(in,1024*1024);}}
+              private JSONObject bookMerge(JSONObject prior,JSONObject incoming,BookBytes get)throws Exception{
+                  JSONObject result=bJson(bBytes(prior));java.util.Iterator<String> it=incoming.keys();while(it.hasNext()){String k=it.next();JSONObject n=incoming.getJSONObject(k),old=prior.optJSONObject(k);int v=bookVersion(n),p=old==null?bookBundledVersion(k):bookVersion(old);String hash=n.getString("hash");if(v<p)continue;
+                      byte[] previous=old==null?bookBundled(k):bookReadObject(old.getString("hash"));if(v==p&&previous!=null){bookRequire(bHash(previous).equals(hash),"Stejná verze má jiný obsah: "+k);if(old!=null)continue;}
+                      if(v>p&&previous!=null)bookCheckAnchors(bJson(previous),bJson(get.read(hash)));result.put(k,n);}
+                  bookCatalogShape(result);return result;
+              }
+              private int bookMinVersion(String v)throws Exception{bookRequire(v.matches("[0-9]{1,2}(\\.[0-9]{1,2}){2,3}"),"Neplatná verze čtečky");String[] a=v.split("\\.");int n=0;for(int i=0;i<4;i++)n=n*100+(i<a.length?Integer.parseInt(a[i]):0);return n;}
+              private byte[] bookZipEntry(java.util.zip.ZipFile z,String path,JSONObject meta,int limit)throws Exception{
+                  byte[] raw=bZipRead(z,path,limit);java.util.zip.ZipEntry e=z.getEntry(path);java.util.zip.CRC32 crc=new java.util.zip.CRC32();crc.update(raw);
+                  bookRequire(e.getSize()==raw.length&&e.getCrc()==crc.getValue(),"Poškozený ZIP: "+path);if(meta!=null)bookRequire(meta.getLong("bytes")==raw.length&&bHash(raw).equals(bookHashId(meta.getString("sha256"))),"Nesouhlasí kontrolní součet: "+path);return raw;
+              }
+              private String bookInstall(File f)throws Exception{
+                  JSONObject incoming=new JSONObject();try(java.util.zip.ZipFile z=new java.util.zip.ZipFile(f)){
+                      HashSet<String> names=new HashSet<>();java.util.Enumeration<? extends java.util.zip.ZipEntry> all=z.entries();long total=0;while(all.hasMoreElements()){java.util.zip.ZipEntry e=all.nextElement();String n=e.getName();bookRequire(!e.isDirectory()&&names.add(n)&&names.size()<=B_MAX_ENTRIES&&e.getSize()>0&&e.getSize()<=BOOK_OBJECT_MAX&&(total+=e.getSize())<=B_TOTAL,"Neplatná nebo příliš velká položka ZIP");bookRequire(n.equals("manifest.json")||n.matches("books/(media/[a-z0-9_-]+\\.webp|[a-z]{3}/[a-z0-9_-]+\\.json)"),"Nepovolená cesta ZIP");}
+                      JSONObject m=bJson(bookZipEntry(z,"manifest.json",null,1024*1024));bookRequire("skolni-partak-book".equals(m.getString("format"))&&m.getInt("grade")==6,"Neznámý balíček nebo ročník");int schema=m.getInt("schema");bookRequire(schema==1||schema==2,"Nepodporovaný formát učebnice");bookRequire(bookMinVersion(m.getString("minReaderVersion"))<=bookMinVersion("0.8.6.2"),"Učebnice vyžaduje novější aplikaci");
+                      JSONArray entries=m.getJSONArray("entries");HashSet<String> paths=new HashSet<>();java.util.Map<String,String> byHash=new java.util.HashMap<>();java.util.Map<String,JSONObject> byPath=new java.util.HashMap<>();long actual=0;
+                      for(int i=0;i<entries.length();i++){JSONObject e=entries.getJSONObject(i);String p=e.getString("path"),h=bookHashId(e.getString("sha256"));bookRequire(!p.equals("manifest.json")&&names.contains(p)&&paths.add(p),"Neplatný manifest učebnice");byte[] raw=bookZipEntry(z,p,e,BOOK_OBJECT_MAX);bookRequire((actual+=raw.length)<=B_TOTAL,"Příliš velká učebnice");byHash.put(h,p);byPath.put(p,e);}
+                      bookRequire(paths.size()+1==names.size(),"Manifest nepokrývá všechny soubory");JSONArray chapters=schema==1?new JSONArray().put(m):m.getJSONArray("chapters");bookRequire(chapters.length()>0&&chapters.length()<=500,"Neplatný počet kapitol");HashSet<String> usedPaths=new HashSet<>();
+                      BookBytes get=h->{String p=byHash.get(h);bookRequire(p!=null,"Chybí obsah učebnice");return bookZipEntry(z,p,byPath.get(p),BOOK_OBJECT_MAX);};
+                      for(int i=0;i<chapters.length();i++){JSONObject c=chapters.getJSONObject(i);String k=bookKey(c.getString("subject"),c.getString("chapterId")),p="books/"+k+".json";bookRequire(!incoming.has(k)&&byPath.containsKey(p),"Duplicitní nebo chybějící kapitola");bookRequire(bookChapter(c.getString("subject"),c.getString("chapterId"))!=null,"Nejdříve importuj odpovídající učivo: "+k);String h=byPath.get(p).getString("sha256");usedPaths.add(p);JSONObject data=bJson(get.read(h));JSONArray media=data.getJSONArray("media");for(int j=0;j<media.length();j++){JSONObject im=media.getJSONObject(j);String ip=im.getString("path");bookRequire(byPath.containsKey(ip)&&byPath.get(ip).getString("sha256").equals(im.getString("sha256")),"Nesouhlasí cesta média");usedPaths.add(ip);}
+                          bookValidate(k,h,get);incoming.put(k,new JSONObject().put("version",bookInt(c,"contentVersion",Integer.MAX_VALUE)).put("hash",h));}
+                      bookRequire(usedPaths.equals(paths),"Balíček obsahuje nepoužitý soubor");JSONObject prior=bookCatalog(),next=bookMerge(prior,incoming,get);java.util.Iterator<String> it=incoming.keys();while(it.hasNext()){String k=it.next();JSONObject e=incoming.getJSONObject(k),active=next.optJSONObject(k);if(active==null||!active.getString("hash").equals(e.getString("hash")))continue;for(String h:bookValidate(k,e.getString("hash"),get))bookPutObject(h,get.read(h));}
+                      bookCommit(next);return "Import učebnic dokončen.\nKapitol v balíčku: "+incoming.length()+"\nImportované kapitoly v telefonu: "+next.length()+"\nOtázky, výsledky a nastavení nezměněny.";
+                  }
+              }
+              private void bookCheckSubjectReplacement(String id,JSONObject p)throws Exception{
+                  JSONObject c=bookCatalog();HashSet<String> ids=new HashSet<>();JSONArray chapters=p.getJSONArray("chapters");for(int i=0;i<chapters.length();i++)ids.add(chapters.getJSONObject(i).getString("id"));java.util.Iterator<String> it=c.keys();while(it.hasNext()){String k=it.next();if(k.startsWith(id+"/"))bookRequire(ids.contains(k.substring(id.length()+1)),"Nové učivo by odstranilo kapitolu s importovanou učebnicí: "+k);}
+              }
+              private void bookManager(){
+                  base();text("Správa učebnic",24);text("Importuj ZIP s výkladem a obrázky. Otázky a výsledky se nemění.",16);
+                  button("Importovat učebnicový balíček",()->{if(loading||bookImporting||bRestoring)return;try{Intent in=new Intent(Intent.ACTION_OPEN_DOCUMENT);in.setType("*/*");in.addCategory(Intent.CATEGORY_OPENABLE);startActivityForResult(in,BOOK_PICK);}catch(Exception e){bResult("Výběr souboru není dostupný.");}});
+                  try{JSONObject c=bookCatalog();text("Importované kapitoly: "+c.length(),18);for(String[] s:SUBJECTS){JSONObject p=uPack(s[0]);if(p==null)continue;JSONArray a=p.getJSONArray("chapters");text(s[1],20);for(int i=0;i<a.length();i++){JSONObject ch=a.getJSONObject(i);String k=bookKey(s[0],ch.getString("id"));JSONObject e=c.optJSONObject(k);int v=e==null?bookBundledVersion(k):bookVersion(e);text(ch.getString("title")+" • "+(v==0?"základní výklad":"učebnice v"+v+(e==null?" (vestavěná)":" (importovaná)")),15);}}}catch(Exception e){text("Katalog nelze načíst: "+e.getMessage(),16);}
+                  button("Zpět k zálohám",()->bHome());button("Zpět na předměty",()->subjectsHome());
+              }
+              private void bookImportUri(android.net.Uri uri){
+                  if(loading||bookImporting||bRestoring)return;loading=true;bookImporting=true;base();text("Ověřuji a ukládám učebnice…",20);
+                  new Thread(()->{File f=null;String msg;synchronized(B_LOCK){try{bookRequire(!bPending().exists(),"Nejdříve dokonči obnovu zálohy");f=bReadUri(uri);msg=bookInstall(f);}catch(Exception e){msg="Import nebyl dokončen. Původní aktivní učebnice zůstávají.\n"+e.getMessage();}finally{if(f!=null)f.delete();bookImporting=false;}}final String message=msg;runOnUiThread(()->{if(isFinishing()||isDestroyed())return;loading=false;base();text(message,17);button("Zpět ke správě učebnic",()->bookManager());button("Zpět na předměty",()->subjectsHome());});}).start();
+              }
+              private InputStream bookInput(String subject,String cid)throws Exception{String k=bookKey(subject,cid);JSONObject e=bookCatalog().optJSONObject(k);if(e!=null)return new java.io.ByteArrayInputStream(bookReadObject(e.getString("hash")));return getAssets().open("books/"+k+".json");}
+              private InputStream bookPictureInput(String subject,String cid,JSONObject m)throws Exception{JSONObject e=bookCatalog().optJSONObject(bookKey(subject,cid));if(e!=null)return new java.io.ByteArrayInputStream(bookReadObject(m.getString("sha256")));return getAssets().open(m.getString("path"));}
+              private boolean bookBackupPath(String n){return n.equals(BOOK_INDEX)||n.matches("books/objects/[0-9a-f]{64}");}
+              private java.util.Set<String> bookCatalogRefs(JSONObject c,BookBytes get)throws Exception{bookCatalogShape(c);HashSet<String> all=new HashSet<>();java.util.Iterator<String> it=c.keys();while(it.hasNext()){String k=it.next();all.addAll(bookValidate(k,c.getJSONObject(k).getString("hash"),get));}return all;}
+              private void bookBackupAdd(java.util.zip.ZipOutputStream z,JSONObject entries,long[] total)throws Exception{JSONObject c=bookCatalog();java.util.Set<String> refs=bookCatalogRefs(c,h->bookReadObject(h));bAdd(z,entries,BOOK_INDEX,bBytes(c),total);for(String h:new java.util.TreeSet<>(refs))bAdd(z,entries,BOOK_OBJECT_PREFIX+h,bookReadObject(h),total);}
+              private JSONObject bookBackupCatalog(java.util.zip.ZipFile z,JSONObject entries)throws Exception{if(!entries.has(BOOK_INDEX))return new JSONObject();return bJson(bZipRead(z,BOOK_INDEX,1024*1024));}
+              private void bookBackupVerify(File f,JSONObject manifest,JSONObject seen)throws Exception{
+                  int schema=manifest.getInt("schema");HashSet<String> actual=new HashSet<>();java.util.Iterator<String> it=seen.keys();while(it.hasNext()){String n=it.next();if(bookBackupPath(n))actual.add(n);}
+                  if(schema==1){bookRequire(actual.isEmpty(),"Stará záloha nesmí obsahovat učebnice");return;}bookRequire(actual.contains(BOOK_INDEX),"Chybí katalog učebnic v záloze");
+                  try(java.util.zip.ZipFile z=new java.util.zip.ZipFile(f)){JSONObject c=bookBackupCatalog(z,seen);BookBytes get=h->bZipRead(z,BOOK_OBJECT_PREFIX+bookHashId(h),BOOK_OBJECT_MAX);HashSet<String> expected=new HashSet<>();expected.add(BOOK_INDEX);for(String h:bookCatalogRefs(c,get))expected.add(BOOK_OBJECT_PREFIX+h);bookRequire(expected.equals(actual),"Neúplná knihovna učebnic v záloze");
+                      java.util.Map<String,JSONObject> subjects=new java.util.HashMap<>();java.util.Iterator<String> ci=c.keys();while(ci.hasNext()){String k=ci.next();String[] a=k.split("/");JSONObject p=subjects.get(a[0]);if(p==null){p=uValidate(new String(bZipRead(z,"ucivo/"+a[0]+".json",U_LIMIT),StandardCharsets.UTF_8));subjects.put(a[0],p);}JSONArray cs=p.getJSONArray("chapters");boolean found=false;for(int j=0;j<cs.length();j++)if(a[1].equals(cs.getJSONObject(j).getString("id")))found=true;bookRequire(found,"Učebnice bez odpovídající kapitoly v záloze: "+k);}}
+              }
+              private void bookCheckCatalogAgainstDisk(JSONObject c)throws Exception{
+                  java.util.Map<String,JSONObject> subjects=new java.util.HashMap<>();java.util.Iterator<String> it=c.keys();while(it.hasNext()){String k=it.next();String[] a=k.split("/");JSONObject p=subjects.get(a[0]);if(p==null){String raw;try{raw=new String(uFile(a[0]).readFully(),StandardCharsets.UTF_8);}catch(FileNotFoundException e){if(!"pri".equals(a[0]))throw e;raw=U_PILOT;}p=uValidate(raw);subjects.put(a[0],p);}JSONArray cs=p.getJSONArray("chapters");boolean found=false;for(int j=0;j<cs.length();j++)if(a[1].equals(cs.getJSONObject(j).getString("id")))found=true;bookRequire(found,"Výsledná databáze neobsahuje kapitolu učebnice: "+k);}
+              }
+              private void bookBackupApply(java.util.zip.ZipFile z,JSONObject entries,boolean full)throws Exception{
+                  if(!entries.has(BOOK_INDEX)){if(full)bookCommit(new JSONObject());else bookCheckCatalogAgainstDisk(bookCatalog());return;}
+                  JSONObject c=bookBackupCatalog(z,entries);BookBytes get=h->bZipRead(z,BOOK_OBJECT_PREFIX+bookHashId(h),BOOK_OBJECT_MAX);JSONObject next=full?c:bookMerge(bookCatalog(),c,get);
+                  bookCheckCatalogAgainstDisk(next);for(String h:bookCatalogRefs(c,get))bookPutObject(h,get.read(h));bookCommit(next);
+              }
+          JAVA_BOOK
+          cat > patch.py <<'PY_PATCH'
+          from pathlib import Path
+          p=Path('build-v086.sh')
+          s=p.read_text(encoding='utf-8')
+          java=Path('book-import.java').read_text(encoding='utf-8')
+          def rep(a,b):
+              global s
+              n=s.count(a)
+              if n!=1: raise SystemExit(f'Unexpected source anchor ({n}): {a[:160]}')
+              s=s.replace(a,b,1)
+          rep('android:versionName="0.8.6.1"','android:versionName="0.8.6.2"')
+          rep('88000 + GITHUB_RUN_NUMBER','89000 + GITHUB_RUN_NUMBER')
+          rep('    private BookScreen bookScreen;',java+'\n    private BookScreen bookScreen;')
+          rep('getAssets().open("books/"+subject+"/"+cid+".json")','bookInput(subject,cid)')
+          # The exact reader bitmap method has this sole decode-stream anchor.
+          rep('try(InputStream in=getAssets().open(path)){android.graphics.Bitmap b=android.graphics.BitmapFactory.decodeStream(in,null,o);','try(InputStream in=bookPictureInput(subject,cid,m)){android.graphics.Bitmap b=android.graphics.BitmapFactory.decodeStream(in,null,o);')
+          rep('super.onActivityResult(request,result,data);','super.onActivityResult(request,result,data);if(request==BOOK_PICK){if(result==RESULT_OK&&data!=null&&data.getData()!=null)bookImportUri(data.getData());else bookManager();return;}')
+          rep('button("Vytvořit kompletní zálohu",()->bPick(B_FULL));','button("Správa učebnic",()->bookManager());button("Vytvořit kompletní zálohu",()->bPick(B_FULL));')
+          rep('B_TOTAL=128L*1024*1024','B_TOTAL=512L*1024*1024')
+          rep('B_MAX_ENTRIES=2000','B_MAX_ENTRIES=6000')
+          rep('if(mode==B_FULL)bAdd(z,entries,"nastaveni.json",bBytes(bPrefs()),total);','bookBackupAdd(z,entries,total);if(mode==B_FULL)bAdd(z,entries,"nastaveni.json",bBytes(bPrefs()),total);')
+          rep('m.put("format",B_FORMAT);m.put("schema",1);','m.put("format",B_FORMAT);m.put("schema",2);')
+          rep('if(name.equals("manifest.json"))limit=1024*1024;','if(name.equals("manifest.json"))limit=1024*1024;else if(bookBackupPath(name))limit=BOOK_OBJECT_MAX;')
+          rep('else if(name.startsWith("ucivo/")){String id=name.substring(6,9);','else if(bookBackupPath(name)){}else if(name.startsWith("ucivo/")){String id=name.substring(6,9);')
+          rep('integer(manifest,"schema")!=1','(integer(manifest,"schema")!=1&&integer(manifest,"schema")!=2)')
+          rep('int q=0;StringBuilder detail=new StringBuilder();','bookBackupVerify(input,manifest,seen);int q=0;StringBuilder detail=new StringBuilder();')
+          rep('if(full)bSetPrefs(prefs);','bookBackupApply(z,entries,full);if(full)bSetPrefs(prefs);')
+          # A new book is imported independently of the schema-2 question pack. Prevent a direct subject replacement from orphaning a book.
+          # Full and partial restore validate catalog-to-subject links in bVerify and use the existing journal.
+          rep('private void uInstall(String id,JSONObject p){android.util.AtomicFile af=uFile(id);','private void uInstall(String id,JSONObject p){try{bookCheckSubjectReplacement(id,p);}catch(Exception e){uNotice=e.getMessage();subjectHome(id,uTitle(id),"");return;}android.util.AtomicFile af=uFile(id);')
+          # Include clear warning that a full old backup has no imported textbooks.
+          rep('POZOR: kompletní obnova nahradí učivo, výsledky, nastavení i archiv plánů stavem ze zálohy.','POZOR: kompletní obnova nahradí učivo, importované učebnice, výsledky, nastavení i archiv plánů stavem ze zálohy. Starší záloha neobsahuje importované učebnice.')
+          rep('private void bPick(int request){\n        if(loading)return;', 'private void bPick(int request){\n        if(loading||bookImporting)return;')
+          rep('private void uImport(android.net.Uri uri){\n        if(loading)return;', 'private void uImport(android.net.Uri uri){\n        if(loading||bookImporting||bRestoring)return;')
+          p.write_text(s,encoding='utf-8')
+          print('PASS all exact patch anchors; generated 0.8.6.2 build script')
+          PY_PATCH
+          python3 -m py_compile patch.py
+          python3 patch.py
+          bash -n build-v086.sh
+      - name: Stabilizovat ctecku a spravu knihovny R1
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > patch-r1.py <<'PY_R1'
+          from pathlib import Path
+          p=Path('build-v086.sh');s=p.read_text(encoding='utf-8')
+          def rep(a,b):
+              global s
+              if s.count(a)!=1:raise SystemExit(f'Unexpected R1 anchor ({s.count(a)}): {a[:160]}')
+              s=s.replace(a,b,1)
+          rep('android:versionName="0.8.6.2"','android:versionName="0.8.6.3"')
+          rep('89000 + GITHUB_RUN_NUMBER','90000 + GITHUB_RUN_NUMBER')
+          rep('bookMinVersion("0.8.6.2")','bookMinVersion("0.8.6.3")')
+          rep('    private BookScreen bookScreen;','    static final class BookEmphasis {\n        static boolean word(int cp){int t=Character.getType(cp);return Character.isLetterOrDigit(cp)||t==Character.NON_SPACING_MARK||t==Character.COMBINING_SPACING_MARK||t==Character.ENCLOSING_MARK||t==Character.CONNECTOR_PUNCTUATION||t==Character.OTHER_NUMBER||t==Character.LETTER_NUMBER;}\n        static java.util.ArrayList<int[]> ranges(String text,String term){\n            java.util.ArrayList<int[]> out=new java.util.ArrayList<>();\n            if(term==null||term.trim().isEmpty()||term.length()>150)return out;\n            int n=term.length();for(int i=0;i+n<=text.length();){\n                int end=i+n;\n                if(text.regionMatches(true,i,term,0,n)&&(i==0||!word(text.codePointBefore(i)))&&(end==text.length()||!word(text.codePointAt(end)))){out.add(new int[]{i,end});i=end;}\n                else i+=Character.charCount(text.codePointAt(i));\n            }return out;\n        }\n    }\n    private String bookBackupSummary(File f,JSONObject manifest,JSONObject seen)throws Exception{\n        if(manifest.getInt("schema")==1)return "\\nImportované kapitoly: 0 (starší formát zálohy)\\nUnikátní obrázky: 0";\n        try(java.util.zip.ZipFile z=new java.util.zip.ZipFile(f)){\n            JSONObject c=bookBackupCatalog(z,seen);HashSet<String> images=new HashSet<>();java.util.Iterator<String> it=c.keys();\n            while(it.hasNext()){JSONObject entry=c.getJSONObject(it.next());JSONObject book=bJson(bZipRead(z,BOOK_OBJECT_PREFIX+bookHashId(entry.getString("hash")),BOOK_OBJECT_MAX));JSONArray media=book.getJSONArray("media");for(int j=0;j<media.length();j++)images.add(media.getJSONObject(j).getString("sha256"));}\n            return "\\nImportované kapitoly: "+c.length()+"\\nUnikátní obrázky: "+images.size();\n        }\n    }\n    private void bookCheckArchiveType(File f,boolean wantsBook)throws Exception{\n        try(java.util.zip.ZipFile z=new java.util.zip.ZipFile(f)){\n            String format=bJson(bookZipEntry(z,"manifest.json",null,1024*1024)).optString("format");\n            if(wantsBook&&B_FORMAT.equals(format))throw new IOException("Toto je záloha nebo export učiva. Použij Zálohy a přenos učiva → Obnovit zálohu / importovat učivo.");\n            if(!wantsBook&&"skolni-partak-book".equals(format))throw new IOException("Toto je učebnicový balíček. Použij Správa učebnic → Importovat učebnicový balíček.");\n        }\n    }\n    private BookScreen bookScreen;')
+          rep('        void emphasize(TextView v,JSONObject block){JSONArray a=block.optJSONArray("emphasis");if(a==null||a.length()==0)return;String text=v.getText().toString(),lower=text.toLowerCase(java.util.Locale.ROOT);android.text.SpannableString spans=new android.text.SpannableString(text);for(int i=0;i<Math.min(30,a.length());i++){String term=a.optString(i,"").toLowerCase(java.util.Locale.ROOT);if(term.isEmpty()||term.length()>150)continue;for(int from=0;;){int pos=lower.indexOf(term,from);if(pos<0||pos+term.length()>text.length())break;spans.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD),pos,pos+term.length(),android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);from=pos+term.length();}}v.setText(spans);}','        void emphasize(TextView v,JSONObject block){JSONArray a=block.optJSONArray("emphasis");if(a==null||a.length()==0)return;String text=v.getText().toString();android.text.SpannableString spans=new android.text.SpannableString(text);for(int i=0;i<Math.min(30,a.length());i++){String term=a.optString(i,"");for(int[] range:BookEmphasis.ranges(text,term))spans.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD),range[0],range[1],android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);}v.setText(spans);}')
+          rep('button("Zálohy a přenos učiva",()->bHome());','button("Správa učebnic",()->bookManager());button("Zálohy a přenos učiva",()->bHome());')
+          rep('text("Kompletní záloha obsahuje učivo, uložené výsledky a archiv plánů včetně originálních PDF. Uchovávej ji soukromě.",16);','text("Kompletní záloha obsahuje učivo, importované učebnice, obrázky, výsledky, nastavení a archiv plánů včetně originálních PDF. Uchovávej ji soukromě.",16);')
+          rep('text("Obnova kompletní zálohy nahrazuje data; import učiva výsledky nemění.",15);','text("Učebnicový ZIP patří do Správy učebnic. Obnova kompletní zálohy nahrazuje data; import učiva výsledky nemění.",15);')
+          rep('private String bookInstall(File f)throws Exception{','private String bookInstall(File f)throws Exception{\n        bookCheckArchiveType(f,true);')
+          rep('if(input==null||input.length()>B_TOTAL+4*1024*1024)throw new IOException("Soubor nelze otevřít nebo je příliš velký");','if(input==null||input.length()>B_TOTAL+4*1024*1024)throw new IOException("Soubor nelze otevřít nebo je příliš velký");bookCheckArchiveType(input,false);')
+          rep('+q+detail+"\\nPotvrzené plány: "+plans.size()','+q+detail+bookBackupSummary(input,manifest,seen)+"\\nPotvrzené plány: "+plans.size()')
+          rep('JSONArray a=p.getJSONArray("chapters");text(s[1],20);for(int i=0;i<a.length();i++){JSONObject ch=a.getJSONObject(i);String k=bookKey(s[0],ch.getString("id"));','JSONArray a=p.getJSONArray("chapters");int complete=0;for(int j=0;j<a.length();j++){String key=bookKey(s[0],a.getJSONObject(j).getString("id"));if(c.has(key)||bookBundledVersion(key)>0)complete++;}text(s[1]+" • učebnice "+complete+" / "+a.length(),20);for(int i=0;i<a.length();i++){JSONObject ch=a.getJSONObject(i);String k=bookKey(s[0],ch.getString("id"));')
+          p.write_text(s,encoding='utf-8')
+          print('PASS exact 0.8.6.3 source patch anchors')
+          PY_R1
+          cat > BookEmphasisSelfTest.java <<'JAVA_R1'
+          class BookEmphasisSelfTest {
+              static final class BookEmphasis {
+                  static boolean word(int cp){int t=Character.getType(cp);return Character.isLetterOrDigit(cp)||t==Character.NON_SPACING_MARK||t==Character.COMBINING_SPACING_MARK||t==Character.ENCLOSING_MARK||t==Character.CONNECTOR_PUNCTUATION||t==Character.OTHER_NUMBER||t==Character.LETTER_NUMBER;}
+                  static java.util.ArrayList<int[]> ranges(String text,String term){
+                      java.util.ArrayList<int[]> out=new java.util.ArrayList<>();
+                      if(term==null||term.trim().isEmpty()||term.length()>150)return out;
+                      int n=term.length();for(int i=0;i+n<=text.length();){
+                          int end=i+n;
+                          if(text.regionMatches(true,i,term,0,n)&&(i==0||!word(text.codePointBefore(i)))&&(end==text.length()||!word(text.codePointAt(end)))){out.add(new int[]{i,end});i=end;}
+                          else i+=Character.charCount(text.codePointAt(i));
+                      }return out;
+                  }
+              }
+              static void check(String text,String term,String... expected){
+                  java.util.ArrayList<int[]> r=BookEmphasis.ranges(text,term);
+                  if(r.size()!=expected.length)throw new AssertionError(text+" / "+term+": "+r.size());
+                  for(int i=0;i<r.size();i++)if(!text.substring(r.get(i)[0],r.get(i)[1]).equals(expected[i]))throw new AssertionError("Wrong span");
+              }
+              public static void main(String[] args){
+                  check("minuta teplota t, T (t) metr t2 t_1", "t", "t","T","t");
+                  check("ŽÍŽALA, žížala; žížalami", "žížala", "ŽÍŽALA","žížala");
+                  check("doba železná a doba železná.", "doba železná", "doba železná","doba železná");
+                  check("m² m2 2m (m) m", "m", "m","m");
+                  check("Příliš žluťoučký kůň", "", new String[0]);
+                  check("😀 t a t́, t", "t", "t","t");
+                  check("(a+b) a+b", "a+b", "a+b","a+b");
+                  check("ČAS časový Čas", "čas", "ČAS","Čas");
+                  check("a a a", "a", "a","a","a");
+                  check("čas", "cas", new String[0]);
+                  System.out.println("PASS Unicode whole-word emphasis: 10 regression cases");
+              }
+          }
+          JAVA_R1
+          javac -encoding UTF-8 BookEmphasisSelfTest.java
+          java BookEmphasisSelfTest
+          python3 -m py_compile patch-r1.py
+          python3 patch-r1.py
+          bash -n build-v086.sh
+      - name: Sestavit a podepsat testovaci APK
+        shell: bash
+        env:
+          ANDROID_SIGNING: ${{ secrets.ANDROID_SIGNING }}
+        run: |
+          set -euo pipefail
+          bash build-v086.sh
+      - name: Stahnout predchozi stabilni APK pro migracni test
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p test-output regression
+          gh release download test-v0862-r1-49653397806 --repo "$GITHUB_REPOSITORY" --pattern Skolni-partak.apk --dir regression
+          echo "2e272749d6f0718de68217e0ef42996b28df9b1e13b51750bccde13c9fa47569  regression/Skolni-partak.apk" | sha256sum -c -
+      - name: Pripravit KVM a regresni testy
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash prepare-kvm.sh
+          bash prepare-ui.sh
+          cat > test-import.py <<'PY_TEST_IMPORT'
+          import os,re,time,subprocess,traceback,json,hashlib,zipfile,copy
+          from pathlib import Path
+          os.environ['TEST_VERSION']='0.8.6.3'
+          source=Path('test-ui.py').read_text(encoding='utf-8').split("try:\n    log('START clean emulator",1)[0]
+          ns={};exec(compile(source,'test-ui-helpers','exec'),ns)
+          adb,launch,bio,expect,tap,log,snap,nodes,texts=[ns[x] for x in ('adb','launch','bio','expect','tap','log','snap','nodes','texts')]
+          pkg=ns['pkg']
+          def sha(x):return hashlib.sha256(x).hexdigest()
+          def raw(x):return json.dumps(x,ensure_ascii=False,separators=(',',':')).encode()
+          def writezip(p,files,m):
+              with zipfile.ZipFile(p,'w',zipfile.ZIP_DEFLATED) as z:
+                  for k,v in files.items():z.writestr(k,v)
+                  z.writestr('manifest.json',raw(m))
+          def bookzip(p,files,m):
+              m=copy.deepcopy(m);m['entries']=[dict(path=k,bytes=len(v),sha256=sha(v)) for k,v in sorted(files.items())];writezip(p,files,m)
+          def make_fixtures():
+              with zipfile.ZipFile('Skolni-partak-ucebnice-mekkysi-v3.zip') as z:
+                  m=json.loads(z.read('manifest.json'));files={k:z.read(k) for k in z.namelist() if k!='manifest.json'}
+              path='books/pri/mekkysi.json';book=json.loads(files[path]);next(b for b in book['blocks'] if b['type']=='heading')['text']='Ověření importované učebnice v4'
+              f=dict(files);f[path]=raw(book);second=copy.deepcopy(book);second['chapterId']='prvoci';next(b for b in second['blocks'] if b['type']=='heading')['text']='Test sdíleného média';f['books/pri/prvoci.json']=raw(second)
+              mm={k:v for k,v in m.items() if k not in ('subject','chapterId','contentVersion','entries')};mm['schema']=2;mm['chapters']=[{'subject':'pri','chapterId':'mekkysi','contentVersion':4},{'subject':'pri','chapterId':'prvoci','contentVersion':1}]
+              bookzip('candidate-v4.zip',f,mm)
+              bad=dict(f);bad[path]=bad[path]+b' ';mm_bad=copy.deepcopy(mm);mm_bad['entries']=[dict(path=k,bytes=len(v),sha256=sha(v)) for k,v in sorted(f.items())];writezip('candidate-corrupt.zip',bad,mm_bad)
+              bad=dict(f);bad['../bad']=b'no';bookzip('candidate-traversal.zip',bad,mm)
+              # Schema-1 content archive: all eight subjects, real biology fixture and seven synthetic QA-only subjects.
+              subjects=('ces','mat','ang','dej','pri','fyz','zem','inf');fixture=Path('book-test-fixture.json').read_bytes();p=json.loads(fixture);data={'ucivo/pri.json':fixture}
+              for sub in subjects:
+                  if sub=='pri':continue
+                  q=copy.deepcopy(p);q['subject']=sub;q['title']='Testovací předmět '+sub;q['version']=1;q['chapters']=[copy.deepcopy(p['chapters'][0])];q['chapters'][0]['questions']=q['chapters'][0]['questions'][:1];data['ucivo/'+sub+'.json']=raw(q)
+              manifest={'format':'skolni-partak-backup','schema':1,'app':pkg,'appVersion':'0.8.6.1','createdAt':0,'mode':'content','entries':{k:dict(bytes=len(v),sha256=sha(v)) for k,v in data.items()}}
+              writezip('candidate-old-content.zip',data,manifest)
+          def tap_node(match,attempts=8):
+              for _ in range(attempts):
+                  for n in nodes():
+                      if match(n):
+                          b=list(map(int,re.findall(r'\d+',n.get('bounds',''))))
+                          if len(b)==4 and b[2]>b[0] and b[3]>b[1]:adb('shell','input','tap',str((b[0]+b[2])//2),str((b[1]+b[3])//2));time.sleep(.6);return True
+                  time.sleep(.5)
+              return False
+          def restart():adb('shell','am','force-stop',pkg);launch()
+          def backups():restart();tap('Předměty – 6. ročník');tap('Zálohy a přenos učiva')
+          def manager():backups();tap('Správa učebnic')
+          def select_file(name):
+              if tap_node(lambda n:name in n.get('text',''),3):return
+              if not tap_node(lambda n:n.get('content-desc','') in ('Show roots','Open navigation drawer','Show navigation drawer'),3):adb('shell','input','tap','35','100');time.sleep(.5)
+              tap('Downloads',partial=True)
+              assert tap_node(lambda n:name in n.get('text','') or name in n.get('content-desc','')), 'Cannot select '+name
+
+          def send_file(name):
+              adb('push',name,'/sdcard/Download/'+name);adb('shell','am','broadcast','-a','android.intent.action.MEDIA_SCANNER_SCAN_FILE','-d','file:///sdcard/Download/'+name)
+          def import_book(name,ok):
+              send_file(name);manager();tap('Importovat učebnicový balíček');select_file(name);expect('Import učebnic dokončen.' if ok else 'Import nebyl dokončen.')
+          def export_zip(label,prefix,dest):
+              backups();tap(label);time.sleep(.5)
+              # Force Downloads as the output root, then accept the filename provided by the app.
+              if tap_node(lambda n:n.get('content-desc','') in ('Show roots','Open navigation drawer','Show navigation drawer'),2):tap('Downloads',partial=True)
+              assert tap_node(lambda n:n.get('text','').lower()=='save'), 'Save not found';expect('Soubor byl uložen.','Kontrolní součty všech položek souhlasí.')
+              names=[n for n in adb('shell','ls','-t','/sdcard/Download').splitlines() if n.startswith(prefix) and n.endswith('.zip')];assert names,'Export not found in Downloads';adb('pull','/sdcard/Download/'+names[0],dest);return names[0]
+          try:
+              make_fixtures()
+              # Wrong menu: guide the user before processing any entries, never write data.
+              send_file('Skolni-partak-ucebnice-mekkysi-v3.zip');backups();tap('Obnovit zálohu / importovat učivo');select_file('Skolni-partak-ucebnice-mekkysi-v3.zip');expect('Soubor nelze obnovit. Data nezměněna.','Toto je učebnicový balíček.')
+              send_file('candidate-old-content.zip');restart();tap('Předměty – 6. ročník');tap('Správa učebnic');expect('Správa učebnic','Importované kapitoly:');tap('Importovat učebnicový balíček');select_file('candidate-old-content.zip');expect('Import nebyl dokončen.','Toto je záloha nebo export učiva.')
+              log('PASS direct textbook manager and both wrong ZIP type messages')
+              # Install missing subject packs using the backwards-compatible old backup format, without touching results.
+              send_file('candidate-old-content.zip');backups();tap('Obnovit zálohu / importovat učivo');select_file('candidate-old-content.zip');tap('Potvrdit import učiva');expect('Výsledky a nastavení nebyly změněny.')
+              import_book('Skolni-partak-ucebnice-mekkysi-v3.zip',True);log('PASS genuine single chapter v3 package')
+              import_book('candidate-v4.zip',True);log('PASS multi-chapter schema 2 package')
+              restart();tap('Předměty – 6. ročník');tap('Správa učebnic');expect('Importované kapitoly: 2');log('PASS direct manager coverage after import')
+              import_book('candidate-corrupt.zip',False);import_book('candidate-traversal.zip',False);log('PASS rejected wrong hash and traversal')
+              import_book('Skolni-partak-ucebnice-mekkysi-v3.zip',True);log('PASS older package cannot downgrade')
+              restart();bio();tap('Měkkýši');tap('Obsah');expect('Ověření importované učebnice v4');tap('Ověření importované učebnice v4');snap('import-v4');log('PASS updated imported content after restart')
+              backup_name=export_zip('Vytvořit kompletní zálohu','skolni-partak-zaloha-','candidate-full.zip')
+              expect('Importované kapitoly: 2','Unikátní obrázky: 12');log('PASS backup summary counts unique images and imported chapters')
+              with zipfile.ZipFile('candidate-full.zip') as z:
+                  m=json.loads(z.read('manifest.json'));assert m['schema']==2 and m['mode']=='full';cat=json.loads(z.read('books/catalog.json'));assert cat['pri/mekkysi']['version']==4 and cat['pri/prvoci']['version']==1
+                  prefs=json.loads(z.read('nastaveni.json'));assert 'u3.stats.pri' in prefs
+                  refs=set();media_sets=[]
+                  for v in cat.values():
+                      h=v['hash'];refs.add(h);data=json.loads(z.read('books/objects/'+h));media={i['sha256'] for i in data['media']};media_sets.append(media);refs.update(media)
+                  assert media_sets[0]==media_sets[1] and len(refs)==14,(len(refs),media_sets)
+                  assert set(k.split('/')[-1] for k in z.namelist() if k.startswith('books/objects/'))==refs
+                  for h in refs:assert sha(z.read('books/objects/'+h))==h
+              log('PASS exported complete backup, shared media saved only once')
+              export_zip('Exportovat pouze učivo','skolni-partak-ucivo-','candidate-share.zip')
+              with zipfile.ZipFile('candidate-share.zip') as z:
+                  assert 'nastaveni.json' not in z.namelist() and not any(k.startswith('plany/') for k in z.namelist());assert json.loads(z.read('books/catalog.json'))==cat
+              log('PASS private information absent from sharing export')
+              # Only the test emulator is cleared. Real phone data is never touched by this workflow.
+              adb('shell','pm','clear',pkg);launch();tap('Předměty – 6. ročník');tap('Zálohy a přenos učiva');tap('Obnovit zálohu / importovat učivo');select_file(backup_name);tap('Potvrdit nahrazení všech dat');expect('Výsledky a nastavení obnoveny.')
+              restart();bio();tap('Měkkýši');tap('Obsah');expect('Ověření importované učebnice v4');log('PASS full destructive restore on a clean emulator, imported textbook retained')
+              # Re-export and compare stats plus imported catalog to the saved state.
+              export_zip('Vytvořit kompletní zálohu','skolni-partak-zaloha-','candidate-restored.zip')
+              with zipfile.ZipFile('candidate-restored.zip') as z:
+                  assert json.loads(z.read('books/catalog.json'))==cat;after=json.loads(z.read('nastaveni.json'));assert {k:v for k,v in after.items() if k.startswith('u3.stats.')}=={k:v for k,v in prefs.items() if k.startswith('u3.stats.')}
+              log('PASS statistics preserved in destructive restore; ALL IMPORT TESTS PASSED')
+          except Exception:
+              log(traceback.format_exc())
+              try:snap('import-failure')
+              except Exception:pass
+              raise
+          PY_TEST_IMPORT
+          python3 -m py_compile test-import.py
+          cat > test-migration-books.py <<'PY_MIG'
+          import sys,os,zipfile,json,hashlib
+          from pathlib import Path
+          phase=sys.argv[1]
+          os.environ['TEST_VERSION']='0.8.6.2' if phase=='before' else '0.8.6.3'
+          src=Path('test-import.py').read_text(encoding='utf-8').split('try:\n    make_fixtures()',1)[0]
+          assert 'def export_zip' in src and 'make_fixtures()\n    #' not in src
+          ns={};exec(compile(src,'migration-helpers','exec'),ns)
+          # No user's backup is involved: the reference book is used as a synthetic fixture for prvoci.
+          if phase=='before':
+              ns['make_fixtures']()
+              with zipfile.ZipFile('candidate-v4.zip') as z:
+                  m=json.loads(z.read('manifest.json'));files={k:z.read(k) for k in z.namelist() if k not in ('manifest.json','books/pri/mekkysi.json')}
+              m['chapters']=[c for c in m['chapters'] if c['chapterId']=='prvoci'];ns['bookzip']('migration-prvoci.zip',files,m)
+              ns['import_book']('migration-prvoci.zip',True)
+              ns['export_zip']('Vytvořit kompletní zálohu','skolni-partak-zaloha-','migration-before.zip')
+              print('PASS 0.8.6.2 imported textbook fixture before upgrade',flush=True)
+          else:
+              ns['export_zip']('Vytvořit kompletní zálohu','skolni-partak-zaloha-','migration-after.zip')
+              with zipfile.ZipFile('migration-before.zip') as a,zipfile.ZipFile('migration-after.zip') as b:
+                  c=json.loads(a.read('books/catalog.json'));assert 'pri/prvoci' in c and c==json.loads(b.read('books/catalog.json'))
+                  for k in a.namelist():
+                      if k.startswith(('books/objects/','ucivo/','plany/')):assert a.read(k)==b.read(k),k
+                  p=json.loads(a.read('nastaveni.json'));q=json.loads(b.read('nastaveni.json'));assert p==q,(set(p)^set(q))
+              print('PASS upgrade retains imported textbooks, media, question packs, plans, all preferences',flush=True)
+          PY_MIG
+          python3 -m py_compile test-migration-books.py
+          python3 - <<'PY_RUN'
+          from pathlib import Path
+          p=Path('run-tests.sh');s=p.read_text();a='python3 -u test-upgrade.py';assert s.count(a)==1
+          s=s.replace(a,'python3 -u test-migration-books.py before\n'+a+'\npython3 -u test-migration-books.py after',1);p.write_text(s)
+          PY_RUN
+          printf "\npython3 -u test-import.py\n" >> run-tests.sh
+          bash -n run-tests.sh
+      - name: Spustit virtualni Android a kompletni testy
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_2
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          disable-animations: true
+          disable-linux-hw-accel: auto
+          emulator-boot-timeout: 1200
+          script: bash run-tests.sh
+      - name: Ulozit protokol a snimky
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: skolni-partak-0863-r1-test-report
+          path: test-output/
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Ulozit otestovane APK pouze pri uspechu
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: skolni-partak-0863-r1-candidate
+          path: Skolni-partak.apk
+          if-no-files-found: error
+          retention-days: 7
+      - name: Zverejnit pouze uspesne otestovane APK jako predbezne vydani
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = bostikpet/Skolni-partak
+          sha256sum Skolni-partak.apk > Skolni-partak.apk.sha256
+          TAG="test-v0863-r1-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          gh release create "$TAG" Skolni-partak.apk Skolni-partak.apk.sha256 \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Skolni partak 0.8.6.3 R1 - stabilizace" \
+            --notes "Predbezne vydani po uspesnych automatickych testech. Oprava zvyraznovani, sprava ucebnic a zalohy. Ceka na prakticky test na telefonu. Predchozi vydani zustava zachovano." \
+            --prerelease --latest=false
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json url,assets,isPrerelease
