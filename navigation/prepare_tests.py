@@ -11,7 +11,10 @@ for path in Path('.').glob('test-*.py'):
                 time.sleep(.8)
             else: swipe()''')
     if path.name=='test-book.py':
-        source=source.replace("tap('Zavřít obrázek')","adb('shell','input','keyevent','4');expect('Postup čtení:')")
+        source=source.replace("tap('Zavřít obrázek')","""tap('Zavřít obrázek')
+    assert tap_node(lambda n:n.get('content-desc')=='Hlemýžď zahradní (Helix pomatia)',2)
+    expect('Zavřít obrázek')
+    adb('shell','input','keyevent','4');expect('Postup čtení:')""")
         source=source.replace("expect('Automatická')","""expect('Automatická')
     adb('shell','input','keyevent','4');expect('Chobotnice – mořský hlavonožec')
     assert tap_node(lambda n:n.get('content-desc')=='Zpět' and n.get('package')==ns['pkg'])
