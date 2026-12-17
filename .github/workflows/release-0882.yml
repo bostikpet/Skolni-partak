@@ -1,0 +1,24 @@
+name: Ověřené APK 0.8.8.2
+on: workflow_dispatch
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && github.repository == 'bostikpet/Skolni-partak'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: 5d17d9d7c6df2543a06e59577f68479e8e588dff
+        run: |
+          set -euo pipefail
+          repo="$GITHUB_REPOSITORY"
+          test "$(gh api repos/$repo/actions/runs/50092165709 --jq '.conclusion+" "+.head_sha')" = "success $SHA"
+          gh api repos/$repo/actions/artifacts/17135857357/zip > tested.zip
+          echo '2acfca19465a9777384f324eceae1683f31ae109baac3b21527183085f95ff47  tested.zip' | sha256sum -c -
+          unzip tested.zip Skolni-partak.apk Skolni-partak.apk.sha256
+          sha256sum -c Skolni-partak.apk.sha256
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs Skolni-partak.apk | grep -Fx 'Signer #1 certificate SHA-256 digest: 50698721fa7eebaa599eef87c8f2c44714047d435b333292d3e2a9eb53c80038'
+          gh release create test-v0882-50092165709-1 Skolni-partak.apk Skolni-partak.apk.sha256 --repo "$repo" --target "$SHA" --prerelease --latest=false --title "Školní parťák 0.8.8.2" --notes "Z nastavení zmizelo ruční zadávání týdenního plánu. Stažení ze školy, import PDF i dříve uložené plány zůstávají dostupné."
