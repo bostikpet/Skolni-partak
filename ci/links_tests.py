@@ -23,6 +23,34 @@ for p in list(Path('.').glob('*test-*.py')):
     adb('shell','input','keyevent','4');check_pdf()
     log('PASS topic, choice, fallback, inactive school event and PDF return')
 """+marker)
+        marker="snap('pdf-landscape')"
+        assert marker in s
+        s=s.replace(marker, marker+"""
+    def first_link():
+        import struct
+        view=next(n for n in nodes() if n.get('content-desc')=='Původní PDF')
+        l,t,r,b=map(int,re.findall(r'\\d+',view.get('bounds')))
+        raw=subprocess.check_output(['adb','exec-out','screencap'],timeout=30)
+        width,height,fmt=struct.unpack_from('<III',raw)
+        start=len(raw)-width*height*4
+        assert start in (12,16) and fmt in (1,2), (start,fmt)
+        x=l+round(.26*(r-l))
+        hits=[]
+        for y in range(t,b):
+            i=start+4*(width*y+x)
+            red,green,blue=raw[i:i+3]
+            if red>green+10 and green>blue+6:hits.append(y)
+        assert hits
+        return (x,hits[0]+round((r-l)*5.8/595))
+    adb('shell','input','swipe','780','580','780','400','1400')
+    time.sleep(1)
+    pos=first_link()
+    adb('shell','input','tap',str(pos[0]),str(pos[1]))
+    expect('Prvoci')
+    adb('shell','input','keyevent','4');check_pdf()
+    restored=first_link()
+    assert abs(pos[1]-restored[1])<=2,(pos,restored)
+    log('PASS landscape PDF scroll position after chapter '+str(pos)+' '+str(restored))""")
     p.write_text(s)
     if p.name.startswith('pdf-test-'):
         Path('legacy-'+p.name[4:]).write_text(s.replace('0.8.7.8','0.8.7.9').replace('Plan0878','Plan0879'))

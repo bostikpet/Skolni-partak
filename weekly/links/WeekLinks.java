@@ -79,6 +79,7 @@ final class WeekLinks {
             if(!matches.isEmpty())return matches;
         }
         String row=text;
+        if(subject.equals("ang"))row=row.replace(" can t stand "," ");
         for(String[] a:aliases)if(subject.equals(a[0]))row=row.replace(" "+a[1]+" "," "+a[2]+" ");
         if(subject.equals("mat")&&row.matches(".* (stred usecka|delka usecka|obsah obdelniku|kruznice) .*"))return matches;
         if(subject.equals("ces")&&row.contains(" zdvojene souhlasky "))return matches;
