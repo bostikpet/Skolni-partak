@@ -9,6 +9,7 @@ for p in list(Path('.').glob('*test-*.py')):
         s = s.replace(marker,'''    adb('shell','wm','size','640x1280');time.sleep(2)
     expect('Měkkýši • Přírodopis','Procvičovat')
     controls = {n.get('content-desc') or n.get('text'): n for n in nodes()}
+    print('Reader controls', [(k,n.get('bounds')) for k,n in controls.items() if n.get('class')=='android.widget.Button'],flush=True)
     edge = 0
     for title in ('Předchozí kapitola','Procvičovat','Další kapitola'):
         left,top,right,bottom = map(int,re.findall(r'-?[0-9]+',controls[title].get('bounds')))
