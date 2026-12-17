@@ -1,3 +1,4 @@
+package cz.skolnipartak.prototyp;
 import android.graphics.*;
 import android.graphics.pdf.PdfRenderer;
 import android.graphics.pdf.content.PdfPageTextContent;
@@ -29,6 +30,7 @@ public class Probe {
                 int bw=Math.round(width*scale),bh=Math.round(height*scale);
                 Bitmap image=Bitmap.createBitmap(bw,bh,Bitmap.Config.ARGB_8888);
                 page.render(image,null,null,PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
+                for(WeekLinks link:WeekLinks.Scan.read(page,image))System.out.println("LINK "+new File(path).getName().substring(0,2)+" "+link.subject+" "+Math.round(link.box.centerY()/scale)+" "+link.text);
                 image.recycle();
                 System.out.println("PAGE "+new File(path).getName()+" "+parts.size()+" "+width+" "+height);
                 String[] subjects={"Mat","Fyz","Pří","Děj","Čes","Ang","Zem","Inf"};
