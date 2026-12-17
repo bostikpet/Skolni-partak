@@ -45,3 +45,12 @@ s=s[:end]+'\n        link("Starší kvízy a výsledky","practice",this::extras)
 assert s.count('Původní dějepis a výsledky')==1 and 'p==null){historyHome()' not in s
 assert s.count('0.8.8.0')==2 and '100000 + GITHUB_RUN_NUMBER' in s
 build.write_text(s.replace('0.8.8.0','0.8.8.1').replace('100000 + GITHUB_RUN_NUMBER','101000 + GITHUB_RUN_NUMBER'))
+
+# Retire standalone manual entry. PDF review and existing archived text stay intact.
+s=build.read_text()
+assert s.count('this::manualPlan')==2 and s.count('void manualPlan()')==1
+s=s.replace('Čtení PDF vyžaduje Android 15. Plán můžeš zadat ručně.','Stažení plánu ze školy vyžaduje Android 15 nebo novější.')
+s=s.replace('button("Zadat týdenní plán ručně",this::manualPlan);return;', 'return;')
+s=''.join(line for line in s.splitlines(True) if 'this::manualPlan' not in line and 'void manualPlan()' not in line)
+assert 'manualPlan' not in s and 'Zadat týdenní plán ručně' not in s
+build.write_text(s.replace('0.8.8.1','0.8.8.2').replace('101000 + GITHUB_RUN_NUMBER','102000 + GITHUB_RUN_NUMBER'))

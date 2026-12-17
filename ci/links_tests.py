@@ -80,3 +80,19 @@ a=s.index('# Remove')
 b=s.index('# Remove',a+1)
 upgrade=s[a:b].replace('0.8.7.9','0.8.8.0').replace('regression-legacy','regression-links').replace('legacy-test-','links-test-')
 run.write_text(s[:a]+upgrade+s[a:])
+
+# Create a text plan on 0.8.8.1 and verify it still exports after upgrade.
+for p in list(Path('.').glob('*test-*.py')):
+    s=p.read_text().replace('0.8.8.1','0.8.8.2').replace("'0.8.8.0','0.8.8.2'","'0.8.8.0','0.8.8.1','0.8.8.2'")
+    if p.name=='test-school.py':
+        marker="    tap('Importovat týdenní plán PDF')"
+        assert marker in s
+        s=s.replace(marker,"    assert 'Zadat týdenní plán ručně' not in texts(nodes())\n"+marker)
+    p.write_text(s)
+    if p.name.startswith('links-test-'):
+        Path('archive-'+p.name[6:]).write_text(s.replace('0.8.8.0','0.8.8.1').replace('Plan0880','Plan0881'))
+s=run.read_text()
+a=s.index('# Remove')
+b=s.index('# Remove',a+1)
+upgrade=s[a:b].replace('0.8.8.0','0.8.8.1').replace('regression-links','regression-archive').replace('links-test-','archive-test-')
+run.write_text(s[:a]+upgrade+s[a:])

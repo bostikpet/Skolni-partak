@@ -100,6 +100,8 @@ jobs:
           set -euo pipefail
           bash old-download.sh
           if [[ "${{ inputs.source }}" == build ]]; then
+            gh release download test-v0881-50056660945-1 --repo "$GITHUB_REPOSITORY" --pattern Skolni-partak.apk --dir regression-archive
+            echo "41c8f13b552e2378157e9c3f38f08d8cc2b20db08c563914d892ad447665c97e  regression-archive/Skolni-partak.apk" | sha256sum -c -
             gh release download test-v0880-50049371957-1 --repo "$GITHUB_REPOSITORY" --pattern Skolni-partak.apk --dir regression-links
             echo "42eff1e7c9b2d9342a4371ef00702b89c516b3a56a23cca290c8030867cc84fd  regression-links/Skolni-partak.apk" | sha256sum -c -
             gh release download test-v0879-50033419775-1 --repo "$GITHUB_REPOSITORY" --pattern Skolni-partak.apk --dir regression-legacy
