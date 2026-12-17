@@ -63,7 +63,7 @@ jobs:
           python3 .navigation-source/media/patch.py
           python3 .navigation-source/plans/patch.py
           python3 .navigation-source/weekly/patch.py
-          if [[ "${{ inputs.source }}" == build ]]; then python3 .navigation-source/ci/polish.py; python3 .navigation-source/ci/pdf.py; python3 .navigation-source/ci/legacy.py; fi
+          if [[ "${{ inputs.source }}" == build ]]; then python3 .navigation-source/ci/polish.py; python3 .navigation-source/ci/pdf.py; python3 .navigation-source/ci/legacy.py; python3 .navigation-source/ci/links.py; fi
           bash -n build-v086.sh
           javac -encoding UTF-8 -d school-tests School.java .navigation-source/plans/SchoolTest.java
           java -cp school-tests cz.skolnipartak.prototyp.SchoolTest
@@ -100,6 +100,8 @@ jobs:
           set -euo pipefail
           bash old-download.sh
           if [[ "${{ inputs.source }}" == build ]]; then
+            gh release download test-v0879-50033419775-1 --repo "$GITHUB_REPOSITORY" --pattern Skolni-partak.apk --dir regression-legacy
+            echo "4ae506b9b98d7b6a5655495527e33d07724eddb9d143574d762cc654dfefa64a  regression-legacy/Skolni-partak.apk" | sha256sum -c -
             gh release download test-v0878-50026478400-1 --repo "$GITHUB_REPOSITORY" --pattern Skolni-partak.apk --dir regression-pdf
             echo "5f5a16c362e3f537b53981bd520760afa6ed42d279a10f3287eddc7d57bf19ab  regression-pdf/Skolni-partak.apk" | sha256sum -c -
             gh release download test-v0877-50008441667-2 --repo "$GITHUB_REPOSITORY" --pattern Skolni-partak.apk --dir regression-polish
@@ -126,7 +128,7 @@ jobs:
           python3 .navigation-source/media/tests.py
           python3 .navigation-source/plans/tests.py
           python3 .navigation-source/weekly/tests.py
-          if [[ "${{ inputs.source }}" == build ]]; then python3 .navigation-source/ci/polish_tests.py; python3 .navigation-source/ci/pdf_tests.py; python3 .navigation-source/ci/legacy_tests.py; fi
+          if [[ "${{ inputs.source }}" == build ]]; then python3 .navigation-source/ci/polish_tests.py; python3 .navigation-source/ci/pdf_tests.py; python3 .navigation-source/ci/legacy_tests.py; python3 .navigation-source/ci/links_tests.py; fi
           python3 -m py_compile *test-*.py
           bash -n run-tests.sh
       - id: pack

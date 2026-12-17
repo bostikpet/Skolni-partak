@@ -1,4 +1,5 @@
-    private void openWeek(File dir){
+    private void openWeek(File dir){openWeek(dir,null);}
+    private void openWeek(File dir,WeekPosition origin){
         android.app.Dialog dialog=new android.app.Dialog(this,android.R.style.Theme_Material_Light_NoActionBar);
         LinearLayout root=row();root.setOrientation(1);root.setBackgroundColor(PAPER);
         TextView title=type("Týdenní plán",18,true,INK);
@@ -10,7 +11,7 @@
         dialog.setContentView(root);
         dialog.show();
         class Document {
-            int index=0;
+            int index=0;boolean firstDisplay=true;
             void load(int number){
                 index=number;
                 page.removeAllViews();
@@ -25,11 +26,33 @@
                             Math.max(1,Math.round(sheet.getWidth()*scale)),Math.max(1,Math.round(sheet.getHeight()*scale)),android.graphics.Bitmap.Config.ARGB_8888);
                         image.eraseColor(Color.WHITE);
                         sheet.render(image,null,null,android.graphics.pdf.PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
+                        java.util.List<WeekLinks> links=new java.util.ArrayList<>();
+                        if(android.os.Build.VERSION.SDK_INT>=35)try{
+                            links.addAll(WeekLinks.Scan.read(sheet,image));
+                        }catch(RuntimeException ignored){ /* still show the document */ }
                         runOnUiThread(()->{
                             if(!dialog.isShowing()||isDestroyed()||index!=number)return;
                             page.removeAllViews();
                             ZoomPicture view=new ZoomPicture(image);
                             view.document=true;view.setContentDescription("Původní PDF");
+                            if(origin!=null&&origin.index==number&&firstDisplay){
+                                view.restorePdf=()->{
+                                    view.factor=origin.zoom;
+                                    view.tx=-origin.x*view.fit*view.factor;
+                                    view.ty=-origin.y*view.fit*view.factor;
+                                };
+                            }
+                            firstDisplay=false;
+                            view.onLink=(x,y)->{
+                                WeekLinks selected=null;
+                                for(WeekLinks item:links)if(item.box.contains(x,y)){
+                                    if(selected!=null)return;
+                                    selected=item;
+                                }
+                                if(selected==null)return;
+                                float ratio=view.fit*view.factor;
+                                followWeek(dialog,new WeekPosition(dir,number,view.factor,-view.tx/ratio,-view.ty/ratio),selected);
+                            };
                             page.addView(view,-1,-1);
                             if(count>1){
                                 title.setText("Plán "+(number+1)+" / "+count);
@@ -58,5 +81,5 @@
                 });
             }
         }
-        new Document().load(0);
+        new Document().load(origin==null?0:origin.index);
     }

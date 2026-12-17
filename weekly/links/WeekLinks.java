@@ -34,12 +34,15 @@ final class WeekLinks {
             List<WeekLinks> result=new ArrayList<>();
             int w=page.getWidth(),h=page.getHeight();
             if(w<400||w>900||h<600||h>1350)return result;
-            String[][] labels={{"Mat","mat"},{"Fyz","fyz"},{"Pří","pri"},{"Čes","ces"},{"Děj","dej"},{"Zem","zem"},{"Inf","inf"},{"Ang","ang"}};
+            String[][] labels={{"Mat","mat"},{"Fyz","fyz"},{"Pří","pri"},{"Pri","pri"},{"Čes","ces"},{"Děj","dej"},{"Zem","zem"},{"Inf","inf"},{"Ang","ang"}};
             for(String[] pair:labels){
                 for(PageMatchBounds match:page.searchText(pair[0]))for(RectF r:match.getBounds()){
                     float x=r.centerX(),y=r.centerY();
                     if(x<w*.21f||x>w*.27f||y<h*.075f||y>h*.69f)continue;
                     if(!clean(word(page,Math.round(x),Math.round(y))).equals(clean(pair[0])))continue;
+                    boolean duplicate=false;
+                    for(WeekLinks other:result)if(other.box.contains(x*image.getWidth()/w,y*image.getHeight()/h))duplicate=true;
+                    if(duplicate)continue;
                     if(result.size()>=48||Thread.currentThread().isInterrupted())return Collections.emptyList();
                     StringBuilder line=new StringBuilder();
                     String last="";
