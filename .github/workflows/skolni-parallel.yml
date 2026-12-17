@@ -63,6 +63,7 @@ jobs:
           python3 .navigation-source/media/patch.py
           python3 .navigation-source/plans/patch.py
           python3 .navigation-source/weekly/patch.py
+          if [[ "${{ inputs.source }}" == build ]]; then python3 .navigation-source/ci/polish.py; fi
           bash -n build-v086.sh
           javac -encoding UTF-8 -d school-tests School.java .navigation-source/plans/SchoolTest.java
           java -cp school-tests cz.skolnipartak.prototyp.SchoolTest
@@ -98,6 +99,10 @@ jobs:
         run: |
           set -euo pipefail
           bash old-download.sh
+          if [[ "${{ inputs.source }}" == build ]]; then
+            gh release download test-v0876-49917358348-1 --repo "$GITHUB_REPOSITORY" --pattern Skolni-partak.apk --dir regression-weekly
+            echo "9120d8328e98091b1e1b4da1000b6ed08508283f6d68dbc429d04638da26c52a  regression-weekly/Skolni-partak.apk" | sha256sum -c -
+          fi
           gh release download test-v0875-49899945152-1 --repo "$GITHUB_REPOSITORY" --pattern Skolni-partak.apk --dir regression-school
           echo "d2b3c500c2de9efb51ea703ced7e9afdcd610a9c345e8438921946f570b7f695  regression-school/Skolni-partak.apk" | sha256sum -c -
           gh release download test-v0874-49883725117-1 --repo "$GITHUB_REPOSITORY" --pattern Skolni-partak.apk --dir regression-media
@@ -108,7 +113,7 @@ jobs:
           echo "9edf3a70159a96a6c95983417eb89c3537b901a61ae3c6a1f5c1e47003dd4e34  regression-student/Skolni-partak.apk" | sha256sum -c -
           gh release download test-v0871-49798851764-1 --repo "$GITHUB_REPOSITORY" --pattern Skolni-partak.apk --dir regression-nav
           echo "4b68959703e85e0d487be1c14ec1bd9f404996c5a875d0f3962b69f115900ce5  regression-nav/Skolni-partak.apk" | sha256sum -c -
-      - name: Pripravit regresni testy a sedm aktualizaci
+      - name: Pripravit regresni testy a aktualizace
         run: |
           set -euo pipefail
           bash old-tests.sh
@@ -117,6 +122,7 @@ jobs:
           python3 .navigation-source/media/tests.py
           python3 .navigation-source/plans/tests.py
           python3 .navigation-source/weekly/tests.py
+          if [[ "${{ inputs.source }}" == build ]]; then python3 .navigation-source/ci/polish_tests.py; fi
           python3 -m py_compile *test-*.py
           bash -n run-tests.sh
       - id: pack
@@ -124,7 +130,7 @@ jobs:
           MODE: ${{ inputs.mode }}
         run: |
           set -euo pipefail
-          matrix=$(python3 .navigation-source/ci/split.py "$MODE")
+          matrix=$(python3 .navigation-source/ci/split.py "$MODE" "${{ inputs.source }}")
           for f in shards/*.sh; do bash -n "$f"; done
           tar -cf kit.tar Skolni-partak.apk candidate.sha256 regression*/Skolni-partak.apk *test-*.py run-tests.sh prepare-kvm.sh book-test-fixture.json Skolni-partak-ucebnice-mekkysi-v3.zip School.java Weekly.java .navigation-source/weekly/check.sh .navigation-source/weekly/WeeklyTest.java shards
           echo "matrix=$matrix" >> "$GITHUB_OUTPUT"

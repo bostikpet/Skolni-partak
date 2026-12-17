@@ -4,7 +4,7 @@ from pathlib import Path
 import re
 import sys
 
-def split(script, quick=False):
+def split(script, quick=False, build=False):
     lines = [line for line in script.splitlines() if line.strip() and not line.startswith('#')]
     assert lines.pop(0) == 'set -euo pipefail'
     groups = {'school': ['bash .navigation-source/weekly/check.sh']}
@@ -36,7 +36,7 @@ def split(script, quick=False):
         groups['from-'+version] = [guard,
             'installed=$(adb shell pm list packages cz.skolnipartak.prototyp)',
             'test -z "$installed"', setup, before, upgrade, after]
-    assert versions == {'0.8.6.2','0.8.6.3',*('0.8.7.'+str(i) for i in range(1,6))}
+    assert versions == {'0.8.6.2','0.8.6.3',*('0.8.7.'+str(i) for i in range(1,7 if build else 6))}
     if quick:
         return {'school':groups['school'],'smoke':core[:1]}
     return groups
@@ -44,7 +44,7 @@ def split(script, quick=False):
 if __name__ == '__main__':
     mode = sys.argv[1]
     assert mode in ('full','quick')
-    groups = split(Path('run-tests.sh').read_text(), mode=='quick')
+    groups = split(Path('run-tests.sh').read_text(), mode=='quick', sys.argv[2]=='build')
     Path('shards').mkdir()
     matrix = []
     for name, commands in groups.items():
