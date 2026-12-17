@@ -60,3 +60,23 @@ a=s.index('# Remove')
 b=s.index('# Remove',a+1)
 upgrade=s[a:b].replace('0.8.7.8','0.8.7.9').replace('regression-pdf','regression-legacy').replace('pdf-test-','legacy-test-')
 run.write_text(s[:a]+upgrade+s[a:])
+
+for p in list(Path('.').glob('*test-*.py')):
+    s=p.read_text().replace('0.8.8.0','0.8.8.1').replace("'0.8.7.9','0.8.8.1'","'0.8.7.9','0.8.8.0','0.8.8.1'")
+    if p.name=='test-navigation.py':
+        archive="tap('Nastavení');tap('Zálohy a přenos učiva');tap('Starší kvízy a výsledky')"
+        s=s.replace("tap('Nastavení');tap('Původní kvízy')",archive)
+        old="tap('Vybrat předmět →')\n    tap('Dějepis',partial=True)"
+        assert old in s
+        s=s.replace(old,old+"""
+    expect('Učivo tohoto předmětu zatím není připravené.')
+    restart()
+    """+archive+";tap('Původní dějepis a výsledky')")
+    p.write_text(s)
+    if p.name.startswith('legacy-test-'):
+        Path('links-'+p.name[7:]).write_text(s.replace('0.8.7.9','0.8.8.0').replace('Plan0879','Plan0880'))
+s=run.read_text()
+a=s.index('# Remove')
+b=s.index('# Remove',a+1)
+upgrade=s[a:b].replace('0.8.7.9','0.8.8.0').replace('regression-legacy','regression-links').replace('legacy-test-','links-test-')
+run.write_text(s[:a]+upgrade+s[a:])
