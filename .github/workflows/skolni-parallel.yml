@@ -1,8 +1,14 @@
-name: Paralelní kontrola 0.8.7.6
-run-name: Kontrola 0.8.7.6 (${{ inputs.mode }})
+name: Sestavení a paralelní testy
+run-name: APK ${{ inputs.source }} / ${{ inputs.mode }}
 on:
   workflow_dispatch:
     inputs:
+      source:
+        description: Sestavit ze zdrojů nebo porovnat s vydanou verzí 0.8.7.6
+        type: choice
+        options: [build, baseline]
+        default: build
+        required: true
       mode:
         type: choice
         description: Rozsah kontroly
@@ -14,7 +20,7 @@ permissions:
   actions: read
 jobs:
   prepare:
-    if: github.event.repository.private == false
+    if: github.event.repository.private == false && github.ref == 'refs/heads/main' && github.repository == 'bostikpet/Skolni-partak'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     outputs:
@@ -60,13 +66,28 @@ jobs:
           bash -n build-v086.sh
           javac -encoding UTF-8 -d school-tests School.java .navigation-source/plans/SchoolTest.java
           java -cp school-tests cz.skolnipartak.prototyp.SchoolTest
-      - name: Ověřit vydané APK
+      - name: Sestavit a podepsat testovaci APK
+        if: inputs.source == 'build'
+        shell: bash
+        env:
+          ANDROID_SIGNING: ${{ secrets.ANDROID_SIGNING }}
+        run: |
+          set -euo pipefail
+          bash build-v086.sh
+      - name: Otisk sestaveného APK
+        if: inputs.source == 'build'
+        run: sha256sum Skolni-partak.apk > candidate.sha256
+      - name: Stáhnout původní APK
+        if: inputs.source == 'baseline'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           gh release download test-v0876-49917358348-1 --repo "$GITHUB_REPOSITORY" --pattern Skolni-partak.apk
           echo '9120d8328e98091b1e1b4da1000b6ed08508283f6d68dbc429d04638da26c52a  Skolni-partak.apk' > candidate.sha256
+      - name: Ověřit APK a podpis
+        run: |
+          set -euo pipefail
           sha256sum -c candidate.sha256
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs Skolni-partak.apk | tee signer.txt
           grep -Fx 'Signer #1 certificate SHA-256 digest: 50698721fa7eebaa599eef87c8f2c44714047d435b333292d3e2a9eb53c80038' signer.txt
@@ -158,3 +179,28 @@ jobs:
         run: |
           test "${{ needs.prepare.result }}" = success
           test "${{ needs.tests.result }}" = success
+
+  candidate:
+    needs: [prepare, result]
+    if: success() && inputs.source == 'build' && inputs.mode == 'full'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: ${{ needs.prepare.outputs.kit }}
+      - name: Vybrat přesně otestované APK
+        run: |
+          set -euo pipefail
+          echo "${{ needs.prepare.outputs.digest }}  kit.tar" | sha256sum -c -
+          tar -xf kit.tar Skolni-partak.apk candidate.sha256
+          mv candidate.sha256 Skolni-partak.apk.sha256
+          sha256sum -c Skolni-partak.apk.sha256
+          cat Skolni-partak.apk.sha256 >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: tested-apk-${{ github.run_attempt }}
+          path: |
+            Skolni-partak.apk
+            Skolni-partak.apk.sha256
+          if-no-files-found: error
+          retention-days: 7
