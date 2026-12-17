@@ -1,0 +1,160 @@
+name: Paralelní kontrola 0.8.7.6
+run-name: Kontrola 0.8.7.6 (${{ inputs.mode }})
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        description: Rozsah kontroly
+        options: [full, quick]
+        default: full
+        required: true
+permissions:
+  contents: read
+  actions: read
+jobs:
+  prepare:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      matrix: ${{ steps.pack.outputs.matrix }}
+      kit: ${{ steps.pack.outputs.kit }}
+      digest: ${{ steps.pack.outputs.digest }}
+    steps:
+      - name: Nacist overenou zakladnu 0.5.0
+        uses: actions/checkout@v4
+        with:
+          ref: 66726f62e954dd52079caf07b329b8fcd97eec8d
+          persist-credentials: false
+      - name: Nacist presny zdroj 0.8.1
+        uses: actions/checkout@v4
+        with:
+          ref: fe89b1226ed57a0d7040df05cdbdb0410cf2336a
+          path: .v081-source
+          persist-credentials: false
+      - name: Nacist stabilni zdroj 0.8.6.1 R2
+        uses: actions/checkout@v4
+        with:
+          ref: 24dd9be5cbe1cdf7b053665a9325ad3ea6dc7f08
+          path: .v0861-source
+          persist-credentials: false
+      - name: Nacist navigaci z testovaneho commitu
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: .navigation-source
+          persist-credentials: false
+      - name: Pripravit overene zdroje a aktualni tyden
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 .navigation-source/student/extract.py
+          bash base.sh
+          python3 .navigation-source/student/patch.py
+          python3 .navigation-source/reader/patch.py
+          python3 .navigation-source/media/patch.py
+          python3 .navigation-source/plans/patch.py
+          python3 .navigation-source/weekly/patch.py
+          bash -n build-v086.sh
+          javac -encoding UTF-8 -d school-tests School.java .navigation-source/plans/SchoolTest.java
+          java -cp school-tests cz.skolnipartak.prototyp.SchoolTest
+      - name: Ověřit vydané APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release download test-v0876-49917358348-1 --repo "$GITHUB_REPOSITORY" --pattern Skolni-partak.apk
+          echo '9120d8328e98091b1e1b4da1000b6ed08508283f6d68dbc429d04638da26c52a  Skolni-partak.apk' > candidate.sha256
+          sha256sum -c candidate.sha256
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs Skolni-partak.apk | tee signer.txt
+          grep -Fx 'Signer #1 certificate SHA-256 digest: 50698721fa7eebaa599eef87c8f2c44714047d435b333292d3e2a9eb53c80038' signer.txt
+      - name: Stahnout predchozi stabilni APK pro migracni test
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          bash old-download.sh
+          gh release download test-v0875-49899945152-1 --repo "$GITHUB_REPOSITORY" --pattern Skolni-partak.apk --dir regression-school
+          echo "d2b3c500c2de9efb51ea703ced7e9afdcd610a9c345e8438921946f570b7f695  regression-school/Skolni-partak.apk" | sha256sum -c -
+          gh release download test-v0874-49883725117-1 --repo "$GITHUB_REPOSITORY" --pattern Skolni-partak.apk --dir regression-media
+          echo "d597573d1684af4eb06ea7cfa93b3c141b8d7e5fb0dda97485273f8fbcd9b584  regression-media/Skolni-partak.apk" | sha256sum -c -
+          gh release download test-v0873-49863187005-1 --repo "$GITHUB_REPOSITORY" --pattern Skolni-partak.apk --dir regression-reader
+          echo "457dcd5c069c58f9310c8ad00f8c9ca0cdbb9e4e2e21f1b32d805c7e1caffed1  regression-reader/Skolni-partak.apk" | sha256sum -c -
+          gh release download test-v0872-49817642750-1 --repo "$GITHUB_REPOSITORY" --pattern Skolni-partak.apk --dir regression-student
+          echo "9edf3a70159a96a6c95983417eb89c3537b901a61ae3c6a1f5c1e47003dd4e34  regression-student/Skolni-partak.apk" | sha256sum -c -
+          gh release download test-v0871-49798851764-1 --repo "$GITHUB_REPOSITORY" --pattern Skolni-partak.apk --dir regression-nav
+          echo "4b68959703e85e0d487be1c14ec1bd9f404996c5a875d0f3962b69f115900ce5  regression-nav/Skolni-partak.apk" | sha256sum -c -
+      - name: Pripravit regresni testy a sedm aktualizaci
+        run: |
+          set -euo pipefail
+          bash old-tests.sh
+          python3 .navigation-source/student/tests.py
+          python3 .navigation-source/reader/tests.py
+          python3 .navigation-source/media/tests.py
+          python3 .navigation-source/plans/tests.py
+          python3 .navigation-source/weekly/tests.py
+          python3 -m py_compile *test-*.py
+          bash -n run-tests.sh
+      - id: pack
+        env:
+          MODE: ${{ inputs.mode }}
+        run: |
+          set -euo pipefail
+          matrix=$(python3 .navigation-source/ci/split.py "$MODE")
+          for f in shards/*.sh; do bash -n "$f"; done
+          tar -cf kit.tar Skolni-partak.apk candidate.sha256 regression*/Skolni-partak.apk *test-*.py run-tests.sh prepare-kvm.sh book-test-fixture.json Skolni-partak-ucebnice-mekkysi-v3.zip School.java Weekly.java .navigation-source/weekly/check.sh .navigation-source/weekly/WeeklyTest.java shards
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+          echo "kit=kit-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+          echo "digest=$(sha256sum kit.tar | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ${{ steps.pack.outputs.kit }}
+          path: kit.tar
+          retention-days: 3
+  tests:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: ${{ needs.prepare.outputs.kit }}
+      - run: |
+          set -euo pipefail
+          echo "${{ needs.prepare.outputs.digest }}  kit.tar" | sha256sum -c -
+          tar -xf kit.tar
+          sha256sum -c candidate.sha256
+          bash prepare-kvm.sh
+      - name: Android / ${{ matrix.name }}
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          target: google_apis
+          profile: pixel_2
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          disable-animations: true
+          disable-linux-hw-accel: auto
+          emulator-boot-timeout: 1200
+          script: bash shards/${{ matrix.name }}.sh
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: report-${{ matrix.name }}-${{ github.run_attempt }}
+          path: test-output/
+          retention-days: 3
+  result:
+    if: always()
+    needs: [prepare, tests]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Výsledek kontroly ${{ inputs.mode }}
+        run: |
+          test "${{ needs.prepare.result }}" = success
+          test "${{ needs.tests.result }}" = success
