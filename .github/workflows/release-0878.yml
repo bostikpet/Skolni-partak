@@ -1,0 +1,24 @@
+name: Ověřené APK 0.8.7.8
+on: workflow_dispatch
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && github.repository == 'bostikpet/Skolni-partak'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: 783aca5337f25c0f826c1bc27a6dcc1afe6191f1
+        run: |
+          set -euo pipefail
+          repo="$GITHUB_REPOSITORY"
+          test "$(gh api repos/$repo/actions/runs/50026478400 --jq '.conclusion+" "+.head_sha')" = "success $SHA"
+          gh api repos/$repo/actions/artifacts/17104721650/zip > tested.zip
+          echo '373fdcc604f7d6aa79f09b7693aac939c85c355adb9f185d17f5549a9e22f4e7  tested.zip' | sha256sum -c -
+          unzip tested.zip Skolni-partak.apk Skolni-partak.apk.sha256
+          sha256sum -c Skolni-partak.apk.sha256
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs Skolni-partak.apk | grep -Fx 'Signer #1 certificate SHA-256 digest: 50698721fa7eebaa599eef87c8f2c44714047d435b333292d3e2a9eb53c80038'
+          gh release create test-v0878-50026478400-1 Skolni-partak.apk Skolni-partak.apk.sha256 --repo "$repo" --target "$SHA" --prerelease --latest=false --title "Školní parťák 0.8.7.8" --notes "Týdenní plán v původním PDF z úvodní stránky, archiv jen v nastavení."
