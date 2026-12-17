@@ -63,7 +63,7 @@ jobs:
           python3 .navigation-source/media/patch.py
           python3 .navigation-source/plans/patch.py
           python3 .navigation-source/weekly/patch.py
-          if [[ "${{ inputs.source }}" == build ]]; then python3 .navigation-source/ci/polish.py; fi
+          if [[ "${{ inputs.source }}" == build ]]; then python3 .navigation-source/ci/polish.py; python3 .navigation-source/ci/pdf.py; fi
           bash -n build-v086.sh
           javac -encoding UTF-8 -d school-tests School.java .navigation-source/plans/SchoolTest.java
           java -cp school-tests cz.skolnipartak.prototyp.SchoolTest
@@ -100,6 +100,8 @@ jobs:
           set -euo pipefail
           bash old-download.sh
           if [[ "${{ inputs.source }}" == build ]]; then
+            gh release download test-v0877-50008441667-2 --repo "$GITHUB_REPOSITORY" --pattern Skolni-partak.apk --dir regression-polish
+            echo "fe68a73c4f8e145add706ed70fe86538e0f2532de05b934c60b444f849540b6f  regression-polish/Skolni-partak.apk" | sha256sum -c -
             gh release download test-v0876-49917358348-1 --repo "$GITHUB_REPOSITORY" --pattern Skolni-partak.apk --dir regression-weekly
             echo "9120d8328e98091b1e1b4da1000b6ed08508283f6d68dbc429d04638da26c52a  regression-weekly/Skolni-partak.apk" | sha256sum -c -
           fi
@@ -122,7 +124,7 @@ jobs:
           python3 .navigation-source/media/tests.py
           python3 .navigation-source/plans/tests.py
           python3 .navigation-source/weekly/tests.py
-          if [[ "${{ inputs.source }}" == build ]]; then python3 .navigation-source/ci/polish_tests.py; fi
+          if [[ "${{ inputs.source }}" == build ]]; then python3 .navigation-source/ci/polish_tests.py; python3 .navigation-source/ci/pdf_tests.py; fi
           python3 -m py_compile *test-*.py
           bash -n run-tests.sh
       - id: pack
