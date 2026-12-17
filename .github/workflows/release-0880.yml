@@ -1,0 +1,24 @@
+name: Ověřené APK 0.8.8.0
+on: workflow_dispatch
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && github.repository == 'bostikpet/Skolni-partak'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: 4286467e3d5d23d0b9421b5871778cf3c23a3e46
+        run: |
+          set -euo pipefail
+          repo="$GITHUB_REPOSITORY"
+          test "$(gh api repos/$repo/actions/runs/50049371957 --jq '.conclusion+" "+.head_sha')" = "success $SHA"
+          gh api repos/$repo/actions/artifacts/17114354635/zip > tested.zip
+          echo '637ad11be5c4123dec32058a9f26bbc5a9dfa67c359f7f77f1cd59f12f96634e  tested.zip' | sha256sum -c -
+          unzip tested.zip Skolni-partak.apk Skolni-partak.apk.sha256
+          sha256sum -c Skolni-partak.apk.sha256
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs Skolni-partak.apk | grep -Fx 'Signer #1 certificate SHA-256 digest: 50698721fa7eebaa599eef87c8f2c44714047d435b333292d3e2a9eb53c80038'
+          gh release create test-v0880-50049371957-1 Skolni-partak.apk Skolni-partak.apk.sha256 --repo "$repo" --target "$SHA" --prerelease --latest=false --title "Školní parťák 0.8.8.0" --notes "Zvýrazněné předměty v týdenním plánu otevírají učivo. Propojení vyžaduje Android 15 nebo novější."
