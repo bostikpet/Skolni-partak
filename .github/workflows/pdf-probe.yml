@@ -1,0 +1,39 @@
+name: PDF – měření přesnosti dotyku
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compile isolated Android probe
+        run: |
+          set -euo pipefail
+          sdk="$ANDROID_HOME/platforms/android-35/android.jar"
+          mkdir classes
+          javac -encoding UTF-8 -source 8 -target 8 -cp "$sdk" -d classes ci/pdf-probe/Probe.java
+          "$ANDROID_HOME/build-tools/35.0.0/d8" --lib "$sdk" --min-api 35 --output probe.jar classes/*.class
+      - name: Check public plans
+        run: |
+          set -euo pipefail
+          command -v pdftotext || (sudo apt-get update -qq && sudo apt-get install -y poppler-utils)
+          while read -r hash url; do
+            f=$(basename "$url")
+            curl -fsS --retry 2 --max-time 25 "$url" -o "$f"
+            echo "$hash  $f" | sha256sum -c -
+          done < ci/pdf-probe/plans.tsv
+          python3 ci/pdf-probe/points.py
+          sudo chmod a+rw /dev/kvm
+      - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_2
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          disable-animations: true
+          script: bash ci/pdf-probe/run.sh
