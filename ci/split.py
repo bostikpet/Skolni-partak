@@ -36,7 +36,7 @@ def split(script, quick=False, build=False):
         groups['from-'+version] = [guard,
             'installed=$(adb shell pm list packages cz.skolnipartak.prototyp)',
             'test -z "$installed"', setup, before, upgrade, after]
-    assert versions == {'0.8.6.2','0.8.6.3',*('0.8.7.'+str(i) for i in range(1,8 if build else 6))}
+    assert versions == {'0.8.6.2','0.8.6.3',*('0.8.7.'+str(i) for i in range(1,9 if build else 6))}
     if quick:
         return {'school':groups['school'],'smoke':core[:1]}
     return groups
