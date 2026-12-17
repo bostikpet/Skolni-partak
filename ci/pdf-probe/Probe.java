@@ -31,6 +31,19 @@ public class Probe {
                 page.render(image,null,null,PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
                 image.recycle();
                 System.out.println("PAGE "+new File(path).getName()+" "+parts.size()+" "+width+" "+height);
+                String[] subjects={"Mat","Fyz","Pří","Děj","Čes","Ang","Zem","Inf"};
+                Map<RectF,String> labels=new HashMap<>();
+                for(String label:subjects){
+                    for(android.graphics.pdf.models.PageMatchBounds match:page.searchText(label)){
+                        for(RectF rect:match.getBounds()){
+                            if(rect.centerX()>width*.21f && rect.centerX()<width*.27f &&
+                               select(page,Math.round(rect.centerX()),Math.round(rect.centerY())).equals(norm(label))){
+                                labels.put(rect,label);
+                                System.out.println("LABEL "+label+" "+rect.centerX()+" "+rect.centerY());
+                            }
+                        }
+                    }
+                }
                 String line;
                 while((line=in.readLine())!=null){
                     String[] t=line.split("\\t");
@@ -43,6 +56,9 @@ public class Probe {
                         if(n.equals(key))exact++;
                         if(n.contains(key))contains++;
                     }
+                    Set<String> nearby=new HashSet<>();
+                    for(RectF rect:labels.keySet())if(Math.abs(rect.centerY()-y)<5)nearby.add(labels.get(rect));
+                    System.out.println("ROW "+t[0]+" "+(nearby.size()==1?nearby.iterator().next():"-"));
                     StringBuilder bits=new StringBuilder();
                     for(int sw:new int[]{1080,1920})for(int zoom:new int[]{1,2,4}){
                         int sh=sw==1080?1710:870;
