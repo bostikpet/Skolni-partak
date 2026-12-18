@@ -46,3 +46,9 @@ Výchozí commit c52a7eb. Codex oddělil následující části bez změn ID, da
 5. app/data/PlanSource.java odděluje stahování a extrakci PDF. Aktivita stále koordinuje obnovu dat, zámky a plánování na pozadí. WeekPosition přenáší stav zobrazení.
 6. app/ui/Widgets.java a BookEmphasis.java obsahují sdílené prvky obrazovek a zvýraznění. Navigace, čtečka, zálohy a stav obrazovek zůstávají v MainActivity.
 7. ci/links.py nakonec spustí ci/modular.py. Ten ověří otisk historického vstupu, odstraní vyčleněné bloky a doplní seznam pro javac. Upravuj přímo soubory v app, všechny používají původní balíček Java. Při změně historických záplat nejprve porovnej hranice bloků, samotná výměna otisku nestačí. Přechodná závislost na starých workflow stále trvá. Ověření popisuje [TESTING](TESTING.md).
+
+## Vývojová větev dev/content-8-13
+
+Původní SHA-256 chrání historický zdroj. Generátor navíc odmítne překryv vyjímaných úseků, rozsah mimo soubor a nejednoznačné místo volání při propojení plánů. Pevná čísla řádků zůstávají technickým dluhem. Při další změně vstupu porovnej skutečný diff, samotná aktualizace otisku nestačí.
+
+WeekLinks.Scan dál čte text a pozice v Android PDF. MainActivity předá odkaz i aktuální předmět do TextbookPages.resolve, který před použitím textového hledání kontroluje třídu, předmět a pravidla pro předpony. Ověřená vazba na stranu vychází z lokální tabulky knih. Výsledek se zobrazuje původní navigací. Beze změny zůstávají PDF, stav přiblížení, databáze i UI. [Rozsah a omezení](CONTENT_AUDIT.md).

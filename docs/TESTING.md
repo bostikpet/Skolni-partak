@@ -87,3 +87,22 @@ Třetí argument je [Android JSON pro JVM](https://repo.maven.apache.org/maven2/
 - Pro emulátory dostaly kopie předchozích APK a kandidát jediný dočasný testovací certifikát. Tento běh nedokládá kontinuitu vydávacího podpisu ani aktualizaci telefonu z vydané 0.8.8.2. Testovací APK neinstalovat přes uživatelskou verzi. Vydání neproběhlo.
 - Místní kontrola navíc spouští BaselineTest proti metodám ze zmrazeného zdroje 0.8.8.2. Prošlo porovnání 600 otisků otázek, 1 515 kvót a tří stavů statistik včetně návratu hodin. Změny po běhu Androidu se týkají jen tohoto testu, místního skriptu a dokumentace.
 - Další krok před integrací je kontrola změn vlastníkem nebo druhým vývojářem. Před vydáním ověřit aktualizaci ze skutečné 0.8.8.2 s odpovídajícím podpisem a vyšším versionCode na testovacím zařízení. Při návratu k původním zdrojům stačí použít základ c52a7eb v samostatném worktree.
+
+## Kontrola obsahu a verze 0.8.8.2 ve fázích 8–13
+
+Z kořene ověřené větve použij JDK 21, Linux, Python 3, Android SDK 35 a výše uvedený Android JSON pro JVM. Pracuj lokálně bez přístupových údajů. Volitelné PDF vyžadují pdftotext z Poppleru.
+
+```bash
+python3 tools/test_content_audit.py
+python3 tools/audit-content.py "$EXPORT" "$ANDROID_HOME/platforms/android-35/android.jar" "$JSON_JAR" --details --plans "$SLOZKA_PDF"
+```
+
+EXPORT je cesta k místnímu exportu ZIP nebo k jednomu kompletnímu JSON předmětu. JSON_JAR je cesta k ověřované knihovně. Bez plánů vynech přepínač `--plans` i cestu ke složce. Vynecháním --details získáš souhrn bez ID kapitol. Kontrola nemění zdrojové soubory a neodesílá data. Ověřené JSON zpracuje v soukromé dočasné složce. Syntetické testy pokrývají změněná data, cestu mimo archiv, duplicitní klíč JSON, chybějící médium i platný vzorek.
+
+Návratový kód 0 znamená úspěch technických kontrol nad zadaným rozsahem. Audit volá skutečný validátor Lessons a směrování TextbookPages. Samostatný předmět musí zachovat i kapitoly, na které směřují mapované stránky. Chybějící mapovaná kapitola může projít importem v aplikaci, ale zastaví tento přísnější audit. U knih se ověřují vybrané vazby, nikoli všechny podmínky importu. Varování o délce, obtížnosti, šablonách a původu zdroje vyžadují posouzení. Výsledky viz [audit učiva](CONTENT_AUDIT.md).
+
+[Izolovaný běh 50375318127](https://github.com/bostikpet/Skolni-partak/actions/runs/50375318127) na `11b5cf3` prošel. Oproti kódu `10f0fcf` přidává pouze samostatné workflow na větvi test/content-8-13. Tuto testovací větev neslučovat. Běžely dvě cílené skupiny, nikoli všech 16 z předchozí fáze.
+
+- API 34 vytvořilo syntetická data na 0.8.8.1 včetně staršího ručního plánu. Následovaly dvě instalace s ponecháním dat, nejprve vydaný balíček 0.8.8.2 a pak upravené sestavení s testovacím versionCode 102013. Název skupiny i opakovaná hláška starého skriptu uvádějí původní 0.8.8.1. Po obou krocích proběhl export a kontrola statistik, učebnic, médií, učiva, plánů a předvoleb. Před druhým porovnáním sloužil jako základ export z 0.8.8.2.
+- U stažené 0.8.8.2 se ověřil SHA-256 a otisk vydávacího certifikátu. Pro instalaci na emulátor byly kopie podepsány společným jednorázovým certifikátem. Aktualizaci na fyzickém telefonu s vydávacím podpisem tento pokus neověřuje.
+- API 35 ověřilo automatický archiv, duplicity, přechod týdne, nabídku kapitol, návrat do PDF a náhradní otevření předmětu. Edice a předpony ověřily samostatné testy JVM. Proběhlo i porovnání s původní logikou z fází 1–7 a odmítnutí chybného indexu odpovědi. GitHub upozornil na starší verze akcí pro Node 20 spouštěné na Node 24. Stávající workflow zůstávají beze změny.
