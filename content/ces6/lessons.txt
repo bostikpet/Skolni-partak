@@ -502,3 +502,61 @@ Po opravě si vyber dvě chyby. Ke každé napiš správný tvar, důvod a novou
 3|Kde končí vedlejší věta ve větě „Když jsme se vrátili ze školy, čekala na mě sestra“?|za slovem školy|za slovem vrátili|za slovem čekala|Ze školy ještě patří ke slovesu vrátili. Čárka odděluje obě věty.
 3|Který tvar pomůže s pravopisem slova vzpomněla?|vzpomene|pomáhá|vzplane|Ve tvaru vzpomene slyšíš n, které zachováš ve skupině mně.
 3|Která věta má správnou interpunkci?|„Půjdeš?“ zeptala se sestra.|„Půjdeš“? zeptala se sestra.|„Půjdeš?“, zeptala se sestra.|Otazník je uvnitř přímé řeči. Za uvozovkami už čárku nepřidávej.
+
+## projev|Zvuková stránka věty a slovní přízvuk|větná melodie,důraz,tempo a pauzy,slovní přízvuk,zvuková stránka věty
+Řekni „V pátek přinesu mapu.“ Poprvé odpovídej na otázku Kdy? Podruhé na otázku Co? Hlasem pokaždé zvýrazníš jiné slovo. Tomuto zvýraznění říkáme větný důraz. Slovní přízvuk naopak člení řeč na přízvukové celky. V češtině obvykle připadá na první slabiku celku, třeba MA-pu. Jednoslabičná původní předložka často přebírá přízvuk, třeba NA sto-le. Dlouhé á ve slově kočár proto nemusí být přízvučné.
+Zkus vyslovit „Už jede.“ a „Už jede?“ Oznámení obvykle končí poklesem hlasu. U otázky, na kterou lze odpovědět ano nebo ne, hlas často stoupá. Otázka „Kdy jede?“ může na konci klesat. Melodie je pohyb výšky hlasu.
+Přečti vzkaz „Až zazvoní / vyjděte pomalu před školu.“ Lomítko označuje pauzu mezi významovými celky. Tempo je rychlost řeči. Důležité pokyny zpomal a poslechni si vlastní nahrávku. Dokáže posluchač zopakovat, kdy a kam má jít?
+@Jak se nazývá popsaná změna přednesu? _|tempo|melodie|pauza
+1a|Čtenář řeč zrychlí.|Tempo udává rychlost řeči.
+1b|Hlas na konci vystoupá.|Sledujeme výšku hlasu.
+1c|Řečník se na okamžik odmlčí.|Odmlka je pauza.
+2b|Na konci oznámení hlas klesá.|Pokles výšky hlasu je změna melodie.
+2a|Moderátor řekne telefonní číslo pomaleji.|Změnila se rychlost vyslovování.
+2c|Mezi dvěma pokyny je krátké ticho.|Ticho odděluje dva významové celky.
+@Na které slovo dáš důraz v odpovědi „Zítra přinesu míč“? _|zítra|přinesu|míč
+2a|Kdy přineseš míč?|Novou informací je čas.
+2c|Co zítra přineseš?|Novou informací je předmět.
+3b|Míč zítra odneseš, nebo přineseš?|Proti sobě stojí dva děje.
+3|Kde je při běžné výslovnosti přízvuk v samostatném slově kočár?|na ko|na čár|na obou slabikách stejně|Délka samohlásky a přízvuk jsou odlišné vlastnosti.
+3|Jak obvykle vyslovíš spojení „na stole“ bez zvláštního důrazu?|NA sto-le|na STO-le s povinným důrazem na STO|na sto-LE s přízvukem na konci|Jednoslabičná předložka na obvykle nese přízvuk celého spojení.
+3|Kde uděláš přirozenou pauzu mezi větami souvětí „Až přijdeš domů, zavolej mi“?|po domů|po až|po zavolej|První část určuje čas, druhá obsahuje pokyn.
+
+## media|Encyklopedická hesla a reklamní texty|encyklopedická hesla,reklama,reklamní a propagační texty,výtah
+Porovnej tři texty o stejném předmětu. A. „Kompas je přístroj k určování světových stran. Magnetická střelka se natáčí podle magnetického pole Země.“ B. „Kup si náš kapesní kompas a staň se králem výprav!“ C. „Polož kompas vodorovně a počkej, až se střelka ustálí.“
+Heslo A začíná pojmem, zařadí ho do skupiny a vysvětlí jeho funkci. Reklama B láká ke koupi. Výzva i nadsázka mají vzbudit touhu po výrobku. Návod C také obsahuje rozkazovací způsob, ale jeho cílem je pomoci s použitím. Sleduj tedy celý záměr sdělení.
+Výpisky mohou být heslovité. Například „kompas – orientace, magnetická střelka“. Výtah zachovává sled hlavních myšlenek v souvislém textu. Zapiš si také zdroj a stránku. Zkus sestavit heslo o dalekohledu a pak reklamu na něj. Podtrhni tvrzení, která můžeš ověřit měřením. Slib „nejlepší na světě“ by vyžadoval jasné měřítko i srovnání.
+@Jakou funkci má ukázka? „_“|vysvětluje pojem|přesvědčuje ke koupi|radí s použitím
+1a|Teploměr je přístroj k měření teploty.|Jde o definici podle funkce.
+1b|Kupte si naši mapu ještě dnes!|Cílem je vyvolat nákup.
+1c|Před měřením sundej ochranný kryt.|Čtenář dostává praktický pokyn.
+2a|Atlas je soubor map uspořádaných podle určitého hlediska.|Věta vymezuje význam pojmu atlas.
+2b|Objednej naši čelovku a proměň noc v den!|Nadsázka doprovází výzvu k objednávce.
+2c|Otoč kolečkem, dokud nebude obraz ostrý.|Věta vysvětluje postup zaostření.
+@Jak ověříš údaj o láhvi „_“?|vážením|měřením objemu|jde o subjektivní hodnocení
+2a|Prázdná váží 120 g.|Gramy vyjadřují hmotnost.
+2b|Vejde se do ní půl litru vody.|Použij odměrný válec.
+3c|Má nejkrásnější barvu.|Krása závisí na vkusu hodnotitele.
+3|Co chybí tvrzení „Náš batoh je o třetinu lehčí“ pro smysluplné porovnání?|údaj, s čím se srovnává|vykřičník|větší písmo|Bez výchozí hmotnosti nebo určení druhého batohu srovnání neověříš.
+3|Co je výtahem z textu „Bobr kácí stromy. Z větví staví hráze. Ty zadržují vodu.“?|Bobr ze dřeva pokácených stromů buduje hráze, které zadržují vodu.|Bobr, větve, hráze, voda.|Bobři jsou moje nejoblíbenější zvířata.|Výtah souvisle shrnuje děj i jeho důsledek.
+3|Proč samotný rozkazovací způsob neprokazuje reklamu?|Používá se také v návodech.|Reklamy nesmějí obsahovat slovesa.|V návodech se nikdy nevyskytuje.|Rozhoduje účel výzvy, třeba nákup nebo bezpečné použití.
+
+## citba|Čítanka Fraus – domov, dobrodružství a nevšední příběhy|můj domov,otec vlasti,učitel národů,národ sobě,bejvávalo,za dobrodružstvím,v nebezpečí,v zahradě v lese na horách,nevšední příběhy,ve škole doma a mezi kamarády,ve škole fantazie,bílý tesák,temný hvozd,trojský kůň
+Můj domov. Na s. 9 začni u obrazu rodné země. Které místo bys poznal podle zvuku nebo vůně? Na s. 19 porovnej pohled Karla IV. ve vlastním životopise s tím, jak ho představuje Jan Neruda na s. 20. Zapiš, kdo v každém textu mluví. Rozlišuj historickou osobnost a její literární podobu.
+Za dobrodružstvím. Vyber si Ježka v kleci (s. 54) nebo Bílého tesáka (s. 112). Zastav se těsně před důležitým rozhodnutím. Napiš svou předpověď a jeden detail, který tě k ní vedl. Po dočtení odliš, co se stalo, od toho, co sis domyslel.
+Nevšední příběhy. Porovnej Návrat z prázdnin (s. 127) a Temný hvozd (s. 179). Jak prostředí ovlivňuje náladu? Najdi v každém textu konkrétní slovo. U Trojské války (s. 200) a Trojského koně (s. 203) sleduj, jak různí autoři pracují s příbuzným námětem.
+Vlastní cvičná ukázka. „Na nádraží voněly koláče jako u nás doma. Z kapsy se ozvalo zaklepání. Vytáhla jsem klíč. Vyrostly mu dvě nožky a rozběhl se po nástupišti.“ Vyhledej přirovnání, první náznak záhady a okamžik, kdy se příběh promění ve fantastický.
+@Jaký prvek je v popředí ukázky? „_“|smyslová vzpomínka na domov|ohrožení postavy|nadpřirozený děj
+1a|Vůně sena mi připomněla naši stodolu.|Vzpomínku vyvolává čich.
+1b|Provaz nad propastí začal praskat a já visel uprostřed.|Hrozí pád.
+1c|Klíči narostly nohy a utekl.|Neživý předmět jedná způsobem, který ve skutečnosti není možný.
+2c|Můj stín se ode mě odlepil a odjel vlakem.|Stín se chová jako samostatná bytost.
+2a|V cizině mi píseň připomněla náš dvůr.|Zvuk probouzí vzpomínku na místo původu.
+2b|Proud mě unášel ke splavu a břeh byl příliš daleko.|Napětí vytváří nebezpečí ve vodě.
+@V příběhu stojí „Klíč zmizel pod lavičkou.“ Jaký druh zápisu následuje? _|doslovná citace|převyprávění téže informace|domněnka o pokračování
+2a|„Klíč zmizel pod lavičkou.“|Přesné znění je vyznačeno uvozovkami.
+2b|Pod lavičkou se klíč ztratil z dohledu.|Stejný obsah je podán jinými slovy.
+3c|Možná příště odemkne tajný vchod.|O vchodu se původní věta nezmiňuje.
+3|Co lze bezpečně určit ze slov „Vytáhla jsem klíč“?|Vypravěčka mluví v první osobě.|Autorka popisuje vlastní život.|Příběh je historicky doložený.|Tvar jsem s příčestím vytáhla ukazuje na vypravěčku. Totožnost autora neprozrazuje.
+3|Co vytváří napětí ve dvojici vět „V kapse něco zaklepalo. Pomalu jsem do ní sáhla.“?|Odklad vysvětlení zvuku.|Přesný popis původce zvuku.|Výčet vlastností kapsy.|Zatím nevíme, co klepe, a pomalý pohyb prodlužuje čekání.
+3|Který zápis nejlépe dokládá dojem z věty „V opuštěné chodbě vrzlo prkno“?|Cítím napětí, protože v prázdné chodbě nečekám zvuk.|Je to napínavé, protože je to napínavé.|Autor se určitě bál chodeb.|Hodnocení se opírá o konkrétní rozpor mezi tichem očekávaným v prázdné chodbě a zvukem.

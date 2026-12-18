@@ -98,8 +98,13 @@ def build(pack):
             if k in anchors:
                 check(anchors.pop(k)==(c["id"],q["question"],q["options"],q["correct"]),k)
     check(not anchors,"lost questions")
-    pack.update(version=2,chapters=result,title="Český jazyk 6 – jazyk, sloh a literatura",
-        source="Rozšíření původního balíčku v1. ŠVP ZŠ Nečín, Škola pro všechny (2020), s. 121–123, a vybrané týdenní plány. Vlastní výklady, ukázky a cvičení. Nejde o zadání školních písemek. U ústních a písemných úkolů použij sešit.")
+    chapters = {c["id"]: c for c in result}
+    for line in (ROOT / "pages.txt").read_text(encoding="utf-8").splitlines():
+        pages, cid, detail = line.split(" ", 2)
+        book = "Čítanka 6 (Fraus)" if cid in ("citba", "literatura") else "Český jazyk 6 (SPN)"
+        chapters[cid]["lesson"].append(f"{book}, s. {pages.replace('-', '–')} • {detail}")
+    pack.update(version=3,chapters=result,title="Český jazyk 6 – jazyk, sloh a literatura",
+        source="Český jazyk 6 (SPN 2006, ISBN 80-7235-331-4) a Čítanka 6 (Fraus 2003, ISBN 80-7238-248-9). Rozsahy odvozeny ze začátků oddílů. ŠVP ZŠ Nečín, Škola pro všechny (2020), s. 121–123, a vybrané týdenní plány. Vlastní výklady, ukázky a cvičení. Nejde o zadání školních písemek. U ústních a písemných úkolů použij sešit.")
     return pack
 
 
