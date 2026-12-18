@@ -69,9 +69,13 @@ Veřejný otisk SHA-256 podpisového certifikátu podle kontroly vydání je `50
 Codex, větev `dev/source-check`, základ dokumentace `97ee607`, referenční aplikace `6a483e2`. Změny pouze v tomto dokumentu a `tools/check-source.sh`. Žádná změna ID. Použij důvěryhodný úplný klon s historií, Linux, Bash, Git, Python 3, JDK 21 a GNU nástroje. Bez podpisových a přístupových údajů. [Referenční ZIP](https://github.com/bostikpet/Skolni-partak/releases/download/stable-v0861-49641881162-1/Skolni-partak-ucebnice-mekkysi-v3.zip) stačí získat jednou.
 
 ```bash
-bash tools/check-source.sh /cesta/Skolni-partak-ucebnice-mekkysi-v3.zip
+bash tools/check-source.sh /cesta/Skolni-partak-ucebnice-mekkysi-v3.zip "$ANDROID_HOME/platforms/android-35/android.jar" /cesta/android-json.jar
 ```
 
 Skript použije tři historické stromy Git a aktuální pracovní soubory včetně lokálních úprav. V dočasném adresáři nahradí stažení lokální kopií, ponechá ověření ZIP a sestaví podklady podle pořadí záplat v prepare/build. Při změně workflow ověř také pořadí ve skriptu. Dočasný adresář po běhu odstraní.
 
 Ověřeno proti čistému main. Všechny čtyři SHA-256 souhlasily, prošly kontroly opakování, médií, učebnice a SchoolTest. Prázdný vstup selhal na kontrole archivu podle očekávání. Při neshodě prověř rozdíly před změnou kontrolních součtů. Další krok je oddělit SmartReview a porovnat chování před a po změně. Kontrola nepokrývá sestavení APK, podpis ani běh na Androidu.
+
+## Modulární větev od fáze 1
+
+Třetí argument je [Android JSON pro JVM](https://repo.maven.apache.org/maven2/com/vaadin/external/google/android-json/0.0.20131108.vaadin1/android-json-0.0.20131108.vaadin1.jar). Skript ověří jeho SHA-256. Do APK se nepřidává. První kontrolní součet patří nyní souboru baseline-0882.sh před rozdělením. Potom skript kompiluje nový seznam zdrojů proti Android API 35 a spouští původní testy nad samostatnými třídami a ModulesTest. Jde o testy JVM, Android UI a správu souborů musí ověřit emulátor.

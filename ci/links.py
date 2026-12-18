@@ -54,3 +54,7 @@ s=s.replace('button("Zadat týdenní plán ručně",this::manualPlan);return;', 
 s=''.join(line for line in s.splitlines(True) if 'this::manualPlan' not in line and 'void manualPlan()' not in line)
 assert 'manualPlan' not in s and 'Zadat týdenní plán ručně' not in s
 build.write_text(s.replace('0.8.8.1','0.8.8.2').replace('101000 + GITHUB_RUN_NUMBER','102000 + GITHUB_RUN_NUMBER'))
+
+# Last source preparation step, after all historic patches.
+import runpy
+runpy.run_path(str(Path(__file__).with_name('modular.py')), run_name='__main__')

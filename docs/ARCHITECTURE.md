@@ -34,3 +34,15 @@ Nativní Java Activity `cz.skolnipartak.prototyp.MainActivity` skládá pohledy 
 - SmartReview.answer posouvá stupeň po správné odpovědi v termínu. Intervaly jsou 1, 3, 7, 14 a 30 dní. Chyba vrací stupeň na nulu a termín na další den. Oprava tentýž den, předčasná správná odpověď ani návrat hodin zpět neurychlí zvládnutí.
 - [Škola](https://www.zsnecin.cz/rocnik-plany/6-rocnik/) → kontrola HTTPS a záhlaví → Weekly.store pod zámky → weeklyPlans → aktuální pondělí v Europe/Prague. WeeklyJob je volitelný plánovaný úkol. Karta reaguje na generaci dat, návrat do popředí a kontrolu změny týdne po 30 s. To není perioda síťové kontroly.
 - PdfRenderer → hledání zkratek searchText a čtení buněk selectContent na API 35 → zvýraznění v náhledu → transformace dotyku do stránky → link.find nad uPack. Jedna shoda otevře výklad, více nabídne výběr, žádná otevře předmět s hláškou. Ne každý řádek je aktivní. Původní PDF zůstává stejné. WeekPosition drží adresář, stránku, faktor a souřadnice pro návrat přes weekpdf. PageIndex je připravené rozhraní, volání zatím předává null.
+
+## Vývojová větev dev/modular-1-7
+
+Výchozí commit c52a7eb. Codex oddělil následující části bez změn ID, datových schémat nebo verze. Popis vydané verze výše stále platí pro main.
+
+1. app/logic/SmartReview.java obsahuje kalendář opakování a plánování.
+2. app/logic/Quiz.java vybírá otázky podle kapitoly, obtížnosti a kvót.
+3. app/data/Lessons.java a JsonValues.java ověřují formát, otisky, čtení a atomické uložení učiva.
+4. app/data/Statistics.java ověřuje a slučuje statistiky. Kontrola úplnosti relace a zápis do předvoleb zůstávají v aktivitě.
+5. app/data/PlanSource.java odděluje stahování a extrakci PDF. Aktivita stále koordinuje obnovu dat, zámky a plánování na pozadí. WeekPosition přenáší stav zobrazení.
+6. app/ui/Widgets.java a BookEmphasis.java obsahují sdílené prvky obrazovek a zvýraznění. Navigace, čtečka, zálohy a stav obrazovek zůstávají v MainActivity.
+7. ci/links.py nakonec spustí ci/modular.py. Ten ověří otisk historického vstupu, odstraní vyčleněné bloky a doplní seznam pro javac. Upravuj přímo soubory v app, všechny používají původní balíček Java. Při změně historických záplat nejprve porovnej hranice bloků, samotná výměna otisku nestačí. Přechodná závislost na starých workflow stále trvá. Ověření popisuje [TESTING](TESTING.md).
