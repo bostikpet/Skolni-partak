@@ -1,3 +1,3 @@
-DOKUMENT
+ANALYZA
 SOUBOR weekly/links/Follow.inc
-Začni větou „Zkouška funguje.“ Nejvýše 120 slovy česky uveď verzi aplikace, roli souboru Follow.inc a dvě skutečná omezení projektu. Potvrď počet přiložených dokumentů docs. Navrhni jeden test návratu do PDF. Nepiš kód.
+Prostuduj pouze přiložený kód Follow.inc. Jaká pole ukládá WeekPosition? Vypiš přesné názvy z kódu. Kde se uloží návratová pozice před otevřením výkladu? Odpověz stručně česky. Netvrď, co není v kódu.
