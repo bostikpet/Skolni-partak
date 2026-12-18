@@ -77,7 +77,7 @@ class Legacy0882 {
 PY
 read -ra sources <<< "$(sed -n 's/^javac .* -d classes //p' build-v086.sh)"
 javac -encoding UTF-8 -source 8 -target 8 -Xlint:-options -cp "$sdk" -d classes "${sources[@]}"
-javac -encoding UTF-8 -cp "classes:$sdk" -d classes ReviewSelfTest.java BookEmphasisSelfTest.java Legacy0882.java .navigation-source/app/tests/{ModulesTest,BaselineTest}.java
-for test in ReviewSelfTest BookEmphasisSelfTest ModulesTest BaselineTest; do
+javac -encoding UTF-8 -cp "classes:$sdk" -d classes ReviewSelfTest.java BookEmphasisSelfTest.java Legacy0882.java .navigation-source/app/tests/{ModulesTest,BaselineTest,PageTest}.java
+for test in ReviewSelfTest BookEmphasisSelfTest ModulesTest BaselineTest PageTest; do
     java -ea -cp "classes:$json:$sdk" "cz.skolnipartak.prototyp.$test"
 done

@@ -5,7 +5,7 @@ import shutil
 
 ROOT = Path(__file__).resolve().parents[1]
 MODULES = {
-    'logic': ('SmartReview', 'Quiz'),
+    'logic': ('SmartReview', 'Quiz', 'TextbookPages'),
     'data': ('JsonValues', 'Lessons', 'Statistics', 'PlanSource'),
     'ui': ('Widgets', 'BookEmphasis', 'WeekPosition'),
 }
@@ -18,7 +18,13 @@ def activity(source):
         raise ValueError('MainActivity baseline changed. Review extraction boundaries.')
     lines = source.splitlines(keepends=True)
 
+    removed = set()
+
     def replace(first, last, code=''):
+        span = range(first, last+1)
+        if not (1 <= first <= last <= len(lines)) or removed.intersection(span):
+            raise ValueError(f'Invalid or overlapping extraction {first}-{last}')
+        removed.update(span)
         lines[first-1:last] = [code] + [''] * (last-first)
 
     lines[1] = ''.join('import static cz.skolnipartak.prototyp.' + name + '.*;\n'
@@ -36,7 +42,7 @@ def activity(source):
     replace(1345, 1345, '    private static final int PICK_U=73;\n')
     replace(1350, 1377, '    private android.util.AtomicFile uFile(String id){return Lessons.file(getFilesDir(),id);}\n')
     replace(1380, 1380, '        try{uCache.put(id,Lessons.load(uFile(id),id));}\n')
-    lines[1401] = lines[1401].split('android.util.AtomicFile af=')[0] + '\n'
+    replace(1402, 1402, lines[1401].split('android.util.AtomicFile af=')[0] + '\n')
     lines[1402] = '        try{Lessons.save(uFile(id),p);' + lines[1402][lines[1402].index('uCache.put'):]
     lines[1403] = lines[1403].replace('if(o!=null)af.failWrite(o);', '')
     replace(1464, 1484)
@@ -64,7 +70,11 @@ def activity(source):
 """)
     replace(2267, 2273, '    private ProgressBar meter(LinearLayout p,int n){return widgets.meter(p,n);}\n')
     replace(2282, 2290, '    private android.graphics.drawable.Drawable badge(String m,int c){return widgets.badge(m,c);}\n')
-    return ''.join(lines)
+    main = ''.join(lines)
+    call = 'link.find(uPack(link.subject),null)'
+    if main.count(call) != 1:
+        raise ValueError('Week link dispatch changed')
+    return main.replace(call, 'TextbookPages.resolve(link,uPack(link.subject))')
 
 
 def assemble():
