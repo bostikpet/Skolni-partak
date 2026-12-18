@@ -1,3 +1,10 @@
+
 ANALYZA
-SOUBOR weekly/links/Follow.inc
-Prostuduj pouze přiložený kód Follow.inc. Jaká pole ukládá WeekPosition? Vypiš přesné názvy z kódu. Kde se uloží návratová pozice před otevřením výkladu? Odpověz stručně česky. Netvrď, co není v kódu.
+
+Prostuduj dokumentaci Školního parťáka.
+Uveď aktuální verzi aplikace.
+Navrhni tři nejdůležitější kroky
+pro dokončení stabilní verze 1.0.
+
+Odpověz česky.
+Nic neměň.
