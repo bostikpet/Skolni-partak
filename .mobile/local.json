@@ -29,8 +29,8 @@
                         ]
                     },
                     "limit": {
-                        "context": 32768,
-                        "output": 1400
+                        "context": 16384,
+                        "output": 900
                     }
                 }
             }
