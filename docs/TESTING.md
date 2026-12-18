@@ -1,0 +1,65 @@
+# Sestavení, testy a vydání
+
+## Důkazy a reprodukce
+
+[Úspěšný full/build #12](https://github.com/bostikpet/Skolni-partak/actions/runs/50092165709) trval 22 min 58 s. [Publikace](https://github.com/bostikpet/Skolni-partak/actions/runs/50101977053) proběhla odděleně. Testované SHA a tag viz [stav](DEVELOPMENT_STATUS.md). Předběžná verze 0.8.8.2, versionCode vychází jako 102012 z 102000 + GITHUB_RUN_NUMBER. Při novém vydání ověř číslo i v manifestu APK. minSdk 23, targetSdk 34, kompilace API 35. Minimum APK není zárukou dostupnosti všech funkcí.
+
+Z kořene ověřené kopie s Pythonem 3, Bash, Gitem a JDK lze bez klíčů zkontrolovat extrakci a školní parser. Pracuj v dočasné složce.
+
+```bash
+set -eu
+root=$(git rev-parse --show-toplevel)
+d=$(mktemp -d)
+cd "$d"
+python3 "$root/student/extract.py"
+bash -n base.sh
+javac -encoding UTF-8 -d "$d" "$root/plans/School.java" "$root/plans/SchoolTest.java"
+java -cp "$d" cz.skolnipartak.prototyp.SchoolTest
+cd "$root"
+```
+
+Toto není kompletní sestavení. Pro lokální rekonstrukci v novém izolovaném adresáři vytvoř čtyři checkouty podle [architektury](ARCHITECTURE.md), zachovej skryté názvy a spusť přesné příkazy z prepare v [aktivním workflow](../.github/workflows/skolni-parallel.yml). Zkontroluj také síťové zdroje, staré releasy, Git blob kontroly a dostupnost SDK. Nikdy nespouštěj extrahovaný shell z nedůvěryhodné větve s produkčními tajemstvími. Vygenerované soubory necommituj.
+
+## CI
+
+GitHub Actions workflow_dispatch, Ubuntu 24.04. prepare je omezen na veřejný bostikpet/Skolni-partak a refs/heads/main. **Zakázku na vývojové větvi neověří spuštění proti main.** Přeskočená úloha není úspěšný test. Před sloučením ověř změny na izolované kopii a testovacím emulátoru s testovacím podpisem nebo domluv s vlastníkem samostatné bezpečné testovací prostředí. Pokud nutný test nelze provést, nech práci ve větvi a popiš blokaci. Nepřenášej ostrý podpis do forku. Následující příkazy jsou až pro oprávněného správce a schválenou verzi v main.
+
+```bash
+gh workflow run skolni-parallel.yml --ref main -f source=build -f mode=full
+gh run list -w skolni-parallel.yml -L 5
+# Dosaď ID podle události, času a přesného SHA
+gh run view "$RUN_ID" --json headSha,status,conclusion,jobs
+gh run watch "$RUN_ID" --exit-status
+```
+
+- source=baseline používá původní 0.8.7.6. source=build skládá aktuální zdroj. mode=quick spouští school a smoke. Pouze build + full může vytvořit vydatelný candidate.
+- prepare sestaví jen jednou. Android SDK Build Tools 35.0.0, aapt2, javac se source/target 8, d8, zipalign, apksigner. Podpis čerpá z chráněných nastavení Actions. Nevypisuj je, negeneruj náhradní klíč. Shoda certifikátu, applicationId a vhodný versionCode jsou zásadní pro aktualizace.
+- Staré APK se kontrolují přes SHA-256. old-tests.sh a následné generátory student, reader, media, plans, weekly a ci/*_tests.py připraví run-tests.sh. [split.py](../ci/split.py) kontroluje očekávaný seznam verzí, rozdělí práci do shards. kit.tar a výstupy testů mají nastavené uchování 3 dny. Kontroluj digest sady i APK.
+- Čisté emulátory x86_64 google_apis s KVM. API 35 pro school, 34 pro ostatní. Navigation zahrnuje test-ui a návraty. Books znovu založí výsledky přes UI, ověří knihy, import, student a média. Třináct migračních skupin vychází z 0.8.6.2, 0.8.6.3, 0.8.7.1–9, 0.8.8.0–1. Kontrolují výchozí data, instalaci nové verze a stav po aktualizaci. **Skripty odinstalovávají a mažou data. Pouze jednorázový emulátor.**
+- result vyhodnotí běh, candidate vydá tested-apk-ČÍSLO_POKUSU na 7 dní. Při selhání projdi konkrétní log a artefakty, odliš síť od chyby testu. Při změně kódu použij nový běh a SHA. Nevynechávej povinné kontroly.
+
+## Podle druhu změny
+
+| Rozsah | Co musí být doloženo |
+|---|---|
+| Dokumentace | Diff pouze očekávaných cest, odkazy, ukázky, porovnání tvrzení se zdroji, žádné citlivé údaje. APK znovu nesestavuj. |
+| Obsah | JSON a manifest, ID, otisky, otázky, věcná revize, licence, testovací import přes starší obsah i čistě, přístup offline, návrat, chybný ZIP, opakovaný import, export a obnova. Použij stejné ověřené APK, pokud se nezměnil kód. |
+| Kód a schéma | Příslušné dílčí testy, plná regrese, zachování historie, SmartReview, knih, médií, kotev, původních textových plánů a PDF, restart a přerušená obnova. Srovnej data před a po. |
+| Telefon | Obě Zpět, zrušení bez uložení, dokončený test, otočení, dlouhý výklad, malé zobrazení, přiblížené PDF a stejná poloha po návratu, skutečná kontrola týdne včetně víkendu a režimu offline. |
+
+## Publikace bez dalšího sestavení
+
+[release-0882.yml](../.github/workflows/release-0882.yml) platí výhradně pro konkrétní historický běh. Další vydání vyžaduje samostatně schválenou přípravu. Zkontroluj stav success a přesnou shodu head_sha, ID a digest ZIP artefaktu, uvnitř ověř SHA APK, podpis a certifikát. Vytvoř předběžné vydání mířící na testované SHA, přilož stejné APK a .sha256, nepřepisuj existující tag. Po expiraci artefaktu nevydávej jiný build pod stejnou identitou. Při selhání zveřejnění nejprve ověř, zda tag či release už nevznikly.
+
+Ověření vydané 0.8.8.2 v prázdné složce s SDK a gh
+
+```bash
+set -eu
+cd "$(mktemp -d)"
+gh release download test-v0882-50092165709-1 -R bostikpet/Skolni-partak -p 'Skolni-partak.apk*'
+sha256sum -c Skolni-partak.apk.sha256
+echo '2f3857dd7b3d3e739c69bf84d66ca572bcf9080c05a1ed0b118396b394337a93  Skolni-partak.apk' | sha256sum -c -
+"$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs Skolni-partak.apk
+```
+
+Veřejný otisk SHA-256 podpisového certifikátu podle kontroly vydání je `50698721fa7eebaa599eef87c8f2c44714047d435b333292d3e2a9eb53c80038`. Při neshodě zastav distribuci. Při regresi zachovej starý release, zálohuj aktuální stav, připrav opravnou verzi s vyšším kódem a stejným podpisem. Nevynucuj downgrade nebo odinstalaci.
