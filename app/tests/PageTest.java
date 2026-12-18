@@ -36,6 +36,15 @@ final class PageTest {
     check(mat, "str. 31", null);
     check(mat, "Uč. str. 31", "desetinna");
     check(mat, "Sbírka str. 31", "zlomky");
+    JSONObject ces = pack("ces", "predpony", "Předpony s-, z-, vz-", "citba", "Čítanka Fraus");
+    check(ces, "Uč. str. 42", "predpony");
+    check(ces, "Čítanka str. 42", "citba");
+    check(ces, "Čítanka str. 179", "citba");
+    check(ces, "str. 42", null);
+    check(ces, "Uč. str. 42–43", null);
+    check(ces, "Čítanka učebnice str. 42", null);
+    check(ces, "Zdvojené souhlásky na hranici předpony a kořene", null);
+    check(pack("ces", "zdvojeni", "Zdvojené souhlásky"), "Zdvojené souhlásky na hranici předpony a kořene", "zdvojeni");
     String prefix = "Předpony s-/se, z-/ze-, vz-/vze- (str. 42–43)";
     check(pack("ces", "pravopis", "Pravopis – i/y, předpony"), prefix, null);
     check(pack("ces", "prefix", "Předpony s-, z-, vz-"), prefix, "prefix");

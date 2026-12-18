@@ -19,7 +19,9 @@ final class ContentAudit {
       packs.put(id, pack);
       for (String[] book : TextbookPages.BOOKS) {
         if (!id.equals(book[0])) continue;
+        if (id.equals("ces") && pack.optInt("version") < 3) continue;
         String label = book[1].equals("8071961124") ? "Sbírka str. " : "Uč. str. ";
+        if (book[1].equals("8072382489")) label = "Čítanka str. ";
         int previous = 0;
         for (int i = 2; i < book.length; i++) {
           String[] parts = book[i].split(" ");

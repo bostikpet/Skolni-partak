@@ -10,6 +10,46 @@ final class TextbookPages {
   // subject, ISBN, inclusive pages, chapter ID, required normalized title fragment
   static final String[][] BOOKS = {
     {
+      "ces",
+      "8072353314",
+      "7-15 jazyk cestina",
+      "16-19 zvuk parove",
+      "20-20 projev zvukova",
+      "21-25 projev zvukova",
+      "26-31 odvozovani odvozovani",
+      "32-35 stavba stavba",
+      "36-38 stridani stridani",
+      "39-40 zdvojeni zdvojene",
+      "41-41 skupiny be",
+      "42-42 predpony predpony",
+      "43-43 predlozky predlozky",
+      "44-49 pravopis pravopis",
+      "50-53 druhy slovni",
+      "54-64 podstatna podstatna",
+      "65-79 pridavna pridavna",
+      "80-93 zajmena zajmena",
+      "94-97 cislovky cislovky",
+      "98-103 slovesa slovesa",
+      "104-106 skladba skladba",
+      "107-109 shoda shoda",
+      "110-126 skladba skladba",
+      "127-129 rec prima",
+      "130-141 vypravovani vypravovani",
+      "142-148 popis popis",
+      "149-153 postup popis",
+      "154-157 popis popis",
+      "158-163 cteni cteni",
+      "164-165 media encyklopedicka",
+    },
+    {
+      "ces",
+      "8072382489",
+      "9-53 citba citanka",
+      "54-126 citba citanka",
+      "127-204 citba citanka",
+      "205-217 literatura literarni",
+    },
+    {
       "fyz",
       "9788072355563",
       "7-10 latky latky",
@@ -136,14 +176,31 @@ final class TextbookPages {
         || !WeekLinks.lesson(row)) return none;
     JSONArray chapters = pack.optJSONArray("chapters");
     if (chapters == null) return none;
+    boolean czech = subject.equals("ces");
+    boolean reader = row.contains(" citanka ") || row.contains(" citanky ");
+    boolean textbook = row.contains(" uc ") || row.contains(" ucebnice ");
+    if (czech && reader && (textbook || row.contains(" predpon"))) return none;
+    if (czech && row.contains(" zdvojene souhlasky ")) {
+      if (reader) return none;
+      List<JSONObject> dedicated = new ArrayList<>();
+      for (int i = 0; i < chapters.length(); i++) {
+        JSONObject c = chapters.optJSONObject(i);
+        if (c != null && WeekLinks.clean(c.optString("title")).startsWith(" zdvojene souhlasky "))
+          dedicated.add(c);
+      }
+      return dedicated;
+    }
     // A broad spelling chapter starts with i/y. Require a dedicated title.
     if (subject.equals("ces") && row.contains(" predpon")) {
-      if (row.contains(" zdvojene ") || row.contains(" predlozky ")) return none;
+      if (row.contains(" zdvojene ")) return none;
+      boolean combined = row.contains(" predlozky ");
       List<JSONObject> exact = new ArrayList<>();
       for (int i = 0; i < chapters.length(); i++) {
         JSONObject c = chapters.optJSONObject(i);
         if (c == null) continue;
         String title = WeekLinks.clean(c.optString("title"));
+        if (combined && title.startsWith(" predlozky ") && title.contains(" s ")
+            && title.contains(" z ")) exact.add(c);
         if (title.startsWith(" predpony ")
             && title.contains(" s ")
             && title.contains(" z ")
@@ -152,21 +209,25 @@ final class TextbookPages {
             && row.contains(" z ")
             && row.contains(" vz ")) exact.add(c);
       }
-      return exact;
+      return combined && exact.size() < 2 ? none : exact;
     }
     List<JSONObject> topics = link.find(pack, null);
+    // A reading assignment can teach a genre independently of the anthology section.
+    if (czech && reader && row.contains(" lyrika ") && !topics.isEmpty()) return topics;
     Matcher ref = PAGE.matcher(row);
-    if (!ref.find() || row.matches(".* (ps|workbook|wb|sesit|citanka|atlas) .*")) return topics;
+    if (!ref.find() || (reader && !czech) || row.matches(".* (ps|workbook|wb|sesit|atlas) .*"))
+      return topics;
     int first = Integer.parseInt(ref.group(1)),
         last = ref.group(2) == null ? first : Integer.parseInt(ref.group(2));
     String rest = row.substring(0, ref.start()) + row.substring(ref.end());
     if (first > last || ref.find() || rest.matches(".*\\d.*")) return topics;
     boolean collection = row.contains(" sbirka ") || row.contains(" sbirky ");
-    boolean textbook = row.contains(" uc ") || row.contains(" ucebnice ");
+    if (czech && !reader && !textbook) return topics;
     if (subject.equals("mat") && collection == textbook) return topics;
     if (collection && !subject.equals("mat")) return topics;
     for (String[] book : BOOKS) {
       if (!book[0].equals(subject)) continue;
+      if (czech && reader != book[1].equals("8072382489")) continue;
       if (subject.equals("mat") && collection != book[1].equals("8071961124")) continue;
       for (int j = 2; j < book.length; j++) {
         String[] parts = book[j].split(" ");
@@ -179,7 +240,8 @@ final class TextbookPages {
               || !WeekLinks.clean(c.optString("title")).contains(" " + parts[2] + " ")) continue;
           if (topics.contains(c)) return topics;
           if (!topics.isEmpty()) return none;
-          if (rest.trim().matches("(?:book|uc|ucebnice|sbirka|sbirky)?"))
+          if ((czech && reader && rest.trim().matches("citanka|citanky"))
+              || rest.trim().matches("(?:book|uc|ucebnice|sbirka|sbirky)?"))
             return Collections.singletonList(c);
         }
       }
