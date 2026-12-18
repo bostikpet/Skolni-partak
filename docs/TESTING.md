@@ -63,3 +63,15 @@ echo '2f3857dd7b3d3e739c69bf84d66ca572bcf9080c05a1ed0b118396b394337a93  Skolni-p
 ```
 
 Veřejný otisk SHA-256 podpisového certifikátu podle kontroly vydání je `50698721fa7eebaa599eef87c8f2c44714047d435b333292d3e2a9eb53c80038`. Při neshodě zastav distribuci. Při regresi zachovej starý release, zálohuj aktuální stav, připrav opravnou verzi s vyšším kódem a stejným podpisem. Nevynucuj downgrade nebo odinstalaci.
+
+## Fáze 0 • kontrola zdrojů před rozdělením aplikace
+
+Codex, větev `dev/source-check`, základ dokumentace `97ee607`, referenční aplikace `6a483e2`. Změny pouze v tomto dokumentu a `tools/check-source.sh`. Žádná změna ID. Použij důvěryhodný úplný klon s historií, Linux, Bash, Git, Python 3, JDK 21 a GNU nástroje. Bez podpisových a přístupových údajů. [Referenční ZIP](https://github.com/bostikpet/Skolni-partak/releases/download/stable-v0861-49641881162-1/Skolni-partak-ucebnice-mekkysi-v3.zip) stačí získat jednou.
+
+```bash
+bash tools/check-source.sh /cesta/Skolni-partak-ucebnice-mekkysi-v3.zip
+```
+
+Skript použije tři historické stromy Git a aktuální pracovní soubory včetně lokálních úprav. V dočasném adresáři nahradí stažení lokální kopií, ponechá ověření ZIP a sestaví podklady podle pořadí záplat v prepare/build. Při změně workflow ověř také pořadí ve skriptu. Dočasný adresář po běhu odstraní.
+
+Ověřeno proti čistému main. Všechny čtyři SHA-256 souhlasily, prošly kontroly opakování, médií, učebnice a SchoolTest. Prázdný vstup selhal na kontrole archivu podle očekávání. Při neshodě prověř rozdíly před změnou kontrolních součtů. Další krok je oddělit SmartReview a porovnat chování před a po změně. Kontrola nepokrývá sestavení APK, podpis ani běh na Androidu.
