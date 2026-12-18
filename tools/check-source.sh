@@ -59,10 +59,25 @@ for name, cls in (("ReviewSelfTest","SmartReview"), ("BookEmphasisSelfTest","Boo
     path = Path(name+".java")
     before, after = path.read_text().split("    static final class "+cls+" {")
     path.write_text("package cz.skolnipartak.prototyp;\n"+before+after.split("\n    }\n",1)[1])
+# Freeze just the old methods needed for equivalence checks. The SHA-256
+# above protects all offsets. Supply an in-memory preference/session adapter.
+old = Path('baseline-0882.sh').read_text().split("cat > MainActivity.java <<'JAVA'\n")[1].splitlines(True)
+ranges = [(656,657), (1131,1132), (1088,1097), (1345,1345), (1724,1724),
+          (1350,1376), (1406,1406), (1429,1432), (1437,1437), (1443,1484),
+          (1492,1520), (1530,1555), (1582,1588), (1598,1613), (1626,1699)]
+methods = ''.join(''.join(old[start-1:end]) for start,end in ranges)
+Path('Legacy0882.java').write_text(''.join(old[:13]) + '''
+class Legacy0882 {
+    JSONArray sSession;
+    boolean sSessionValid = true;
+    java.util.ArrayList<JSONObject> uActive;
+    JSONObject original;
+    JSONObject sRead(String subject) { return original; }
+''' + methods.replace('    private ', '    ') + '}\n')
 PY
 read -ra sources <<< "$(sed -n 's/^javac .* -d classes //p' build-v086.sh)"
 javac -encoding UTF-8 -source 8 -target 8 -Xlint:-options -cp "$sdk" -d classes "${sources[@]}"
-javac -encoding UTF-8 -cp "classes:$sdk" -d classes ReviewSelfTest.java BookEmphasisSelfTest.java .navigation-source/app/tests/ModulesTest.java
-for test in ReviewSelfTest BookEmphasisSelfTest ModulesTest; do
+javac -encoding UTF-8 -cp "classes:$sdk" -d classes ReviewSelfTest.java BookEmphasisSelfTest.java Legacy0882.java .navigation-source/app/tests/{ModulesTest,BaselineTest}.java
+for test in ReviewSelfTest BookEmphasisSelfTest ModulesTest BaselineTest; do
     java -ea -cp "classes:$json:$sdk" "cz.skolnipartak.prototyp.$test"
 done

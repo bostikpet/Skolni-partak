@@ -79,3 +79,11 @@ Ověřeno proti čistému main. Všechny čtyři SHA-256 souhlasily, prošly kon
 ## Modulární větev od fáze 1
 
 Třetí argument je [Android JSON pro JVM](https://repo.maven.apache.org/maven2/com/vaadin/external/google/android-json/0.0.20131108.vaadin1/android-json-0.0.20131108.vaadin1.jar). Skript ověří jeho SHA-256. Do APK se nepřidává. První kontrolní součet patří nyní souboru baseline-0882.sh před rozdělením. Potom skript kompiluje nový seznam zdrojů proti Android API 35 a spouští původní testy nad samostatnými třídami a ModulesTest. Jde o testy JVM, Android UI a správu souborů musí ověřit emulátor.
+
+### Výsledky fází 1–7
+
+- Aplikační commit `b806549` ověřil [běh 50358601948](https://github.com/bostikpet/Skolni-partak/actions/runs/50358601948) na samostatné větvi `test/modular-1-7` v commitu `53e0d6a`. Liší se pouze přidaným testovacím workflow. Větev s workflow neslučovat.
+- Prošlo 16 skupin. Android API 35 ověřilo školní plány. API 34 ověřilo navigaci, učebnice včetně importu a médií a 13 aktualizací z verzí 0.8.6.2–3, 0.8.7.1–9 a 0.8.8.0–1. Příprava a souhrn také uspěly.
+- Pro emulátory dostaly kopie předchozích APK a kandidát jediný dočasný testovací certifikát. Tento běh nedokládá kontinuitu vydávacího podpisu ani aktualizaci telefonu z vydané 0.8.8.2. Testovací APK neinstalovat přes uživatelskou verzi. Vydání neproběhlo.
+- Místní kontrola navíc spouští BaselineTest proti metodám ze zmrazeného zdroje 0.8.8.2. Prošlo porovnání 600 otisků otázek, 1 515 kvót a tří stavů statistik včetně návratu hodin. Změny po běhu Androidu se týkají jen tohoto testu, místního skriptu a dokumentace.
+- Další krok před integrací je kontrola změn vlastníkem nebo druhým vývojářem. Před vydáním ověřit aktualizaci ze skutečné 0.8.8.2 s odpovídajícím podpisem a vyšším versionCode na testovacím zařízení. Při návratu k původním zdrojům stačí použít základ c52a7eb v samostatném worktree.
