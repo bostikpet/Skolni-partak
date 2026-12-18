@@ -1,0 +1,504 @@
+## jazyk||
+Řekni stejná slova dvěma způsoby
+„Ty už jdeš.“ Při běžném oznámení hlas na konci klesá. Ve zjišťovací otázce „Ty už jdeš?“ se melodie změní. Slova zůstala, ale posluchač teď ví, že očekáváš odpověď. V souvislé řeči si označ krátké pauzy tam, kde končí myšlenkový celek. Nezastavuj se mechanicky za každým třetím slovem.
+Jedno písmeno nemusí znamenat jedinou hlásku. Ve slově chata zapíšeme ch dvěma znaky, vyslovíme jedinou souhlásku. Slovo chata rozdělíš na cha-ta. Vlk má jedinou slabiku, jejím jádrem je slabikotvorné l. Ve slově louka tvoří ou jednu dvojhlásku. Počet napsaných samohlásek proto někdy svádí k chybě.
+Čeština, slovenština a polština patří k západoslovanským jazykům, ukrajinština a ruština k východoslovanským, slovinština a bulharština k jihoslovanským. Slovenština a slovinština jsou dvě různá pojmenování.
+Nářečí souvisí s oblastí. Obecná čeština je nespisovný útvar rozšířený hlavně v Čechách. Kamarádovi můžeš říct „To je dobrej nápad“. Do zprávy pro školní časopis napiš „To je dobrý nápad“. Spisovný projev může být přirozený a přátelský.
+Vyzkoušej si přednes zprávy o třídním výletu. Zdůrazni místo srazu a čas. Spolužák by měl oba údaje zopakovat bez nápovědy.
+2|Kolik slabik uslyšíš ve slově louka?|dvě|tři|jednu|Rozdělení lou-ka ukazuje, že ou tvoří jedinou dvojhlásku.
+3|Proč ve slově vlk nepotřebujeme napsanou samohlásku?|Jádrem slabiky je l.|V se čte jako u.|Slovo nemá slabiku.|Slabikotvorné l slyšíme i ve slově plný, které rozdělíme na pl-ný.
+3|Který řádek řadí jazyky v pořadí západní, východní, jižní slovanské jazyky?|polština, ukrajinština, slovinština|slovinština, polština, ukrajinština|slovenština, bulharština, ruština|Slovinština je jižní slovanský jazyk. Slovenština patří společně s češtinou mezi západoslovanské.
+## zvuk|Párové souhlásky a spisovná výslovnost|párové souhlásky,spodoba znělosti,výslovnost souhlásek
+Proč slyším plot, i když jde o jablko?
+„Na větvi zůstal poslední plod.“ Na konci slova před pauzou se znělé d vysloví jako t. Hledáš-li správné písmeno, změň tvar tak, aby po sporné souhlásce následovala samohláska. Řekni si dva plody. U zahradního plotu naopak pomůže slovo ploty.
+Mezi dvojice patří b a p, d a t, ď a ť, z a s, ž a š, v a f, h a ch. Také uvnitř slova se výslovnost sousedních souhlásek může přizpůsobit. Vyslov nahlas tužka. Před neznělým k slyšíš š, ale tvar tužek odhalí ž. Je to příklad spodoby znělosti.
+Zkus malé pátrání. Napiš tvar pro dva kusy u slov hřib a zub. Ověření zní hřiby a zuby. U slova sníh přidej bez sněhu. Změnila se i samohláska, ale h už slyšíš.
+Pozor na význam. Slova led a let znějí před pauzou stejně. Teprve okolní věta ukáže, zda mluvíme o zmrzlé vodě, nebo o cestě letadlem.
+@Co patří na místo tečky? _|d|t|ď
+1a|Na chodníku klouže le·.|Řekni si bez ledu. Mluvíme o zmrzlé vodě.
+1b|Le· do Paříže trval dvě hodiny.|Jde o cestu vzduchem. Pomůže spojení dva lety.
+2a|Na větvi dozrál plo·.|Ze dvou plodů uslyšíš d.
+2b|Mezi zahradami stojí plo·.|V množném čísle řekneš ploty.
+1|Kterým tvarem nejlépe ověříš b ve slově zub?|zuby|zub|zubní|Před y v podobě zuby slyšíš b zřetelně.
+2|Co vyslovíš před k ve slově tužka při běžné spisovné výslovnosti?|š|ž|č|Následující neznělé k způsobuje změnu znělosti. Píšeme však ž podle tužek.
+2|Které slovo ověří poslední souhlásku ve slově sníh?|sněhu|sněžit|sní|V tvaru sněhu stojí h před samohláskou. Ve slovese sněžit už došlo ke změně souhlásky.
+2|Která dvojice se liší znělostí?|ž a š|b a t|s a š|Ž je znělé, š neznělé. S a š jsou obě neznělé.
+3|Proč píšeme ve spojení „pět loděk“ ve slově loděk písmeno d?|Souvisí s tvarem loď a před ě píšeme d.|Každé ě musí mít před sebou d.|Slovo odvozujeme od lovit.|Vyslovujeme měkkou souhlásku. Před ě ji zapisujeme jako d, podobně jako ve slově děti.
+3|Kde mají obě slova na konci stejnou výslovnost, ale různé poslední písmeno?|plod a plot|zub a dub|nos a kos|U plodu se d před pauzou vysloví jako t. Druhé dvojice mají i stejně napsané konce.
+3|Jak odlišíš slova vézt a vést při psaní věty o přepravě nákladu?|Použiji tvar vezu.|Použiji tvar vedu.|Rozhodnu podle délky é.|Náklad vezu, proto vézt. Skupinu turistů vedu, proto vést. Délka é je stejná.
+3|Žák napsal „dub“ podle tvaru „dubu“. Co ověřil?|Psaní b na konci slova|Délku první samohlásky|Počet slabik ve slově dub|V dubu zazní b před samohláskou. V samotném slově dub se před pauzou vyslovuje p.
+## slova||slovní zásoba,význam slov,významy slov,synonyma,antonyma,homonyma
+Jedno slovo, dva kontexty
+„V koruně stromu seděl kos. Král odložil korunu.“ Oba významy slova koruna spojuje poloha nahoře a představa tvaru. Jde o slovo mnohoznačné. U výrazů se stejnou podobou a nesouvisejícím významem mluvíme o homonymech. Kolej může být studentský domov i dráha pro kola vlaku.
+Zkus ve větě „Voda byla studená“ změnit přídavné jméno. Chladná má blízký význam, horká opačný. Synonyma nemusí být zaměnitelná vždy. Věta „Umí dobře počítat“ neznamená totéž co „Umí krásně počítat“.
+Spisovnost a citové zabarvení jsou různé věci. Domeček může být současně spisovný a citově zabarvený. Slovo barabizna vyjadřuje záporné hodnocení. Věcné oznámení vyžaduje přesný popis, například „Dům má poškozenou střechu“.
+Nové pojmenování může vzniknout převzetím z cizího jazyka, například fotbal, nebo zkrácením sousloví, například ZŠ. Význam slova ověř ve výkladovém slovníku. Pravopis a skloňování si ověř v Internetové jazykové příručce ÚJČ.
+1|Které slovo má opačný význam ke slovu mělký?|hluboký|nízký|úzký|Hloubka může být malá nebo velká, šířka je jiná vlastnost.
+3|Proč se do zápisu o stavu budovy lépe hodí „má rozbitá okna“ než „je to barabizna“?|Uvádí ověřitelnou závadu.|Neobsahuje sloveso.|Je to vždy kratší.|Rozbité okno lze zjistit pozorováním. Barabizna vyjadřuje hodnocení.
+3|Která věta užívá slovo hlava přeneseně?|Je hlavou výpravy.|Na hlavě měl čepici.|Po pádu ho bolela hlava.|Hlava zde znamená vedoucího. Význam souvisí s řídící úlohou hlavy.
+## stavba|Stavba slova, kořen, kmen a koncovka|stavba slova,tvary slov,kmen,koncovka,kořen,přípona
+Co se změní, když místo jedné rybky plavou dvě?
+Porovnej rybka, rybky, rybkou. Mění se závěr slova, ale pořád pojmenováváš stejného živočicha. Část, která vyjadřuje třeba pád nebo číslo, je koncovka. V těchto třech tvarech je to -a, -y a -ou. Část před koncovkou nazýváme kmen. Zde je to rybk-.
+Nyní porovnej ryba, rybka, rybář. Společný význam nese kořen ryb-. V rybce stojí za kořenem ještě příponová část -k-. Rozbor tvaru rybkou tedy zapíšeš ryb-k-ou. Přípona patří do kmene. Koncovka do něj nepatří.
+Před kořenem může stát předpona. Ve slově zahrádka se nespoléhej jen na první dvě písmena. Nejprve si vyber průhledný příklad jako prales a porovnej ho s lesem. V prales je předpona pra- a kořen les. V prvním pádě jednotného čísla zde není vidět koncovka. Říkáme jí nulová, protože v jiném tvaru se objeví, například prales-a.
+Zkus rozebrat domkem. Porovnej domky, domku a slova domov, domek. Ve tvaru dom-k-em je kořen dom-, příponová část -k-, koncovka -em a kmen domk-. V základním tvaru domek se navíc objevuje pohybné e.
+@Kterou část představuje úsek v hranatých závorkách? _|kořen|příponovou část|koncovku
+1a|[ryb]-k-a|Ryb- je významové jádro slov ryba i rybka.
+1c|ryb-k-[ou]|Vyměň rybkou za rybky. Změní se závěrečné -ou.
+2b|dom-[k]-em|Vedle domku známe domov. K stojí za kořenem, před koncovkou.
+2c|les-[em]|Srovnej lesem, lesu a lesy. Koncovka -em vyjadřuje sedmý pád jednotného čísla.
+2a|pra-[les]|Stejný kořen mají lesy a lesík. Pra- stojí před ním.
+2b|ryb-[ář]-i|Rybář pojmenovává člověka. Příponová část -ář- je součástí kmene rybář-.
+1|Co je ve tvaru rybky kmenem?|rybk-|ryb-|-ky|Po odebrání koncovky -y zůstane rybk-.
+2|Jaká předpona stojí ve slově prales?|pra-|pr-|p-|K základovému slovu les bylo přidáno pra-.
+2|Který tvar má nulovou koncovku?|hrad|hradu|hradem|V prvním pádě hrad po kořeni nic neslyšíme. V dalších tvarech přibývá -u nebo -em.
+3|Proč není celé -ka ve slově rybka koncovkou?|K zůstane i ve tvarech rybky a rybkou.|Každá koncovka má jedinou hlásku.|Slovo rybka se neskloňuje.|Změnou pádu oddělíš proměnlivou část. Například -ou má dvě písmena.
+3|Který rozbor tvaru domkem odděluje kořen, příponovou část a koncovku?|dom-k-em|do-mk-em|dom-ke-m|Kmen domk- poznáme i v domky. Kořen dom- najdeme ve slově domov.
+3|Která dvojice ukazuje rozdíl mezi kořenem a kmenem ve slově rybářům?|ryb- a rybář-|rybář- a rybářům|ry- a ryb-|Odebereme koncovku -ům. V kmeni zbude kromě kořene ryb- také -ář-.
+## odvozovani|Odvozování, slovotvorný rozbor a slova příbuzná|odvozování,slovotvorný rozbor,slova příbuzná,příbuzná slova,základové slovo,skládání
+Které slovo vzniklo jako poslední?
+Z lesa se stane lesník. Ženu, která vykonává toto povolání, nazveme lesnicí. V řadě les → lesník → lesnice je bezprostředním základovým slovem pro lesnici lesník. Při odvození se mění i hlásky. Pomáhá vysvětlit nové slovo pomocí staršího.
+Stavba slova ukáže všechny jeho části. Slovotvorný rozbor se ptá na poslední krok. U dvojice hrát → přehrát se přidala předpona pře-. U dvojice les → lesík přibyla přípona -ík. U dvojice ryba → rybář je společná část ryb-, tedy slovotvorný základ. Závěrečné a základového slova jsme nepřenesli.
+Jak poznat slova příbuzná? Potřebuješ významovou souvislost i společný kořen, případně jeho obměnu. Vodník a vodní patří k vodě. Vodič elektrického proudu souvisí s vedením, nikoli s vodou. Voda a vodou jsou dva tvary jediného slova.
+Složenina obsahuje dva nebo více slovních základů. Ve slově vodovod rozpoznáš vodu a vedení, mezi základy je spojovací o. Zkratka ČR vznikla z počátečních písmen sousloví Česká republika.
+Úkol do sešitu. Ke slovu škola napiš jeden tvar, jedno příbuzné slovo a krátké vysvětlení. Například školou je tvar, školník je člověk, který se stará o školu.
+@Jaký vztah má dvojice? _|tvary téhož slova|různá příbuzná slova|bez příbuznosti v daném významu
+1a|škola – školami|Změnil se pád i číslo, ale slovníkové heslo je pořád škola.
+1b|les – lesík|Zdrobnělina je nové slovo se společným kořenem les-.
+2c|voda – vodič proudu|Vodič proud vede. Shoda písmen sama příbuznost nedokazuje.
+2b|ruka – ruční|Význam zůstal propojený, i když se k vystřídalo s č.
+2a|píšu – píšeme|V obou případech je to první osoba slovesa psát. Liší se číslo.
+3c|les – lesk kovu|Lesk souvisí s tím, že se kov leskne. Nemá význam lesa.
+@Jak vzniklo zvýrazněné pojmenování? _|odvozením|skládáním|zkrácením
+1a|les → lesník|Přípona -ník pojmenovala člověka pracujícího v lese.
+1c|základní škola → ZŠ|Zůstala počáteční písmena.
+2b|voda a vedení → vodovod|Ve slově jsou dva základy spojené pomocí o.
+2a|hrát → přehrát|Přibyla předpona pře-.
+3|Proč pro slovo lesnice vybereme jako přímý základ lesník?|Jde o ženské pojmenování povolání lesníka.|Obě slova mají stejný počet písmen.|Lesnice je pádový tvar slova lesník.|Význam vystihne bezprostřední odvození. Les je starší článek řady.
+3|Jaký je společný slovotvorný základ dvojice ryba – rybář?|ryb-|ryba-|-ář|Slovo rybář přebírá jen část ryb-, k ní připojuje -ář.
+## stridani|Střídání samohlásek a souhlásek při odvozování|střídání samohlásek,střídání souhlásek,ský ští,cký čtí,hláskové změny
+Příbuznost může být slyšet, i když se písmena neshodují
+V dvojici dům – domek se střídá ů a o. V dvojici kniha – knížka se krátké i mění v dlouhé í a h v ž. Při hledání kořene tedy nesmíš požadovat úplnou shodu písmen. Nejdřív si vysvětli význam druhého slova. Knížka je malá kniha.
+U přídavných jmen rozlišuj tvoření nového slova a změnu tvaru. Z názvu Praha odvodíme přídavné jméno pražský. V sousloví pražští učitelé už jen měníme tvar přídavného jména. Před koncovkou -í se skupina sk mění na šť, psáno ští. Podobně český → čeští. Skupina ck se mění na čť, psáno čtí, například německý → němečtí.
+Rozhoduje podstatné jméno. Čeští turisté jsou mužského rodu životného v prvním pádě množného čísla, ale české hrady jsou neživotné. Tvar čeští proto nepoužijeme u každého množného čísla.
+Zkus převést „pražský student navštívil český zámek“ do množného čísla. Výsledek je „Pražští studenti navštívili české zámky.“ Změnil se také přísudek.
+@Která změna nastala v kořeni? _|jen změna samohlásky|jen změna souhlásky|změna obou
+1a|dům → domek|V kořeni dům/dom se střídá ů a o. K patří do přípony.
+1b|ruka → ruční|V kořeni ruk/ruč se k změnilo na č.
+2c|kniha → knížka|Knih/kníž ukazuje i → í a h → ž.
+2b|noha → nožka|V noh/nož se mění h na ž, o zůstává.
+2a|stůl → stolek|Srovnej stůl/stol. Mění se jen samohláska.
+3c|řeka → říčka|V řek/říč se mění e v í a k v č.
+@Vyber správný tvar ve spojení „_“.|čeští|české|český
+1a|___ vědci|Vědci jsou v prvním pádě množného čísla rodu mužského životného.
+2b|___ mosty|Mosty nejsou životné. Správně je české mosty.
+2c|___ film zvítězil|Film je zde v prvním pádě jednotného čísla.
+3b|pozvali jsme ___ vědce|Ve čtvrtém pádě množného čísla je i u osob tvar české.
+3|Jak převedeš spojení německý cestovatel do prvního pádu množného čísla?|němečtí cestovatelé|němeští cestovatelé|německí cestovatelé|U zakončení -cký tvoříme v tomto tvaru -čtí.
+3|Která dvojice ukazuje pouhé skloňování místo odvození nového slova?|pražský – pražští|Praha – pražský|kniha – knížka|Pražský a pražští jsou tvary stejného přídavného jména.
+## zdvojeni|Zdvojené souhlásky na hranici částí slova|zdvojené souhlásky,zdvojování hlásek,zdvojení souhlásek,hranice předpony,hranice kmene
+Proč píšeme dvě d ve slově oddělit?
+Rozlož slovo na od- a dělit. Předpona končí stejným písmenem, kterým další část začíná. V písmu zachováme obě d, i když se v rychlé řeči mohou slít. Podobně se setkává roz- se základem zářit ve slově rozzářit.
+Dvě stejná písmena se mohou setkat i mezi základem a příponou. Den má základ den-, přidáme -ní a vznikne denní. Od ceny tvoříme cen-ný, od kamene kamen-ný. U slova dřevěný je však základem dřev-, nikoli dřevěn-. Napíšeme jedno n.
+Dej pozor na slova vytvořená od názvů zvířat. Od havrana tvoříme havraní, od jelena jelení. Připojuje se -í, které žádné další n nepřináší. Rozhodnutí tedy není založené na tom, jak dlouho souhlásku vyslovíš.
+Kontrola v sešitě. Nakresli mezi části slova svislou čáru. Od│dělit, den│ní, jelen│í. Pokud jedno písmeno z každé strany čáry patří k jiné části slova, žádné z nich při spojení nevynechávej.
+@Kterým zápisem doplníš slovo? _|n|nn|ň
+1b|de___í tisk|Den a -ní se setkávají dvěma n.
+1a|jele___í stopa|Jelen už má jedno n, přidává se jen -í.
+2b|ce___ý obraz|K základu cen- přistupuje -ný.
+2a|dřevě___á židle|Dřev- nekončí na n. Přípona přináší jen jedno.
+2b|kame___ý most|Základ kamen- a přípona -ný dávají dvě n.
+2a|havra___í peří|Havran a -í. Druhé n nemá odkud vzniknout.
+3b|bezejme___á postava|Jméno má základ jmen-. Po připojení -ná vznikne bezejmenná.
+3b|ra___í mlha|Ranní souvisí s ránem. Základ ran- a přípona -ní se setkají na n.
+1|Které slovo obsahuje předponu od- a základ dělit?|oddělit|odělit|otdělit|Na hranici od- a dělit ponecháme obě d.
+2|Proč má slovo rozzářit dvě z?|Setkávají se roz- a zářit.|Jedno z naznačuje délku á.|Všechna slovesa se základem zářit mají dvě z.|Roz- končí na z a zářit na z začíná.
+3|Která dvojice je správně napsána?|denní světlo a jelení paroh|dení světlo a jelenní paroh|denní světlo a jelenní paroh|Denní má příponu -ní, zatímco jelení jen -í.
+3|Kterým slovem ověříš začátek základu ve slově bezzubý?|zub|bez|ústa|Vycházíme ze slova zub a předpony bez-. Každá část přispěje jedním z.
+## predpony|Předpony s-, z-, vz- a jejich delší podoby se-, ze-, vze-|předpony,předpony s,předpony se,s se z ze,vz vze,předpony s z vz
+Jak poznáš rozdíl mezi sbalit a zabalit?
+Když balíš věci dohromady do batohu, můžeš říct „Sbalím si věci.“ Když dárek obalíš papírem, řekneš „Zabalím dárek.“ Druhé slovo má předponu za-, nikoli z-. Nejdřív tedy najdi celé základové slovo, potom uvažuj o významu předpony.
+S- nebo se- často označuje pohyb dohromady (slepit, sesbírat), z povrchu pryč (setřít) či shora dolů (slézt, seskočit). Předpona z- nebo ze- často označuje změnu stavu (zblednout, zčervenat, zesílit) nebo dokončení děje (zpracovat). Vz- nebo vze- mívá význam vzhůru či počátku děje (vzlétnout, vzplanout, vzejít).
+Poslouchej, ale nenech se oklamat. Ve slově ztichnout můžeš slyšet na začátku s. Znamená však stát se tichým. Změna stavu ukazuje na z-. U slova sbírat naopak můžeš slyšet z, i když jde o shromažďování.
+Dvě různé možnosti mohou mít jiný význam. Správa školy něco řídí. Zpráva obsahuje informaci. Stěžovat si znamená vyjádřit nespokojenost, ztěžovat znamená činit něco obtížnějším. Významová vodítka mají výjimky. Tvary zpívat, zkoušet, skončit a spálit si zapamatuj a v pochybnostech vyhledej celé slovo v příručce.
+Zkus vysvětlit větu „Vítr zesílil a papíry se vznesly.“ Vítr se stal silnějším, papíry zamířily vzhůru. Samostatné se ve druhé části není předpona, stojí zvlášť.
+@Doplň začátek slova. _|s-|z-|vz-
+1a|Díly modelu musíme ___lepit dohromady.|Lepením spojujeme díly v jeden celek, proto slepit.
+1b|Petr leknutím ___bledl.|Stal se bledým, proto zbledl.
+1c|Letadlo se chystá ___létnout.|Let začíná pohybem vzhůru. Píšeme vzlétnout.
+1a|Musíš ___lézt ze stromu dolů.|Pohyb shora dolů vyjadřuje slézt.
+2b|Obloha při západu ___červenala.|Změnila barvu. Zčervenala napíšeme se z i přes výslovnost.
+2c|Od jiskry mohl papír ___planout.|Vzplanout vyjadřuje náhlý začátek hoření.
+2a|Na výlet si musím ___balit batoh.|Věci dáváme dohromady. Píšeme sbalit.
+2b|Při příchodu učitelky třída ___tichla.|Třída se stala tichou. Význam je důležitější než výslovnost před t.
+2a|Úřad zajišťuje ___právu parku.|Správa znamená řízení a péči o provoz.
+2b|Poslal mi krátkou ___právu.|Předal mi informaci, tedy zprávu.
+3b|Hluk může práci ___těžovat.|Práce se stává těžší. Stěžovat si by znamenalo vyjadřovat nespokojenost.
+3a|Nechci si na jídlo ___těžovat.|Stěžovat si znamená říkat, s čím nejsem spokojený.
+@Vyber celou předponu. _|se-|ze-|vze-
+1a|___skočit ze schodu|Seskočit znamená dostat se skokem dolů.
+2b|Po bouřce vítr opět ___sílil.|Zesílil znamená stal se silnějším.
+2c|Zaseté obilí může ___jít.|Vzejít znamená začít růst nad povrchem půdy. Píšeme vze-.
+3c|Z porady může ___jít nový nápad.|Nový nápad může vzejít, tedy vzniknout. Před j je zde delší podoba vze-.
+3a|Po hře musíme ___sbírat karty ze stolu.|Sesbírat znamená dostat karty na jedno místo. Po předponě se- zůstává s v základu.
+3b|Na podzim listí ___žloutlo.|Zežloutlo označuje změnu barvy. Před ž je zde ze-.
+3|Ve kterém páru se mění význam podle počátečního písmene?|správa a zpráva|vzlétnout a vzlétat|sbalím a sbalíš|Správa řídí, zpráva informuje. U zbývajících dvojic je začátek stejný.
+3|Proč nelze u slova zabalit vysvětlit pravopis pravidlem pro z-?|Předponou je za-.|Sloveso nemá předponu.|Jde o předložku.|Srovnej balit a za-bal-it. Před balit přibyla dvě písmena.
+## predlozky|Předložky s, se, z, ze a pády|předložky,předložky s,předložky z,s kým,z čeho
+Nejdřív zjisti, zda jde o celé slovo
+Porovnej jednotlivá slova ve větě „Sešel ze schodů s bratrem.“ V sešel je se- předpona a píše se dohromady. Ze a s jsou předložky. Mezi předložku a jméno můžeš vložit další slovo, například ze strmých schodů nebo s mladším bratrem.
+V běžných spojeních piš s nebo se se sedmým pádem. Ptej se s kým, s čím. Přijel s mámou, čaj s medem, výlet se třídou. Z nebo ze se pojí s druhým pádem. Ptej se z koho, z čeho, odkud. Dopis z Prahy, džbán z hlíny, návrat ze školy.
+Delší podoba předložky často usnadňuje výslovnost. Předložka se v sousloví se sestrou není totéž co zájmeno se ve větě „Sestra se směje.“ V té druhé větě neuvádí žádné jméno.
+Zkus doplnit obě mezery ve větě „Vracím se … výletu … kamarády.“ Odkud? Z výletu. S kým? S kamarády. Po doplnění si přečti celou větu a ověř, zda odpovídá zamýšlenému významu.
+@Kterou předložku doplníš? _|s|z|ze
+1a|Jdu ___ babičkou.|S kým? S babičkou, sedmý pád.
+1b|Vlak přijel ___ Brna.|Odkud? Z Brna, druhý pád.
+1c|Vytáhl knihu ___ skříně.|Ze skříně vyjadřuje místo, odkud knihu vyndal. Delší podoba usnadní výslovnost.
+2a|Objednal si vodu ___ citronem.|S čím? S citronem, sedmý pád.
+2b|Stůl je vyroben ___ dubu.|Z čeho? Z dubu, druhý pád.
+2c|Děti vyšly ___ školy.|Odkud? Ze školy. Před skupinou šk běžně používáme ze.
+@Co je zvýrazněná část? _|předpona|předložka|zvratné zájmeno
+1b|Mluvila [se] sestrou.|Se uvádí sedmý pád podstatného jména sestra.
+2c|Vidí [se] v zrcadle.|Můžeš říct vidí sebe. Jde o zájmeno.
+2a|[se]skočil z lavičky|Se- je připojeno ke slovesu a vyjadřuje pohyb dolů.
+3a|Vítr [ze]sílil.|Ze- změní význam slovesa. Nemůžeš za ně vložit přídavné jméno.
+3|Která věta vyjadřuje návrat z místa v doprovodu jiné osoby?|Vrátila se z hřiště s Janou.|Vrátila se s hřištěm z Jany.|Vrátila se z hřiště bez Jany.|Z hřiště odpovídá na odkud, s Janou na s kým.
+3|Který rozbor věty „Sešel ze schodů“ je správný?|Se- je předpona, ze předložka.|Obě části jsou předpony.|Obě části jsou předložky.|Ze může stát i před spojením dlouhých schodů. Se- tvoří část slovesa sešel.
+## skupiny|Bě, bje, vě, vje, pě, mě a mně|skupiny bje,bě pě vě,bje bě,vě vje,mě mně,skupiny bě
+Kdy napsat je a kdy ě?
+Slovo objevit jde rozložit na ob- a jevit. Kořen začíná na j a toto písmeno zůstává i po přidání předpony. Stejně postupuj u vjet a vjezd. Zápis objem si zapamatuj. Pozor na oběd. Nejde o předponu ob- a slovo jed. Ve slovech běžet, oběd, věřit a větev se píše ě. Po p v domácích slovech zpravidla píšeme pě, například pěna a zpěv.
+Vyslov město a mně. Slyšíš podobný začátek. U příslovcí si vytvoř přídavné jméno. Z jemný dostaneš jemně, ze skromný skromně. Z přídavného jména soukromý vzniká soukromě, protože v základu není n.
+U zájmena já rozhoduje pád. Bez koho? Beze mě nebo beze mne. Koho vidíš? Mě nebo mne. Ke komu? Ke mně. O kom? O mně. Jako pomůcka funguje dvojice tě a tobě. Za tě dosadíš mě, za tobě mně.
+Doplň „Pověz … něco o …“. V obou mezerách je mně, protože můžeš říct tobě a o tobě. V první mezeře by šlo použít i krátké mi.
+@Vyber správný zápis. _|bě|bje|pě
+1a|O___d je na stole.|Jídlo je oběd, nikoli děj odvozený od jevit.
+1b|Badatel učinil o___v.|Objev souvisí se slovesem objevit. Po ob- následuje j.
+1c|Na vodě pluje ___na.|Pěna se v češtině píše s pě.
+2b|Chci změřit o___m nádoby.|Objem patří mezi výrazy s bje. Podobně objemný.
+@Co doplníš? _|mě|mně|mje
+1b|Vyprávěl o ___ dlouho.|O kom? O tobě, tedy o mně. V šestém pádě mne použít nelze.
+2a|Žijeme ve velkém ___stě.|Ve slově město píšeme mě. Není to tvar zájmena.
+2b|Zazpívala velmi je___.|Pomůže přídavné jméno jemný. N zůstane i ve slově jemně.
+3a|Promluvme si soukro___.|Soukromý neobsahuje n. Píšeme soukromě.
+2|Jak správně zapíšeš místo, kudy auta přijíždějí do dvora?|vjezd|vězd|vijesd|Po předponě v- následuje základ jezd-, jako ve slově jezdit.
+2|Které slovo nemá předponu v- před základem s j?|větev|vjet|vjezd|Větev není odvozena od jet ani jezdit. Píšeme vě-.
+3|Které dva tvary se hodí do věty „Našel ___ v parku“?|mě i mne|mně i mi|mě i mně|Našel koho? Jde o čtvrtý pád zájmena já. Možné je mě i mne.
+3|Jak doplníš „Stal se ___ nehody. Pak ho uklidnilo ___ přítele.“?|obětí nehody, objetí přítele|objetí nehody, obětí přítele|objětí nehody, obětí přítele|Oběť utrpí újmu. Objetí souvisí se slovesem obejmout.
+## druhy||
+Jak určit druh neznámého slova
+Nejdřív si přečti celou větu. „Malá Eva dnes našla dva klíče.“ Eva a klíče pojmenovávají osobu a věci, jsou to podstatná jména. Malá odpovídá na otázku jaká a mění tvar spolu se jménem Eva. Dva udává počet. Našla vyjadřuje děj a dá se časovat. Dnes odpovídá na otázku kdy a tvar nemění.
+Vyzkoušej náhradu. Místo Eva řekni ona. Zájmeno zastoupilo jméno. Přidej „v šatně“ a „protože hledala čepici“. Předložka v se pojí se jménem, spojka protože propojí dvě věty a vyjádří příčinu.
+„Kéž jsou moje! Jé, opravdu jsou!“ Částice kéž uvádí přání, citoslovce jé vyjadřuje překvapení. To, že se na slovo neumíš zeptat, ještě nestačí k určení jeho druhu.
+Malá zkouška. Urči slovo kolem ve větě „Jel s novým kolem“. Kterým předmětem? Kolem. Před výrazem stojí přídavné jméno, lze říct také s novými koly. Je to sedmý pád podstatného jména kolo.
+@Co je výraz v závorkách? _|předložka|příslovce|podstatné jméno
+1a|Šli [kolem] rybníka.|Kolem se pojí s druhým pádem jména rybník.
+2b|Jen prošli [kolem].|Kolem vyjadřuje okolnost pohybu bez následujícího jména.
+3c|Přijel s dětským [kolem].|Změň číslo na s dětskými koly. Jde o předmět, který lze pojmenovat slovem kolo.
+1|Čím začíná věta „Kéž neprší!“?|částicí|předložkou|číslovkou|Kéž uvádí přání a nespojuje věty.
+3|Ve kterém spojení je slovo ráno podstatným jménem?|Chladné ráno nás překvapilo.|Ráno přijdu.|Vstávám ráno.|V první větě je ráno podmětem a rozvíjí ho přívlastek chladné. Jinde se ptáme kdy.
+## podstatna||
+Skloňování jako detektivní úkol
+„Kolem věže proletěli holubi.“ Kolem koho, čeho? Věže je druhý pád jednotného čísla. Vrať výraz do prvního pádu, tedy věž. Řekni si ta věž, bez věže. Stejně se mění píseň, bez písně. Vzor kost by měl ve druhém pádě kosti.
+Jak rozlišíš pády se stejnou otázkou? Ve větě „Hrad chrání hluboký příkop“ se zeptej, co zajišťuje ochranu. Nahraď oba výrazy jmény s různými tvary, třeba „Branku chrání vysoká zeď“. Kdo nebo co chrání? Zeď. Koho nebo co chrání? Branku.
+Životnost je mluvnická vlastnost. Vidím pána, ale vidím hrad. U mužských životných jmen bývá čtvrtý pád jednotného čísla jiný než první. Sněhulák má čtvrtý pád sněhuláka, přestože není skutečně živý.
+Oslovení vyžaduje pátý pád. Zkus zavolat na Petra a na pana učitele. Správně je „Petře!“ a „Pane učiteli!“
+Zvláštní tvary mají části těla. Když člověk tleská, tleská rukama. Dívá se očima a poslouchá ušima. U předmětů může být tvar jiný, například stůl se čtyřmi nohami.
+2|Jaký vzor má věž, jestliže říkáme bez věže?|píseň|kost|žena|V prvním pádě končí souhláskou a druhý pád má koncovku -e, podobně jako píseň, písně.
+3|Proč je sněhulák mluvnicky životný?|Srovnáme sněhulák a vidím sněhuláka.|Je vyrobený ze sněhu.|Má obvykle oči.|Rozhodují mluvnické tvary. Čtvrtý pád se zde od prvního liší.
+3|Kde jsou správně oba tvary sedmého pádu?|vlastníma očima a oběma rukama|vlastními očima a oběmi rukami|vlastníma oky a oběma rukami|Při označení částí těla užíváme očima a rukama. Přizpůsobí se jim i přídavné jméno nebo číslovka.
+## pridavna||
+Postup od podstatného jména
+Ve větě „Za vysokými ploty rostly růže“ vyhledej nejprve ploty. Za kým, čím? Jde o sedmý pád množného čísla, rod mužský neživotný. Přídavné jméno vysokými má tytéž kategorie. Srovnej za mladými. V koncovce -ými je první y tvrdé, poslední i měkké.
+Pomůže změna rodu. Mladý hráč, mladá hráčka, mladé družstvo ukazují tvrdé skloňování. Jarní den, jarní noc, jarní ráno mají stejný konec. To je měkké skloňování.
+„Petrovi kamarádi přinesli Petrovy knihy.“ V prvním spojení doplň otcovi kamarádi, ve druhém otcovy knihy. Přídavné jméno v obou případech ukazuje na stejného vlastníka. O zakončení ale rozhoduje to, co mu patří. V sousloví „Dám Petrovi knihu“ už je Petrovi podstatné jméno ve třetím pádě.
+Zkus změnit vlastnost na srovnání. Nízký plot je nižší než zeď, ze všech překážek je nejnižší. Ve slově nejjasnější nepřeskakuj jedno j. K jasnější se připojilo celé nej-.
+@Co doplníš? _|Petrovi|Petrovy|Petrova
+1a|___ přátelé přijeli.|Otcovi přátelé, mužský životný rod v prvním pádě množného čísla.
+2b|Na stole zůstaly ___ rukavice.|Otcovy rukavice jsou ženského rodu.
+2c|___ sestra trénuje.|Otcova sestra je ženského rodu v jednotném čísle.
+3a|Předali jsme ___ cenu.|Komu? Petrovi. Tady jde o jméno příjemce, nikoli o přivlastnění.
+3b|Pozvali jsme ___ kamarády.|Vidím otcovy kamarády. Čtvrtý pád množného čísla má zde tvrdé y.
+## zajmena||
+Čí je ten batoh?
+„Lenka ukázala Evě svůj batoh.“ Podmětem je Lenka, batoh patří jí. „Lenka ukázala Evě její batoh.“ Teď batoh patří jiné dívce, podle situace třeba Evě. Zvratné přivlastňovací zájmeno svůj vztahuje vlastnictví k podmětu. Platí to i pro první osobu. Píšu svůj úkol.
+Osobní zájmeno já má ve druhém a čtvrtém pádě mě nebo mne. Ve třetím pádě použij mi nebo mně, po předložce ke mně. V šestém pádě je o mně. V sedmém se mnou. Krátký tvar mi nemůže být po předložce.
+U zájmena ona pomůže nahrazení slovem ta. Vidím tu dívku, tedy vidím ji. Mluvím o té dívce, tedy o ní. Po předložce se j mění na n. Čekám na ni. Bez ní neodejdu.
+Doplň do sešitu dvě věty se slovem který. Jednou se skutečně ptej, podruhé uveď další informaci o domě. Třeba „Který dům hledáš?“ a „To je dům, který hledám.“
+@Který tvar doplníš za dívku? _|ji|ní|ni
+1a|Vidím ___ na zastávce.|Vidím tu dívku, tedy ji.
+2c|Počkám na ___ před domem.|Čekám na tu dívku. Po předložce má zájmeno na začátku n.
+2b|Často jsme o ___ mluvili.|O té dívce je šestý pád. Tvar o ní má dlouhé í.
+3b|Bez ___ bych to nezvládl.|Bez koho? Bez té dívky. Druhý pád po předložce má tvar ní.
+3|Eva ukazuje Janě sešit patřící Evě. Která věta zachovává vlastníka?|Eva ukazuje Janě svůj sešit.|Eva ukazuje Janě její sešit.|Eva ukazuje Janě náš sešit.|Podmětem je Eva a sešit má být Evin. Přivlastňujeme podmětu zájmenem svůj.
+## cislovky||
+Čtyři otázky na stejnou číslici
+„Tři běžci doběhli do cíle.“ Ptáme se kolik běžců. „Třetí běžec zakopl.“ Který v pořadí? „Připravili jsme trojí občerstvení.“ Kolikeré, tedy kolika druhů? „Závod jsem běžel třikrát.“ Kolikrát se děj opakoval?
+Rozlišuj počet a pořadí také při čtení. Vlak odjíždí ze 3. nástupiště. Čti ze třetího nástupiště. Na nástupišti čekají 3 lidé. Čti tři lidé. Ve jménu Karel IV. vyjadřuje římská číslice pořadí a následuje po ní tečka.
+U pomnožných podstatných jmen vyjádříš počet zvláštním způsobem. Jedny nůžky jsou jeden předmět, dvoje nůžky dva předměty. Trojí řešení znamená tři druhy řešení.
+Trénink. Převeď do slov spojení „se 2 spolužáky, bez 2 sester, oběma rodičům“. Ověř si výsledek „se dvěma spolužáky, bez dvou sester, oběma rodičům“. Tvary dvěmi ani oběmi sem nepatří.
+1|Kolik nástupišť označuje spojení „3. nástupiště“?|Jedno konkrétní|Tři|Třicet|Tečka vyjadřuje pořadí, tedy třetí nástupiště.
+3|Jak přečteš „ze 4. řady odešli 2 žáci“?|ze čtvrté řady odešli dva žáci|ze čtyř řad odešli druzí žáci|ze čtvrté řady odešli druzí žáci|První číslice má tečku a označuje pořadí. Druhá vyjadřuje počet bez tečky.
+3|Půjčili jsme si dva kusy nůžek. Co napíšeš?|dvoje nůžky|dvě nůžky|dvakrát nůžky|Nůžky mají jen množné tvary. Počet kusů vyjádříme spojením dvoje nůžky.
+## slovesa||
+Hledej celý slovesný tvar
+Ve větě „Včera jsem na zahradě zasadil hrách“ patří k sobě jsem a zasadil. Nevadí, že stojí daleko od sebe. Ptej se, kdo zasadil. Já, tedy první osoba jednotného čísla, oznamovací způsob a minulý čas. Slovo jsem tady pomáhá vytvořit minulý čas.
+Porovnej „Budu číst“ a „Přečtu“. Oba tvary odkazují do budoucnosti. Budu číst vyjadřuje průběh, přečtu představuje děj jako celek. Tvar s částí budu se netvoří od každého slovesa. Místo „budu přečíst“ řekni „přečtu“.
+Rozkaz můžeš adresovat i skupině, do které patříš. Čti, čtěte, čtěme. Prosbu můžeš zmírnit podmiňovacím způsobem. „Půjčili byste mi mapu?“ Tvar byste píšeme dohromady. V první osobě množného čísla použij bychom, nikoli by jsme.
+Zkus změnit zprávu „Odjíždíme“ na výzvu a na přání s podmínkou. „Odjeďme!“ a „Odjeli bychom, kdyby přestal liják.“ V poslední větě hledej dva slovesné tvary.
+1|Který tvar vyzývá mluvčího i ostatní ke společnému čtení?|čtěme|čtete|čtu|Čtěme je rozkazovací způsob první osoby množného čísla.
+3|Kolik slovesných přísudků je ve větě „Budu ti každý večer číst“?|jeden|dva|žádný|Budu číst je jeden složený tvar budoucího času. Ostatní slova ho mohou rozdělit.
+3|Který tvar vyjadřuje budoucnost bez pomocného slovesa?|napíšu|píšu|psal bych|Napíšu vyjadřuje budoucí dokončení děje. Psal bych je podmiňovací způsob.
+## prislovce||
+Proč nestačí otázka jak?
+„Včera běžel Petr domů velmi rychle.“ Kdy běžel? Včera. Kam běžel? Domů. Jak běžel? Rychle. Jak moc rychle? Velmi. Slovo velmi určuje míru jiného příslovce. Ve větě „Omylem si obul cizí boty“ vyjadřuje omylem příčinu.
+Porovnej „rychlý běžec“ a „běží rychle“. Rychlý rozvíjí jméno běžec a skloňuje se, například rychlého běžce. Rychle rozvíjí sloveso, jeho tvar se s osobou nemění. Běží rychle, běžíme rychle.
+Stupňování není skloňování. Příslovce může být neohebné a přesto vyjadřovat různou míru vlastnosti. Malíř pracoval pečlivě, jeho kolegyně ještě pečlivěji. Nejpečlivěji zkontroloval práci mistr. Nepřidávej zároveň více a koncovku druhého stupně.
+Zkus převést „Tento zpěvák má dobrý hlas“ na větu s příslovcem. Přirozená odpověď zní „Tento zpěvák dobře zpívá.“ Když ho porovnáš s ostatními, můžeš říct „Zpívá nejlépe.“
+1|Jakou okolnost určuje domů ve větě „Spěcháme domů“?|místo, konkrétně směr|čas|příčinu|Ptáme se kam. Směr patří k místním okolnostem.
+3|Co rozvíjí příslovce velmi ve větě „Vlak jel velmi pomalu“?|pomalu|vlak|žádný jiný výraz|Nejdřív určíme způsob jízdy, pomalu. Pak se ptáme, jak moc pomalu.
+3|Čím nahradíš nevhodné spojení „běžel více rychleji“ při srovnání dvou výkonů?|běžel rychleji|běžel nejrychleji ze všech|běžel rychlý|Druhý stupeň už srovnání vyjadřuje. Přidání více je nadbytečné.
+## skladba||
+Podmět může být všeobecný. Ve větě „V rozhlase hlásili bouřky“ nemáme na mysli konkrétní lidi. Porovnej „Redaktoři přišli do studia. Hned hlásili bouřky.“ Ve druhé větě je podmět nevyjádřený, ale z předchozí věty víme přesně, kdo hlásil.
+2|Kde je podmět všeobecný, pokud neznáme žádné konkrétní mluvčí?|V rádiu říkali, že přijde mráz.|Hlasatel varoval řidiče.|Mrzne.|V první větě jde o blíže neurčené lidi. Hlasatel je vyjádřený podmět, Mrzne je věta jednočlenná.
+Rozbor věty od středu
+„Malý ježek večer našel pod keřem brouka.“ Co se stalo? Našel. Kdo našel? Ježek. Podtrhni základní dvojici ježek – našel. Zbylá slova připoj otázkami. Jaký ježek? Malý. Kdy našel? Večer. Kde našel? Pod keřem. Koho nebo co našel? Brouka.
+Do sešitu zakresli nahoře ježek a našel. Pod ježka patří malý, pod našel patří večer, pod keřem a brouka. Předložku piš u jména. Teď podle stejného schématu vytvoř další větu. Například „Naše kočka ráno chytila na půdě myš.“
+Zkus větu zkrátit. „Našel brouka.“ Z předchozího textu víme, kdo jej našel, a můžeme doplnit on. Podmět je nevyjádřený. Ve větě „Stmívá se“ původce děje doplnit nejde. Věta je jednočlenná. Samotné „Ticho!“ je větný ekvivalent.
+Slovosled ovlivňuje, co chceme zdůraznit. „Pod keřem seděl ježek“ odpovídá na otázku, kdo tam seděl. „Ježek seděl pod keřem“ se hodí, když se ptáme na místo.
+1|Co je ve větě „Za domem rozkvetly růže“ podmětem?|růže|domem|rozkvetly|Kdo nebo co rozkvetlo? Růže. Podmět může stát až na konci.
+2|Na kterém slově závisí malý ve větě „Malý ježek našel brouka“?|ježek|našel|brouka|Ptáme se jaký ježek. Malý je přívlastek shodný.
+3|Který přísudek určíš ve větě „Bratr je lékařem“?|je lékařem|jen je|bratr je|Sloveso být spojuje podmět s pojmenováním jeho povolání. Jde o přísudek jmenný se sponou.
+## shoda|Shoda přísudku s podmětem|shoda přísudku s podmětem,shoda podmětu s přísudkem,několikanásobný podmět,příčestí minulé
+Kdo vlastně vyhrál?
+„Závod vyhrály dívky.“ O koncovce přísudku nerozhoduje jméno stojící nejblíž. Zeptej se, kdo vyhrál. Dívky jsou ženského rodu v množném čísle, proto vyhrály. Závod je předmětem. Můžeš změnit pořadí na „Dívky vyhrály závod“.
+Pro množné číslo si zapamatuj čtyři obrazy. Kluci běželi, míče se kutálely, děti se smály, koťata spala. Míče jsou mužského neživotného rodu. Pozor na děti. Jedno dítě je středního rodu, ale děti jsou v množném čísle rodu ženského.
+Když stojí několikanásobný podmět před přísudkem, najdi nejprve jméno mužského životného rodu. Stačí jedno. „Eva a Pavel odešli.“ Bez takového členu píšeme obvykle y, například „Stoly a židle zmizely.“ Pokud jsou všechny členy středního rodu v množném čísle, napíšeme a. „Koťata a štěňata usnula.“ Naproti tomu „Kotě a štěně usnuly.“
+Když podmět v dané větě nevidíš, vrať se o větu zpět. „Hráčky doběhly k cíli. Pak si odpočinuly.“ Bez znalosti skupiny nelze u některých vět vybrat jediné správné zakončení.
+@Doplň koncovku příčestí. _|-i|-y|-a
+1a|Psi štěkal___.|Psi jsou v množném čísle rodu mužského životného.
+1b|Větve praskal___.|Jedna větev je ženského rodu. Větve praskaly.
+1c|Kuřata pípal___.|Kuřata jsou rodu středního v množném čísle.
+2b|Na dvoře stál___ vozy.|Vozy jsou mužského neživotného rodu. Na postavení podmětu na konci této věty nezáleží.
+2b|Děti se vrátil___ ze školy.|V množném čísle jsou děti ženského rodu. Vrátily se.
+2a|Na start dorazil___ závodníci.|Závodníci jsou mužského životného rodu, proto dorazili.
+2c|Z polí odlétal___ hejna hus.|Podmět je hejna, nikoli hus. Hejna jsou středního rodu.
+3a|Teta a strýc vystoupil___ z vlaku.|Strýc je mužského životného rodu. V této dvojici má přednost.
+3b|Kotě a štěně si hrál___.|Oba členy jsou středního rodu v jednotném čísle. Společný přísudek má -y.
+3c|Kola a auta zmizel___ ze silnic.|Oba členy podmětu mají střední rod a množné číslo.
+3b|Fotbalistky skórovaly. Pak se radoval___.|I v druhé větě jsou nevyjádřeným podmětem fotbalistky.
+3a|Jejich vítězství oslavoval___ fanoušci.|Kdo oslavoval? Fanoušci. Vítězství označuje předmět oslavy.
+## pravopis|Pravopis slov, koncovky, velká písmena a čárky|pravopis,vyjmenovaná slova,velká písmena,interpunkce,koncovky podstatných jmen
+Tři různé důvody pro stejné písmeno
+„Mladí psi se vyběhali.“ Ve slově mladí ověř koncovku vzorem mladý a rodem jména psi. Ve slově vyběhali je na začátku předpona vy-. Koncové i patří příčestí a řídí se podmětem psi. Jedna věta tedy vyžaduje tři různé postupy.
+Vyjmenovaná slova vybírej podle významu. Být doma znamená nacházet se doma, bít na buben znamená udeřit. Nabýt zkušenosti znamená získat je, nabít telefon znamená doplnit elektrickou energii. Nezaměň mlýn na obilí se slovesem mlít. Tady je v příbuzných slovech rozdílný pravopis.
+V koncovce podstatného jména si pomoz vzorem ve stejném pádě. „Na poli“ jako „na moři“, „s holuby“ jako „s pány“. Jméno holub je životné, přesto má v sedmém pádě množného čísla tvrdé y. Nepleť si pádovou koncovku se shodou přísudku.
+Diktát ve dvojici. Jeden přečte větu, druhý ji bez předlohy zapíše. „Za starými mlýny se ozývaly hlasy.“ Zkontrolujte po řadě starými podle mladými, mlýny podle mlýn a hrady, ozývaly podle podmětu hlasy. Vyměňte si role a vytvořte podobnou větu.
+1|Které sloveso znamená udeřit do něčeho?|bít|být|zbýt|Bít znamená dávat rány. Být označuje existenci či stav.
+3|Jak zdůvodníš zápis „s holuby“?|Sedmý pád množného čísla podle vzoru pán|Shoda s životným podmětem|Příbuznost s vyjmenovaným slovem|S holuby jako s pány. Pravidlo shody platí pro příčestí, tady jde o jméno.
+3|Ve kterém spojení sloveso znamená získat?|nabýt důvěry|nabít telefon|bít na poplach|Nabýt důvěry znamená důvěru získat. Podobně nabýt zkušeností.
+## rec|Přímá řeč, uvozovací věty a souvětí|přímá řeč,uvozovací věta,nepřímá řeč,čárka v souvětí
+Kdo přesně co vyslovil?
+„Mám klíč,“ zašeptala Eva. V uvozovkách jsou přesná slova postavy. Za oznamovací větou stojí před koncovými uvozovkami čárka. Uvozovací věta pokračuje malým písmenem. U otázky a zvolání místo čárky ponecháš otazník nebo vykřičník. „Kde je zámek?“ zeptal se Adam.
+Předsuneš-li uvozovací větu, odděl ji dvojtečkou. Adam řekl: „Počkám venku.“ V přímé řeči začni velkým písmenem. Při střídání mluvčích pomůže nový odstavec.
+Při převodu do nepřímé řeči uvozovky zmizí. Adam řekl, že počká venku. Mluvčí se změnil, proto místo počkám čteme počká. Před že stojí čárka. Otázku „Přijdeš?“ lze převést na „Zeptal se mě, zda přijdu.“ Celé souvětí už otázkou není.
+V souvětí nejdřív najdi přísudky. „Když se setmělo, rozsvítili jsme.“ Čárka odděluje větu uvedenou spojkou když. Ve spojení „Odložila klíč a rozsvítila“ se před slučovacím a čárka nepíše. Vloženou vedlejší větu odděl z obou stran. „Klíč, který našla Eva, ležel na stole.“
+Zkus krátký dialog přepsat jako vyprávění svědka. Ověř, že jsi nezměnil, kdo našel klíč a kdo čeká.
+@Co patří do mezery? _|čárka|dvojtečka|žádné znaménko
+1b|Eva řekla___ „Mám klíč.“|Uvozovací věta stojí před přímou řečí. Následuje dvojtečka.
+1a|Řekl___ že přijde.|Čárka odděluje vedlejší větu se spojkou že.
+1c|Vzal si mapu___ a baterku.|A spojuje dvě věci v prostém výčtu.
+2a|Když se vrátil___ bylo ticho.|Čárka uzavírá první větu. Druhá začíná slovem bylo.
+2b|Adam se zeptal___ „Kde je klíč?“|Slova postavy uvádíme dvojtečkou.
+2c|„Počkáš?“___ zeptala se Eva.|Po otazníku a koncových uvozovkách další čárka nepatří.
+2a|„Počkám___“ slíbil Adam.|Za oznamovací přímou řečí před uvozovací větou stojí čárka uvnitř uvozovek.
+3a|Kniha, kterou čtu___ má sto stran.|Vedlejší věta kterou čtu se uzavírá druhou čárkou.
+3a|Chtěl jít ven___ ale začalo pršet.|Spojka ale vyjadřuje odporovací vztah, proto ji předchází čárka.
+3|Který převod odpovídá slovům Evy „Zavolám ti“ určeným Adamovi?|Eva Adamovi řekla, že mu zavolá.|Adam Evě řekl, že jí zavolá.|Eva řekla, že jí Adam zavolá.|Volat má Eva. Při převodu změň první osobu na třetí a ti na mu.
+3|Který zápis správně připojuje uvozovací větu k otázce?|„Půjdeš?“ zeptal se Ota.|„Půjdeš?“, zeptal se Ota.|„Půjdeš,“ zeptal se Ota?|Otazník náleží otázce uvnitř uvozovek. Uvozovací věta začíná malým písmenem.
+3|Která věta podává obsah otázky nepřímo?|Ptala se, jestli prší.|Ptala se: „Prší?“|„Prší?“ zajímala se.|Nepřímá otázka je uvedena spojkou jestli. Mluvčí nepřebírá přesná slova do uvozovek.
+## sloh|Komunikace, diskuse a práce s informacemi|sloh,komunikace,diskuse,referát,mluvený projev,manipulace
+Stejná událost, tři různá sdělení
+Školní rozhlas hlásí „Ve středu ve dvě hodiny začíná na dvoře burza knih.“ Kamarádovi napíšeš „Půjdeš se mnou ve středu na burzu?“ Na plakát se hodí „Dej přečtené knize nový domov!“ První sdělení informuje, druhé zjišťuje zájem, třetí vybízí. Každé počítá s jiným posluchačem nebo čtenářem.
+Když se ve třídě rozhoduje o místě burzy, nestačí říct „Na chodbě je to lepší“. Přidej důvod, který může ostatní přesvědčit. „Navrhuji chodbu, protože při dešti knihy nezmoknou.“ Spolužák může upozornit na nedostatek místa. Nejdřív vlastními slovy zopakuj jeho námitku, potom navrhni řešení. Tím si ověříš, že jste si rozuměli.
+Při vystoupení si připrav tři hesla, nikoli celý text k rychlému přečtení. Dívej se na posluchače, drž přiměřený odstup a důležité údaje vyslov pomalu. Zkus burzu představit během půl minuty. Posluchač má vědět, co může přinést a kdy a kam má přijít.
+1|Co je cílem věty „Přines na burzu jednu knihu!“?|vyzvat k činu|popsat vzhled knihy|sdělit výsledek burzy|Sloveso v rozkazovacím způsobu vybízí čtenáře, aby něco udělal.
+3|Co je věcnou reakcí na námitku „Na chodbě by stoly překážely“?|Změřme, kolik místa po rozložení stolů zbude.|Ty vždycky všechno kazíš.|Chodba je prostě nejlepší.|Měření poskytne společný podklad pro rozhodnutí. Zbylé odpovědi námitku neřeší.
+3|Který údaj potřebuje účastník oznámené akce k včasnému příchodu, když už zná místo i den?|čas zahájení|barvu plakátu|počet autorů plakátu|Den a místo nestačí k určení hodiny setkání.
+## vypravovani|Vypravování podle obrázků a práce se zápletkou|vypravování,vypravování podle obrázků,rozvinuté vypravování,zápletka,vyvrcholení,rozuzlení
+Tři obrázky v hlavě
+První obrázek zachycuje prázdné nástupiště a dívku s pouzdrem. Na druhém dívka v prázdném pouzdře hledá housle. Na třetím přibíhá chlapec s nástrojem v ruce. Co se stalo mezi obrázky? Rozhodni, kdo vypráví, a najdi důvod, proč musí chlapec pospíchat.
+Poslední minuta
+Do odjezdu zbývala minuta. Otevřela jsem pouzdro, abych do něj schovala jízdenku. Uvnitř ležel jen smyčec. Housle zůstaly v čekárně na lavičce!
+„Počkejte!“ křikla jsem. Dveře vlaku píply. Vtom se na schodech objevila modrá čepice mého bratra. Doběhl ke mně a vtiskl mi housle do ruky.
+Když se vlak rozjel, seděla jsem u okna. Bratr mi z nástupiště ukázal, že mám pouzdro zapnout.
+Jak je příběh postavený
+Časový údaj vytváří napětí. Prázdné pouzdro přináší problém, tedy zápletku. Pípnutí dveří ohlašuje okamžik největšího ohrožení. Bratr vrátí housle a poslední gesto děj uzavře. Krátká slovesa píply a doběhl jsou přesnější než opakované bylo a dělal.
+Napiš příběh z pohledu bratra ve třech odstavcích. Jak zjistil, komu housle patří? Co ho zdrželo? Konec musí souhlasit s událostí na nástupišti. Jako osnovu můžeš použít „Nález – běh k vlaku – úleva“.
+@Kterou část příběhu představuje úryvek? _|výchozí situaci|zápletku|rozuzlení
+1a|V sobotu ráno jsme tábořili u rybníka.|Víme kdy a kde. Problém zatím nenastal.
+1b|Po otevření pouzdra zjistila, že housle zmizely.|Chybějící nástroj je překážka, kterou je nutné překonat.
+1c|Hajný našel správnou cestu a bezpečně nás dovedl domů.|Bloudění skončilo návratem do bezpečí.
+2b|Před vystoupením náhle zhasla všechna světla a nikdo nevěděl proč.|Nečekaná změna staví postavy před problém.
+2c|Ztracený klíč nakonec vypadl z podšívky a mohli jsme odemknout.|Nález klíče odstranil překážku.
+2|Jakou osobu používá vypravěčka ve větě „Otevřela jsem pouzdro“?|první jednotného čísla|třetí jednotného čísla|první množného čísla|Pomocné sloveso jsem ukazuje na já.
+2|Co nejlépe zpřesní větu „Bratr se rychle pohyboval po schodech nahoru“?|Bratr vyběhl po schodech.|Bratr byl na schodech.|Bratr se nacházel nahoře.|Vyběhl vyjadřuje pohyb, směr i rychlost.
+3|Která věta urychluje děj těsně před odjezdem vlaku?|Dveře píply.|Vlak má třicet oken.|Nádraží postavili v roce 1920.|Krátká věta označuje okamžitou událost, další dvě přerušují příběh popisem.
+3|Který konec odpovídá příběhu, v němž dívka odjela a bratr zůstal na místě?|Z okna mu ještě zamávala.|Bratr usedl vedle ní ve vlaku.|Oba se pěšky vrátili domů.|Zamávání z okna zachovává polohu obou postav.
+3|Převeď „Bratr mi podal housle“ do vyprávění bratra.|Podal jsem sestře housle.|Sestra mi podala housle.|Bratr mi podal sestru.|Předávající bratr se stane vypravěčem, příjemcem zůstane sestra.
+3|Co přidává napětí ve větě „Do odjezdu zbývala minuta“?|Přesná krátká lhůta|Jméno strojvedoucího|Popis nástupiště|Čtenář chápe, že na vyřešení problému je málo času.
+3|Která osnova zachová příčinnou návaznost děje bez návratu do minulosti?|Ztráta mapy – hledání cesty – návrat|Návrat – ztráta mapy – hledání cesty|Hledání ztracené mapy – první ztráta mapy – návrat|Ztráta je důvodem hledání, návrat jeho výsledkem.
+## popis|Popis předmětu a osoby|popis předmětu,popis osoby,popis,osnova popisu,vzhled
+Pozná někdo tvůj předmět mezi deseti podobnými?
+Představ si ztráty a nálezy. „Je to hezká láhev“ pracovníkovi moc nepomůže. Vyber údaje, které ji odliší. Postupuj od celku k částem, například od velikosti a materiálu přes uzávěr až po zvláštní značku.
+Modelový popis
+Láhev je vysoká asi jako školní sešit na délku. Má válcovité tělo z matného zeleného kovu. Hrdlo uzavírá černé šroubovací víčko s poutkem. Na boku těsně nad dnem je bílá samolepka ve tvaru velryby. Levý okraj samolepky se odlepuje.
+Všimni si přesných pojmenování hrdlo, poutko a dno. Polohu vyjadřuje spojení těsně nad dnem. Vynechat můžeme příběh, kdo láhev koupil. Nejde o poznávací znak.
+Při popisu osoby si zvol podobný směr, například od postavy k obličeji a oblečení. Říkej, co vidíš. Z výrazu tváře na jedné fotografii neusuzuj, že je člověk vždy nevlídný. Vlastnost raději dolož jednáním. „Všimla si nového spolužáka a nabídla mu místo.“
+Zkus napsat pět vět o běžném předmětu bez uvedení názvu. Dej text spolužákovi a požádej ho o náčrtek. Podle rozdílů poznej, co je třeba zpřesnit.
+@Co ve větě převažuje? _|pozorovatelný znak|osobní hodnocení|událost
+1a|Pouzdro má dva modré zipy.|Počet i barvu můžeme zkontrolovat.
+1b|To je nejhezčí batoh ze všech.|Krása závisí na vkusu pozorovatele.
+1c|Včera mi láhev vypadla z tašky.|Věta vypráví, co se stalo.
+2a|V levém dolním rohu chybí kousek látky.|Polohu i poškození lze ověřit.
+2b|Barva víčka je příšerná.|Příšerná vyjadřuje názor. Červená by označila barvu.
+2c|Při běhu se poutko přetrhlo.|Přetržení je změna, která nastala v čase.
+2|Jak nejlépe upřesníš „něco je na víčku“?|Na středu víčka je kovové očko.|Na víčku je taková věc.|Víčko je zajímavé.|Pojmenování, poloha a materiál pomohou očko nakreslit.
+2|Která osnova postupuje od celku k detailu?|tvar batohu – kapsy – škrábanec na přezce|škrábanec – barva zipu – velikost batohu|nákup – cesta – ztráta|Začínáme podobou celého batohu, končíme malým poškozením.
+3|Který údaj nejlépe odliší jednu z pěti stejných nových lahví téže barvy?|nápis s iniciálami na dně|barva těla|běžný objem tohoto modelu|Iniciály mohou patřit jediné láhvi, další znaky jsou společné.
+3|Které tvrzení o osobě lze ověřit pouze z fotografie?|Má kostkovanou šálu.|Každý den pomáhá ostatním.|Vždycky se opozdí.|Oblečení na snímku vidíš. Opakované chování vyžaduje více pozorování.
+3|Co nejlépe dokládá ohleduplnost postavy?|Přidržela dveře člověku s berlemi.|Měla dlouhou bundu.|Byla vysoká.|Konkrétní jednání ukazuje, že si všimla potřeb druhého.
+3|Kterou větu vynecháš při popisu ztracené peněženky pro nálezce?|Dostal jsem ji k narozeninám.|U zipu chybí jezdec.|Na rohu je modrá záplata.|Příležitost předání nálezce na peněžence nepozná.
+## postup|Popis pracovního postupu|pracovní postup,popis pracovního postupu,návod
+Návod, který lze vyzkoušet
+Cílem je vyrobit záložku s okénkem pro jeden řádek textu. Připrav si proužek papíru dlouhý 16 cm a široký 5 cm, tužku, pravítko a nůžky se zaoblenými hroty. Před stříháním pracuj vsedě u stolu.
+Polož proužek delší stranou k sobě. Přelož ho napůl tak, aby se setkaly kratší strany. Na přehnutém okraji vyznač uprostřed úsek dlouhý 1 cm. Od obou značek veď dovnitř dvě rovnoběžné čáry dlouhé 6 cm. Jejich konce spoj. Vystřihni vyznačený obdélník od přehybu. Papír rozlož a přilož na řádek.
+Proč záleží na pořadí? Kdybys stříhal z otevřené strany, dostal bys po rozložení zářezy na okrajích místo jednoho okénka. Správný výsledek má uprostřed otvor dlouhý 12 cm a široký 1 cm. Papír zůstává v jednom kuse.
+Při psaní návodu uveď výsledek, vybavení, jednotlivé úkony a způsob kontroly. Zvol jeden způsob vyjadřování. Buď „přelož, vyznač, vystřihni“, nebo „přeložíme, vyznačíme, vystřihneme“. Vyzkoušej návod na spolužákovi. Nic mu při práci nenapovídej a oprav v textu krok, u něhož se zastavil.
+@Do které části návodu patří věta? _|pomůcky|pracovní krok|kontrola výsledku
+1a|Potřebuješ pravítko a tužku.|Jde o vybavení před začátkem.
+1b|Přelož proužek napůl.|Pokyn říká, co má čtenář udělat.
+1c|Hotové okénko má být dlouhé 12 cm.|Srovnáváme výsledek s očekávaným rozměrem.
+2b|Spoj konce obou čar.|Sloveso spoj označuje další úkon.
+2c|Po rozložení musí papír zůstat vcelku.|Čtenář si ověří, zda záložku neprostřihl.
+2a|K výrobě bude nutný také pevný papír.|Jde o materiál potřebný před prací.
+2|Co doplníš do řady „přelož, narýsuj, …“, aby zůstal stejný způsob pokynů?|vystřihni|vystřihli jsme|vystřihnete|První dvě slovesa oslovují jednoho čtenáře rozkazovacím způsobem.
+2|Který pokyn stanoví přesnou délku čáry?|Narýsuj úsečku dlouhou 6 cm.|Udělej čáru akorát.|Něco tam nakresli.|Míra i jednotka umožňují práci zopakovat.
+3|Co hrozí, když místo přehybu vystřihneš otvor od obou volných okrajů?|Po rozložení budou zářezy na krajích.|Otvor se sám posune doprostřed.|Papír bude delší.|Přehyb odpovídá středu papíru. Volné okraje se po rozložení od sebe vzdálí.
+3|Proč má okénko po rozložení délku 12 cm, když čáry od přehybu měří 6 cm?|Výřez se zrcadlí do druhé poloviny.|Papír se stříháním natahuje.|Přičítá se šířka proužku.|Na každou stranu od středu připadá šest centimetrů.
+3|Čtenář se ptá „Který konec?“. Co v návodu nejspíš chybí?|přesné určení polohy|jméno výrobce tužky|autorův názor na výsledek|Když je možných míst více, pojmenuj je například kratší strana nebo přehnutý okraj.
+3|Který krok předchází vystřižení, aby šel výsledek zopakovat se stejnou přesností?|Vyznačení rozměrů|Vyzkoušení hotové záložky|Zhodnocení hotového okénka|Rozměry vyznačíme před nevratným stříháním.
+## dopis|Dopis, pohlednice a úřední e-mail|dopis,pohlednice,úřední dopis,soukromý dopis,e mail,adresát,odesílatel
+Komu píšeš a co od něj potřebuješ?
+Odesílatel píše zprávu, adresát ji přijímá. V soukromém dopise můžeš navázat na společný zážitek. „Milá Klárko,\nvzpomínáš na naši cestu na hrad? V sobotu tam pořádají noční prohlídky. Nechceš jet se mnou?\nMěj se krásně!\nHana“
+V e-mailu knihovně pomůže konkrétní předmět. Vhodný je například „Prosba o prodloužení výpůjčky“. Po oslovení s čárkou pokračuj na dalším řádku malým písmenem.
+Vážená paní knihovnice,\nprosím o prodloužení výpůjčky knihy Klub malých objevitelů o týden. Knihu mám vrátit 12. dubna. Mohla byste mi prosím potvrdit nový termín?\nDěkuji za pomoc.\nS pozdravem\nHana Malá
+Za samostatnou závěrečnou formulí S pozdravem nepíšeme čárku ani tečku. Před odesláním zkontroluj adresu, podpis a případnou přílohu. Hesla a další citlivé údaje do školního úkolu nepatří.
+Na pohlednici máš méně místa. Vlevo napiš pozdrav, krátký zážitek a podpis. Vpravo patří adresa příjemce včetně poštovního směrovacího čísla, nahoře je místo na známku. Zkus na papír nakreslit pohlednici pro vymyšlenou postavu z knihy.
+@Který prvek dopisu vidíš? _|oslovení|vlastní sdělení|rozloučení
+1a|Milá babičko,|Pátým pádem se obracíme k příjemci.
+1b|Včera jsme došli až k prameni.|Dozvídáme se, co se stalo.
+1c|S přáním hezkého dne|Jde o závěrečnou zdvořilostní formuli.
+2a|Vážený pane řediteli,|Píšící se zdvořile obrací na ředitele.
+2c|Měj se krásně!|Takto lze zakončit osobní zprávu.
+2|Hana napsala knihovnici. Kdo je adresát?|knihovnice|Hana|autor vypůjčené knihy|Adresát je ten, komu má zpráva přijít.
+2|Které oslovení užívá pátý pád správně?|Vážený pane učiteli,|Vážený pan učitel,|Váženému panu učiteli,|Při přímém oslovení se obě jména mění do pátého pádu.
+2|Jaký údaj pomůže poště správně směrovat pohlednici?|PSČ adresáta|rodné číslo pisatele|počet slov v pozdravu|PSČ je poštovní směrovací číslo. Osobní identifikátor odesílatele není potřeba.
+3|Jak začít na novém řádku po oslovení „Vážená paní učitelko,“?|prosím o zaslání zadání.|. Prosím o zaslání zadání.|, prosím o zaslání zadání.|Po oslovení zakončeném čárkou věta pokračuje malým písmenem.
+3|Který předmět e-mailu usnadní vyřízení ztráty bundy v šatně?|Ztracená modrá bunda v šatně 6. třídy|Pomoc!!!|Zpráva ode mě|Příjemce pozná problém, hledanou věc i místo.
+3|Co patří po samostatném závěru „S pozdravem“ před podpisem na dalším řádku?|žádné interpunkční znaménko|povinná čárka|povinný vykřičník|Samostatná nevětná formule se zde píše bez znaménka.
+3|Proč v žádosti nestačí „Prosím, prodlužte mi to“?|Není jasné, kterou výpůjčku a o kolik.|Chybí obrázek knihy.|Ve zprávě nesmí být slovo prosím.|Žádost má být konkrétní. Přidej název a požadovanou dobu.
+## cteni|Čtení s porozuměním, výpisky a ověřování zpráv|čtení s porozuměním,výpisky,hlavní myšlenka,klíčová slova,fakta,názory,reklama,čtenářská lekce
+Malý výzkum ve školní zahradě
+Žáci zalévali po sedm dní dva stejně velké záhony stejným množstvím vody. Povrch prvního zakryli slámou, půdu na druhém nechali holou. Každé ráno před zaléváním měřili vlhkost ve stejné hloubce. Šestkrát byla zem pod slámou vlhčí, jednou byla naměřená vlhkost na obou záhonech stejná.
+Na školní nástěnce se objevil titulek „Se slámou už nikdy nemusíte zalévat!“
+Co opravdu víme?
+Tématem je vlhkost půdy. Hlavní sdělení zní, že při tomto týdenním pozorování zůstávala půda pod slámou většinou vlhčí. Číslo šest dokládá slovo většinou. Pokus neukázal, co se stane bez vody. Žáci přece oba záhony zalévali. Titulek slibuje víc, než dokazují měření.
+Výpisky mohou být velmi krátké. „Dva záhony, sedm dní, stejná zálivka. Pod slámou šestkrát vlhčeji, jednou shoda. Bez zálivky nezkoušeno.“ Připoj zdroj. Tady je jím modelový text Malý výzkum ve školní zahradě. U internetového článku zaznamenej autora či instituci, název, datum a odkaz.
+Při čtení zprávy si označ zvlášť údaj, názor a neověřenou domněnku. Důvěru neposuzuj podle počtu vykřičníků. Zkus navrhnout titulek s méně než devíti slovy, který uvádí jen doložený výsledek.
+@Jakou roli má uvedená věta v zápisu z pokusu? _|údaj z měření|osobní hodnocení|nepodložený slib
+1a|Teploměr ukázal 18 °C.|Jde o hodnotu odečtenou z přístroje.
+1b|Měření bylo nejnudnější částí dne.|Nuda je pocit hodnotitele, jiný žák se mohl bavit.
+2c|Kupte si naši slámu a už nikdy nebudete zalévat!|Slib se týká všech budoucích případů. Žádné takové měření ve větě není.
+2a|Ve třech ze čtyř měření byla půda teplejší.|Výsledek udává srovnání a počet měření.
+2b|Podle mě je zahrada se slámou krásnější.|Výrazy podle mě a krásnější prozrazují hodnocení.
+2|Jak nejlépe zkrátíš záznam „V pondělí napršelo 5 mm, v úterý nepršelo“?|Po 5 mm, Út 0 mm|Dva deštivé dny|V úterý déšť zeslábl na 5 mm|Přesný výpis zachová oba dny, hodnoty i jednotku.
+2|Co pomůže dohledat článek použitý v referátu?|autor, název a odkaz|barva pozadí webu|počet vět ve výpisku|Údaje o zdroji umožní ověřit, zda shrnutí odpovídá originálu.
+3|Oba záhony zalévali. Co nelze z takového pokusu přímo zjistit?|Zda by rostliny přežily bez vody|Který záhon zalévali|Zda byl aspoň jeden záhon zalévaný|Varianta bez vody v tomto pokusu chyběla.
+3|Půda byla šestkrát vlhčí pod slámou, jednou byla shoda. Které shrnutí je přesné?|Pod slámou byla většinou vlhčí.|Pod slámou byla vždy vlhčí.|Pokaždé byly oba záhony stejné.|Jeden případ shody vylučuje vždy. Šest ze sedmi znamená většinu.
+3|Titulek tvrdí „Každé dítě miluje špenát“. Dotázali se tří spolužáků. Co je hlavní slabinou?|Ze tří odpovědí dělá závěr o všech dětech.|Titulek není otázka.|Slovo špenát je příliš krátké.|Malá skupina nedokládá názor všech dětí.
+3|Dva weby opakují stejnou zprávu slovo od slova. Co ověříš před závěrem, že máš dva nezávislé zdroje?|Zda oba nepřevzaly stejný původní text|Zda se liší barva stránky|Zda mají oba obrázky|Převzatá zpráva není další nezávislé svědectví. Hledej původ informace.
+3|Co odlišuje přesnou citaci od vlastního shrnutí?|Citace zachovává přesné znění a označuje zdroj.|Shrnutí musí opsat všechna slova.|Citace smí libovolně změnit smysl.|Při citaci zachováš slova a vyznačíš převzetí. Také u shrnutí uvedeš zdroj.
+## literatura|Literární druhy, žánry a autoři|literatura,próza,pohádka,pověst,báje,mýtus,bajka,epika,literární žánry
+Stejný les, různé příběhy
+Jestliže na cestě tajemným lesem hrdina splní tři úkoly a pomůže mu mluvící liška, nejspíš čteš kouzelnou pohádku. Když se děj váže ke skutečnému hradu a lidé si vyprávějí o jeho ukrytém pokladu, může jít o pověst. Vyprávění o božstvu, které stvořilo les, může být báje. Krátký příběh o lišce a havranovi, který ukazuje nebezpečí lichotek, je bajka.
+Rozlišuj autora a sběratele. Božena Němcová i Karel Jaromír Erben zaznamenávali a literárně upravovali lidová vyprávění. Erben napsal také sbírku básní Kytice. Alois Jirásek zpracoval Staré pověsti české. Německé pohádky sbírali bratři Grimmové. Dánský spisovatel Hans Christian Andersen vytvořil například pohádku Ošklivé káčátko.
+Žánr nepoznáš podle jediného slova. Zvíře vystupuje v pohádce i bajce. Ptej se, zda příběh vede k obecně platnému ponaučení, jakou úlohu mají kouzla a zda vyprávění vysvětluje původ světa nebo konkrétního místa.
+Úkol. Vymysli dva konce příběhu o ztraceném klíči. V prvním ať klíč splní přání, ve druhém ať odemkne tajnou chodbu pod skutečným hradem. Které další údaje by druhý konec přiblížily pověsti?
+1|Kdo napsal sbírku Kytice?|Karel Jaromír Erben|Alois Jirásek|Hans Christian Andersen|Kytice je Erbenova básnická sbírka známá zejména baladami.
+3|Co nejlépe odliší bajku od pohádky, pokud v obou mluví liška?|Jednání postav v bajce názorně ukazuje lidskou vlastnost a ponaučení.|Liška musí mít v bajce jméno.|Bajka se musí odehrávat ve městě.|Mluvící zvíře samo nestačí. Rozhoduje, jak příběh vystihuje lidské chování.
+3|Který detail nejvíce přibližuje příběh o duchovi pověsti?|Vypravěč ukazuje konkrétní dochovanou věž a spojuje příběh s jejím vznikem.|Duch se objeví přesně třikrát.|Postava musí splnit tři úkoly.|Pro místní pověst je typická vazba na skutečné místo. Trojice úkolů připomíná spíše pohádku.
+## lyrika|Lyrika, epika a drama. Jak číst báseň|lyrika,lyrické texty,lyrickými texty,literární druhy,poezie,báseň,verš,rým,přednes
+Déšť za oknem
+Na okně se kapka třese,\nšedý den se schoval v lese.\nPrázdná židle vedle mě.\nKdo tu dneska usedne?
+Čtu poprvé. Co vidím? Kapku na skle a volnou židli. Co si domýšlím? Mluvčí možná na někoho čeká. Slovo možná je důležité. Z básně nepoznáme, kdo má přijít. Pocit osamění lze doložit prázdnou židlí a poslední otázkou.
+Jednomu řádku básně říkáme verš. Skupina veršů tvoří sloku. Ukázka má jednu sloku o čtyřech verších. Slova třese a lese se na konci veršů zvukově shodují, vytvářejí rým. Báseň se ale rýmovat nemusí. Den se nemůže opravdu schovat. Přisuzujeme mu lidské jednání, proto mluvíme o zosobnění. Přirovnání by mohlo znít „kapka jako korálek“.
+Lyrika zachycuje hlavně pocity, nálady a myšlenky. Epika se opírá o vyprávěný děj. Drama je určeno k předvádění, děj se často rozvíjí řečí a jednáním postav. Veršovaný příběh může být epický. Samotné řádky ještě nerozhodnou.
+Přednes. Přečti první dva verše plynule. Po slově mě na chvíli zmlkni. Závěrečnou otázku vyzkoušej jednou se zvědavostí a podruhé se smutkem. Napiš další dva verše, které náladu změní, aniž vyslovíš slovo radost.
+@Který literární druh nejlépe odpovídá popisu? _|lyrika|epika|drama
+1a|Báseň vyjadřuje stesk po domově bez souvislého děje.|V centru je pocit, tedy typický znak lyriky.
+1b|Vypravěč líčí cestu sourozenců za pokladem.|Čtenář sleduje příběh zprostředkovaný vypravěčem.
+1c|Hra pro jeviště obsahuje repliky a scénické poznámky.|Text je určen k předvádění herci.
+2b|Veršovaný příběh vypráví o závodě zajíce se želvou.|Verše nevylučují epiku. Důležitý je vyprávěný děj.
+2a|Ve čtyřech verších mluvčí sděluje svůj pocit klidu u vody.|Nálada je podstatnější než sled událostí.
+2|Kolik veršů má jedna sloka složená ze čtyř básnických řádků?|čtyři|jeden|osm|Každý básnický řádek tvoří jeden verš.
+2|Co představuje spojení „kapka jako korálek“?|přirovnání|scénickou poznámku|pojmenování autora|Kapka je pomocí slova jako přirovnána ke korálku.
+2|Která koncová slova vytvářejí rým?|třese – lese|okně – les|den – kapka|Na konci třese a lese slyšíme stejnou zvukovou část.
+3|Co můžeme z verše „Prázdná židle vedle mě“ bezpečně vyčíst?|Židle vedle mluvčího není obsazená.|Mluvčí čeká na sestru.|Židle je rozbitá.|Jistá je prázdná židle. Příčina ani očekávaná osoba nejsou uvedeny.
+3|Kde se neživé věci připisuje lidské jednání?|Den se schoval v lese.|Na skle je voda.|Okno má dva díly.|Schovat se je zde obrazné jednání dne. Jde o zosobnění.
+3|Proč nemusí být básnické já totožné s autorem?|Autor může vytvořit smyšleného mluvčího.|Básně nikdy nemají autora.|Každá báseň musí být v množném čísle.|Mluvčí je hlas uvnitř básně. Autor může napsat třeba báseň z pohledu stromu.
+3|Jak může interpret změnit vyznění stejné závěrečné otázky při přednesu?|Změní melodii, tempo a délku pauzy.|Vynechá polovinu slov a tvrdí, že jde o přesný přednes.|Přepíše autora.|Hlas a pauzy mohou naznačit jiný pocit, aniž se změní text.
+## dilna|Čtenářská dílna, postavy a vlastní hodnocení|čtenářská dílna,čtenářský deník,charakteristika postavy,vypravěč,dramatizace,filmové zpracování
+Sedmé místo
+Na výsledkové listině jsem byl sedmý. Trenér sliboval cestu na závody jen první šestici. U dveří ležel lístek s časem pátého běžce. Číslo na něm bylo moje. V tabulce nám prohodili jména.
+Rozběhl jsem se za trenérem. Pak jsem zahlédl Vítka. Telefonoval babičce, že konečně pojede. Schoval jsem lístek do kapsy.
+Večer mi přišla zpráva od Vítka. „Našel jsem svůj čas. Zítra tam zajdeme spolu.“
+Čti jako detektiv
+Vypravěč je účastníkem děje. Známe jeho úmysl, ale nevíme jistě, proč lístek schoval. Mohl chtít kamaráda ušetřit zklamání nebo se bát rozhovoru. Při výkladu uveď doklad. Změnu rozhodnutí pozorujeme ihned po telefonátu. Vítkova zpráva ukazuje ochotu problém řešit. Kdo nakonec odjede, text neprozradí.
+Převyprávěj děj ve třech větách a odděl vlastní hodnocení. Věta „Vážím si Vítka, protože se ozval sám“ obsahuje názor i důvod. Věta „Bylo to dobré“ čtenáři neřekne proč. Při hodnocení knihy si všímej také jazyka, překvapivosti a toho, zda postavy působí uvěřitelně.
+Zahrajte scénu ve dvojici. Jeden řekne do telefonu zprávu babičce, druhý beze slov schová lístek. Film může využít detail ruky, kniha myšlenky vypravěče. Nakresli tři políčka komiksu a domysli čtvrté. Jasně označ vlastní pokračování.
+Do čtenářského deníku zapiš autora a název své knihy, dvě vlastnosti postavy s příkladem a otázku do diskuse. V katalogu vyhledej další knihu stejného autora. V minutovém referátu ji představ tak, abys neprozradil závěr.
+1|Kdo vypráví příběh začínající slovy „Na listině jsem byl sedmý“?|účastník závodu|listina|trenér v roli rozhodčího|První osoba a vlastní pořadí ukazují, že vypráví závodník.
+1|Co je replikou v divadelní hře?|promluva postavy|jméno nakladatele|číslo stránky|Repliku pronáší postava ve hře.
+1|Co patří k základním údajům v záznamu o přečtené knize?|jméno autora a název|jen barva obálky|jen číslo poslední stránky|Autor a název pomohou ostatním knihu najít.
+2|Čím v knihovním katalogu začneš, hledáš-li další knížky Veroniky Válkové?|polem autor|polem počet stran|polem rok vrácení|Jednotlivé tituly se liší, ale mají společnou autorku.
+2|Ve větě „Schoval jsem lístek do kapsy“ je přímo uvedeno co?|jednání vypravěče|jeho přesný důvod|konečné pořadí závodu|Text popisuje čin. Důvod musíme vyvozovat z okolí.
+2|Která věta je hodnocení s důvodem?|Závěr mě překvapil, protože se ozval sám soupeř.|Závodník přišel domů.|Na listině bylo sedm jmen.|Hodnocení vyjadřuje dojem a spojka protože uvádí jeho důvod.
+2|Co by ve scénáři mohlo být scénickou poznámkou?|Tiše zasune lístek do kapsy.|„Zítra se uvidíme!“|„Co se stalo?“|První údaj popisuje pohyb herce. Zbývající možnosti jsou repliky.
+3|První šestice má jet na závod. Víme jen, že se v pořadí prohodila dvě jména. Co je třeba před konečným rozhodnutím?|Porovnat startovní čísla, časy a výsledkovou listinu.|Vybrat běžce s kratším jménem.|Nechat jet vždy toho, kdo zavolal první.|Výsledek musí být doložen záznamy, nikoli pořadím telefonátů.
+3|Vypravěč schová lístek hned po kamarádově radostném telefonátu. Který výklad je opatrný?|Možná nechce kamarádovi zkazit radost.|Určitě už nechce nikdy závodit.|Trenér mu určitě zakázal mluvit.|Časová návaznost podporuje první možnost, ale skutečný motiv nebyl výslovně řečen.
+3|Co se při změně vypravěče na Vítka může změnit, i když děj zůstává stejný?|Ke kterým myšlenkám má čtenář přímý přístup|Pořadí zaznamenané na původní listině|Počet postupových míst|Vítek zná vlastní myšlenky. Úvahy kamaráda musí odhadovat.
+3|Jak film beze slov zdůrazní váhání postavy s lístkem?|Detailem ruky, která se zastaví a schová lístek|Záběrem prázdného parkoviště bez postav|Výčtem jmen v titulcích|Divák vidí nedokončené gesto a změnu jednání.
+3|Příběh skončil slovy „Zítra tam zajdeme spolu“. Jak označíš vlastní scénu dalšího dne?|jako domyšlené pokračování|jako doslovnou citaci závěru|jako jistou zprávu o skutečném výsledku|Děj následujícího dne už v původním textu není.
+
+## diktaty|Diktáty s opravou a zdůvodněním|diktát, diktáty, oprava diktátu
+Pracuj ve dvojici. Nejdřív si poslechni celý příběh. Pak piš po krátkých úsecích a při posledním čtení zkontroluj hranice vět. Pracuješ sám? Přečti si jednu větu, zakryj ji, napiš ji zpaměti a porovnej s předlohou.
+1. U vody\nZa vesnicí se třpytil rybník. Děti sbíraly u břehu oblázky. Z rákosí vzlétly dvě divoké kachny a zmizely za vysokými topoly.
+Kontrola. Děti jsou v množném čísle ženského rodu. Obě slovesa vzlétly a zmizely mají stejný podmět kachny. U spojení za vysokými topoly nahraď přídavné jméno vzorem mladými a jméno topoly vzorem hrady.
+2. Vzkaz\nKdyž jsme se vrátili ze školy, čekala na mě před domem sestra. V ruce svírala malý lístek. „Půjdeš se mnou do knihovny?“ zeptala se mě. Hned jsem běžel pro průkaz.
+Kontrola. Vypravěč je chlapec. Před slovesem čekala končí vedlejší věta. Čekala na koho? Na mě. S kým? Se mnou. Za otazníkem a uvozovkami pokračuje uvozovací věta malým písmenem.
+3. Na výstavě\nNaši spolužáci připravili výstavu o historii města. Na nástěnné mapě jsme objevili zaniklý mlýn. Babička si vzpomněla, že tam kdysi chodívala s dědečkem. Její vyprávění jsme si zapsali do sešitu.
+Kontrola. Ve slově nástěnný se setkává n ze slova stěna s n přípony -ný. U vzpomněla pomůže tvar vzpomene. V poslední větě se ptej, kdo zapisoval. Vyprávění je předmět.
+Po opravě si vyber dvě chyby. Ke každé napiš správný tvar, důvod a novou větu se stejným jevem. Zítra zkus nové věty bez nápovědy.
+@Které písmeno doplníš do věty „_“?|i|y|í
+1b|Děti sbíral_ oblázky.|Děti mají v množném čísle ženský rod.
+1a|Naši spolužáci připravil_ výstavu.|Spolužáci jsou rodu mužského životného.
+1b|Kachny zmizel_ za stromy.|Kachny jsou rodu ženského.
+1c|V ruce sv_rala lístek.|Sloveso svírat má dlouhé měkké í.
+2b|Za vsí stál starý ml_n.|Mlýn je vyjmenované slovo po m.
+2a|Chlapci si zapsal_ vyprávění.|Podmětem jsou chlapci, vyprávění je předmětem.
+2|Jak napíšeš celé spojení po předložce „za“ ve větě „Kachny zmizely za ___“?|vysokými topoly|vysokýmy topoly|vysokými topoli|V sedmém pádě množného čísla použij vzory mladými hrady.
+2|Jak doplníš „Sestra čekala na ___“ ve významu na mne?|mě|mně|mi|Čekat na koho vyžaduje čtvrtý pád. Lze použít mě nebo mne.
+3|Proč píšeme ve spojení „na nástěnné mapě“ dvě n?|Základ končí na n a přípona začíná na n.|Po předložce na se zdvojuje n.|Každé přídavné jméno má dvě n.|Ve slově nástěn-ný se setkají dvě n. Skloňování je zachová.
+3|Kde končí vedlejší věta ve větě „Když jsme se vrátili ze školy, čekala na mě sestra“?|za slovem školy|za slovem vrátili|za slovem čekala|Ze školy ještě patří ke slovesu vrátili. Čárka odděluje obě věty.
+3|Který tvar pomůže s pravopisem slova vzpomněla?|vzpomene|pomáhá|vzplane|Ve tvaru vzpomene slyšíš n, které zachováš ve skupině mně.
+3|Která věta má správnou interpunkci?|„Půjdeš?“ zeptala se sestra.|„Půjdeš“? zeptala se sestra.|„Půjdeš?“, zeptala se sestra.|Otazník je uvnitř přímé řeči. Za uvozovkami už čárku nepřidávej.
