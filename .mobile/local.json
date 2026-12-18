@@ -1,0 +1,39 @@
+{
+    "model": "local/qwen",
+    "permissions": [
+        {
+            "action": "*",
+            "resource": "*",
+            "effect": "deny"
+        }
+    ],
+    "providers": {
+        "local": {
+            "name": "Qwen",
+            "package": "@opencode/ai/providers/openai-compatible",
+            "settings": {
+                "baseURL": "http://127.0.0.1:18282/v1",
+                "headerTimeout": 1100000,
+                "timeout": 1150000
+            },
+            "models": {
+                "qwen": {
+                    "modelID": "qwen",
+                    "capabilities": {
+                        "tools": false,
+                        "input": [
+                            "text"
+                        ],
+                        "output": [
+                            "text"
+                        ]
+                    },
+                    "limit": {
+                        "context": 32768,
+                        "output": 1400
+                    }
+                }
+            }
+        }
+    }
+}

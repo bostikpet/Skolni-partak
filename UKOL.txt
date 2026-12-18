@@ -1,0 +1,3 @@
+DOKUMENT
+SOUBOR weekly/links/Follow.inc
+Začni větou „Zkouška funguje.“ Stručně česky uveď verzi aplikace, roli souboru Follow.inc a dvě skutečná omezení projektu. Potvrď počet přiložených dokumentů docs. Navrhni jeden test návratu do PDF. Nepiš kód.

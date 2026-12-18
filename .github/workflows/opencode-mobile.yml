@@ -1,0 +1,97 @@
+name: OpenCode mobil
+run-name: OpenCode • úkol ${{ github.run_number }}
+on:
+  push:
+    branches: [setup/opencode-smoke]
+    paths: [UKOL.txt]
+permissions: {}
+jobs:
+  analyze:
+    if: >-
+      github.repository == 'bostikpet/Skolni-partak' && !github.event.repository.private &&
+      github.ref == 'refs/heads/setup/opencode-smoke' && !github.event.deleted &&
+      github.actor_id == '35238586' && github.actor == github.repository_owner &&
+      github.triggering_actor == github.repository_owner
+    concurrency:
+      group: opencode-mobil-analyza
+      cancel-in-progress: false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 26
+    permissions:
+      contents: read
+    outputs:
+      document: ${{ steps.report.outputs.document }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Ověření úkolu a stažení ověřených nástrojů
+        timeout-minutes: 7
+        run: |
+          set -eu
+          python3 -B -c "import runpy; runpy.run_path('.mobile/run.py')['prepare']()"
+          export OC_TMP="$(mktemp -d)"
+          echo "OC_TMP=$OC_TMP" >> "$GITHUB_ENV"
+          bash .mobile/install.sh
+      - name: OpenCode a Qwen bez sítě
+        run: |
+          set -eu
+          sudo unshare --net bash -ec '
+            ip link set lo up
+            exec setpriv --reuid="$1" --regid="$2" --clear-groups --no-new-privs env -i PATH=/usr/bin:/bin HOME="$3" OC_TMP="$3" LANG=C.UTF-8 python3 -I .mobile/run.py
+          ' _ "$(id -u)" "$(id -g)" "$OC_TMP"
+      - id: report
+        name: Výsledek pro telefon
+        run: |
+          python3 - <<'PY'
+          import base64, html, os, subprocess
+          from pathlib import Path
+          answer=(Path(os.environ['OC_TMP'])/'answer').read_text()
+          mode=subprocess.check_output(['git','show','HEAD:UKOL.txt'],text=True).splitlines()[0]
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+              print('### Návrh agenta • vyžaduje kontrolu\n<pre>'+html.escape(answer).replace('\n','&#10;')+'</pre>',file=f)
+          if mode=='DOKUMENT':
+              with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+                  print('document='+base64.b64encode(answer.encode()).decode(),file=f)
+          PY
+      - if: always() && env.OC_TMP != ''
+        run: python3 -c 'import os,shutil; shutil.rmtree(os.environ["OC_TMP"])'
+  document:
+    needs: analyze
+    if: >-
+      needs.analyze.outputs.document != '' && github.actor_id == '35238586' &&
+      github.triggering_actor == github.repository_owner &&
+      github.repository == 'bostikpet/Skolni-partak' && github.ref == 'refs/heads/setup/opencode-smoke'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      contents: write
+    steps:
+      - name: Jen nový dokument na nové větvi
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BODY: ${{ needs.analyze.outputs.document }}
+        run: |
+          python3 -I - <<'PY'
+          import os,base64,json,urllib.request,html
+          e=os.environ
+          repo='bostikpet/Skolni-partak'
+          def api(path,body=None,method=None):
+              req=urllib.request.Request('https://api.github.com/repos/'+repo+'/'+path,
+                  data=json.dumps(body).encode() if body else None,method=method,
+                  headers={'Authorization':'Bearer '+e['GH_TOKEN'],'Content-Type':'application/json'})
+              return json.load(urllib.request.urlopen(req,timeout=20))
+          sha=e['GITHUB_SHA']
+          if api('git/ref/heads/setup/opencode-smoke')['object']['sha']!=sha:
+              raise SystemExit('Zadání mezitím změněno')
+          text=base64.b64decode(e['BODY'],validate=True).decode()
+          assert 10<=len(text.encode())<=14000
+          ref='opencode/report-'+e['GITHUB_RUN_ID']+'-'+e['GITHUB_RUN_ATTEMPT']
+          file='reports/'+ref.split('/')[1]+'.md'
+          doc='# Návrh ke kontrole\n\nZdroj '+sha+'\n\n<pre>'+html.escape(text).replace('\n','&#10;')+'</pre>\n'
+          api('git/refs',{'ref':'refs/heads/'+ref,'sha':sha})
+          result=api('contents/'+file,{'branch':ref,'message':'OpenCode – návrh ke kontrole','content':base64.b64encode(doc.encode()).decode()},'PUT')
+          with open(e['GITHUB_STEP_SUMMARY'],'a') as f:
+              print('[Otevřít dokument](https://github.com/'+repo+'/blob/'+result['commit']['sha']+'/'+file+')',file=f)
+          PY
