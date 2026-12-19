@@ -10,7 +10,7 @@ Kdyby každé nádraží řídilo hodiny podle místního Slunce, při cestě z 
 =UTC je koordinovaný světový čas. Středoevropský čas (SEČ) v Česku je UTC+1. Na jaře posouváme hodiny o hodinu dopředu na letní čas (SELČ, UTC+2), na podzim zpět.
 #Jak přepočítat čas hovoru
 Od času výchozího místa odečti jeho posun. Tím získáš UTC. Přičti posun cílového místa i s jeho znaménkem. Když výsledek překročí půlnoc, oprav také datum.
-*pasma|Začni u UTC a přečti údaj v pásmu UTC+5.30, tedy pět hodin a třicet minut napřed. Kde už je 16. ledna?
+*pasma|Začni u UTC a přečti údaj v pásmu UTC+5:30, tedy pět hodin a třicet minut napřed. Kde už je 16. ledna?
 +Půl hodiny je 0,5 hodiny. Posun +5,75 h tedy znamená 5 h 45 min. Při přechodu z UTC+5,5 do UTC−4 posuneš hodinky zpět o 9 h 30 min. V osm ráno výchozího času je v cíli teprve 22.30 předchozího dne.
 #Kde se mění datum
 Mezinárodní datová hranice vede Tichým oceánem zhruba podél 180. poledníku. Při překročení na západ přidáš den, na východ den ubereš. Pokud už jsi datum spočítal přes UTC z obou posunů, podruhé ho neupravuj.
@@ -25,7 +25,7 @@ Na 23,4° s. š. leží obratník Raka, na 23,4° j. š. obratník Kozoroha. Vym
 Poledníky jsou stejně dlouhé půlkružnice od pólu k pólu. Výchozí poledník prochází oblastí Greenwich v Londýně. Od něj počítáme zeměpisnou délku od 0° do 180° na východ (v. d.) nebo na západ (z. d.). Na 180° se oba způsoby zápisu setkají.
 *6.0|Historická čára v Greenwich. Zkus se postavit každou nohou na jinou stranu pomyslné čáry ve třídě. V moderní družicové síti leží nultý poledník o kousek východněji.
 #Adresa v průsečíku
-Zapiš nejprve šířku, pak délku. Bod 50° s. š., 15° v. d. leží na severní a východní polokouli. Na okraji mapy si ověř, kterým směrem hodnoty rostou. Přesně na rovníku jsi na hranici severní a jižní polokoule.
+Zapiš nejprve šířku, pak délku. Bod 50° s. š., 15° v. d. leží na severní a východní polokouli. Na stejném poledníku leží bod s 25° s. š. severně od bodu s 10° s. š. Na okraji mapy si ověř, kterým směrem hodnoty rostou. Přesně na rovníku jsi na hranici severní a jižní polokoule.
 *sit|Veď od bodu A prst po rovnoběžce k popisku a potom po poledníku. Vyjde 20° s. š., 10° v. d. Přečti polohu bodu B a najdi dvojici na stejném poledníku.
 ?Jak se z A dostaneš po poledníku do C?|Pojedeš na jih o 20° k rovníku a ještě 20° za něj. Délka zůstane 10° v. d. Bod B leží na 10° j. š., 30° z. d.
 #Když přejedeš přes nulu
@@ -82,8 +82,8 @@ Pro cestu zpět po přímce přidej 180°. Když dosáhneš 360° nebo víc, ode
 #Tři obrázky téže vycházky
 *27.9|Kaple v Nečíně jako orientační bod. Které rysy stavby rozeznáš už z dálky? Navrhni pro ni jednoduchou značku do plánku.
 Svou mapu zpaměti porovnej se skutečností. Do situačního plánu zakresli objekty shora, přidej severku a legendu. Do panoramatického náčrtku z jednoho stanoviště zachyť obzor a objekty zleva doprava. Na pochodové ose stačí pořadí zastávek, odbočky a vzdálenosti.
-Zapiš místo, čas a jednotky měření. Po dešti porovnej z bezpečného místa louže na asfaltu a vsáknutí vody do trávy. Odděl pozorování od vysvětlení. Mohla výsledek ovlivnit i svažitost?
-+Změř délku 20 běžných kroků a vyděl ji dvaceti. Při kroku 65 cm vyjde 500 kroků na 32 500 cm, tedy asi 325 m. Výšku odhadni podle stínu. Na rovině ve stejnou chvíli má metrová tyč stín 2 m a strom 12 m. Strom je asi šestkrát vyšší než tyč.
+U každého měření zapiš místo, čas, hodnotu a jednotku. Pro srovnání teploty měř opakovaně ve stínu za podobných podmínek. Po dešti porovnej z bezpečného místa louže na asfaltu a vsáknutí vody do trávy. Odděl pozorování od vysvětlení. Mohla výsledek ovlivnit i svažitost?
++Změř délku 20 běžných kroků a vyděl ji dvaceti. Při kroku 65 cm vyjde 500 kroků na 32 500 cm, tedy asi 325 m. Odhad je přibližné určení hodnoty bez přesného měření. Výšku odhadni podle stínu. Na rovině ve stejnou chvíli má metrová tyč stín 2 m a strom 12 m. Strom je asi šestkrát vyšší než tyč.
 #Bezpečně tam i zpět
 ?Trasa na mapě 1 : 25 000 měří 8 cm. První polovinu jdeš rychlostí 4 km/h, druhou 2 km/h. Jak dlouho půjdeš?|Celkem jsou to 2 km. První kilometr trvá čtvrt hodiny, druhý půl hodiny. Počítej se 45 minutami chůze a přidej rezervu na zastávky.
 Před cestou s dospělým ověř počasí, trasu, výbavu a možnost návratu. GPS určuje polohu pomocí družic. Signál může zeslábnout a baterie dojít. Měj papírovou mapu. Při ztrátě orientace zastav na bezpečném místě, informuj dospělého a společně ověřte polohu.

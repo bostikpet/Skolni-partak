@@ -11,7 +11,7 @@ LICENSES = {"CC0": "publicdomain/zero/1.0", "CC BY 4.0": "licenses/by/4.0",
             "CC BY-SA 3.0": "licenses/by-sa/3.0", "CC BY-SA 4.0": "licenses/by-sa/4.0"}
 
 
-def audit(subject, lessons, previous, book):
+def audit(subject, lessons, previous, book, *, original_sources=()):
     chapters = json.loads(lessons.read(f"ucivo/{subject}.json"))["chapters"]
     manifest = json.loads(book.read("manifest.json"))
     require(manifest["schema"] == 2 and manifest["grade"] == 6 and
@@ -39,7 +39,7 @@ def audit(subject, lessons, previous, book):
         aliases = b.get("anchorAliases", {})
         require(0 < len(ids) == len(blocks) <= 250 and len(aliases) <= 1000
                 and set(aliases.values()) <= ids, cid)
-        if path in previous.namelist():
+        if previous is not None and path in previous.namelist():
             old = json.loads(previous.read(path))
             require(b["version"] > old["version"] and anchors(old) <= anchors(b)
                     and old["questionAudit"] == b["questionAudit"], cid)
@@ -56,7 +56,8 @@ def audit(subject, lessons, previous, book):
             used.add(p)
             url = m["licenseUrl"].removesuffix("/deed.en").rstrip("/")
             require(url == "https://creativecommons.org/" + LICENSES[m["license"]]
-                    and m["source"].startswith("https://commons.wikimedia.org/wiki/File:")
+                    and (m["source"].startswith("https://commons.wikimedia.org/wiki/File:")
+                         or m["source"] in original_sources)
                     and all(m[k].strip() for k in ("alt", "credit", "changes")), p)
             with Image.open(io.BytesIO(book.read(p))) as im:
                 require(im.format == "WEBP" and im.size == (m["width"], m["height"])

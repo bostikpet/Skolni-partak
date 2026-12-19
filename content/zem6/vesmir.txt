@@ -1,7 +1,7 @@
 @vesmir
 Od školy v Nečíně dokážeš popsat cestu domů. Jak bys ale vysvětlil někomu z jiné galaxie, kde má hledat naši školu? Zkus postupně zvětšovat území, do kterého ji zařadíš.
 #Naše adresa ve vesmíru
-Nečín leží ve středních Čechách, v Evropě, na planetě Zemi. Země patří do sluneční soustavy. Spolu se Sluncem a ostatními planetami prochází naše soustava prostorem uvnitř galaxie zvané Mléčná dráha.
+Nečín leží ve středních Čechách, v Evropě, na planetě Zemi. Země patří do sluneční soustavy. Slunce se všemi planetami obíhá kolem středu naší galaxie, Mléčné dráhy.
 =Galaxie je obrovská soustava hvězd, mezihvězdného plynu, prachu a další hmoty. Drží ji pohromadě gravitace, tedy vzájemné přitahování těles s hmotností. Prostor mezi hvězdami označujeme jako mezihvězdný.
 *0.1|Mléčná dráha nad horami. Najdi světlý pás a v něm tmavé pruhy. Mezihvězdný prach v některých směrech zakrývá světlo vzdálenějších hvězd.
 Proč vidíme pás? Představ si, že stojíš uvnitř nízkého, ale velmi rozlehlého lesa. Vodorovně vidíš za sebou mnoho stromů, směrem vzhůru mnohem méně. Podobně se zevnitř díváme podél disku naší galaxie. Galaxie v Andromedě, označovaná M31, je jiná soustava hvězd.
@@ -26,6 +26,7 @@ Slunce je hvězda a zdaleka nejhmotnější těleso soustavy. Planety vidíme hl
 Bez přitažlivosti Slunce by se planeta pohybovala dál přímo. Gravitace její dráhu stále zakřivuje. Planeta se přitom pohybuje dostatečně rychle do strany, takže Slunce míjí a obíhá kolem něj.
 *poradi|Čti každý řádek zleva doprava. Zakryj si názvy a zkus určit pátou planetu a oba sousedy Země. Rozestupy na obrázku neslouží k měření.
 #Čtyři kamenné světy
+Čtyři nejbližší planety mají pevný povrch a tvoří je hlavně horniny a kovy.
 Merkur je nejmenší a nejbližší Slunci. Má jen nepatrný plynný obal. Venuše je naopak zahalená hustou atmosférou bohatou na oxid uhličitý. Silný skleníkový efekt omezuje únik tepla, a proto je její povrch teplejší než povrch Merkuru. Ani jedna z těchto planet nemá přirozený měsíc.
 Na třetí planetě, Zemi, známe život a na povrchu velké množství kapalné vody. Mars poznáš podle načervenalé barvy oxidů železa. Obíhají kolem něj dva malé měsíce, Phobos a Deimos.
 #Za pásem planetek
@@ -61,7 +62,7 @@ Rostliny jsou živou složkou krajiny. Voda a horniny patří k neživé příro
 @pohyby
 Ráno bývá na školním dvoře dlouhý stín. V poledne se zkrátí a odpoledne se zase natáhne jiným směrem. Stačí sledovat stín, abys poznal pohyb Země?
 #Jak se místo dostane ze tmy do světla
-Posviť z boku na glóbus a označ polohu Česka. Pomalu otáčej glóbem od západu k východu. Značka projde z neosvětlené části do osvětlené a potom znovu do tmy. Na místě značky bys zažil východ Slunce, den a západ.
+Posviť z boku na glóbus a označ polohu Česka. Pomalu otáčej glóbem od západu k východu. Značka projde z neosvětlené části do osvětlené a potom znovu do tmy. Na místě značky bys zažil východ Slunce, den a západ. Při pohledu ze Země se Slunce zdánlivě pohybuje od východu k západu.
 =Rotace je otáčení Země kolem vlastní osy. Jeden sluneční den trvá průměrně 24 hodin. V jednoduchém modelu připadá na hodinu 360° ÷ 24 = 15°. Za šest hodin se Země otočí asi o 90°.
 *3.3|Zimní den v anglickém Uffingtonu. Autor spojil polohy téhož Slunce z různých okamžiků do jedné fotografie. Najdi přibližné sluneční poledne podle nejvyšší polohy.
 Slunce se zdánlivě pohybuje od východu k západu. V Nečíně je při místním slunečním poledni na jihu a stín svislé tyče míří k severu. Je tehdy nejkratší za celý den. Na hodinkách přitom nemusí být přesně dvanáct.
