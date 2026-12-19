@@ -1,0 +1,52 @@
+## mat|rovina|Úsečka, kružnice a obsah obrazců|délka úsečky,střed úsečky,geometrie kružnice,geometrie obdélník,obsah obdélníku a čtverce,obsah čtverec,body úsečky a přímky
+Matematika 6/1, s. 40–47 a 49–56. Ve sbírce úloh hledej s. 44–51 a 52–58. Úsečka má dva krajní body. Její střed leží na úsečce a je stejně daleko od obou konců. Při konstrukci středu narýsuj z obou konců oblouky se stejným poloměrem větším než polovina délky. Přímka spojující jejich průsečíky je osa úsečky. Tam, kde protne úsečku, leží střed.
+Kružnici tvoří body ve vzdálenosti r od středu. Kruh zahrnuje i vnitřek. Průměr prochází středem a měří 2r. Obvod obdélníku je délka jeho hranice, tedy dvakrát součet délek sousedních stran. Obsah spočítáš jako počet jednotkových čtverců. Obdélník 3 cm krát 5 cm má tři řady po pěti čtvercích, tedy 15 cm². Před násobením sjednoť jednotky.
+1|Kolik krajních bodů má úsečka AB, když A a B jsou různé?|2|1|0|Krajní body jsou A a B.
+1|Kolik měří průměr kružnice o poloměru 7 cm?|14 cm|7 cm|3,5 cm|Průměr má délku dvou poloměrů.
+1|Bod S je střed úsečky AB dlouhé 18 cm. Kolik měří AS?|9 cm|18 cm|36 cm|Obě poloviny jsou stejně dlouhé.
+2|Jaký obsah má čtverec se stranou 12 mm?|144 mm²|48 mm²|24 mm²|Ve dvanácti řadách je po dvanácti čtverečcích.
+2|Jaký obvod má obdélník o stranách 3 cm a 8 cm?|22 cm|24 cm|11 cm|Sečti dvě trojky a dvě osmičky.
+2|Co patří do kruhu, ale neleží na jeho kružnici při kladném poloměru?|střed|koncový bod průměru|bod na obvodu|Střed má vzdálenost nula, tedy menší než poloměr.
+2|Který poloměr dá dva průsečíky kružnic s různými středy vzdálenými 8 cm, pokud mají stejný poloměr?|5 cm|4 cm|3 cm|Součet poloměrů musí být větší než 8 cm. Při 4 cm se jen dotknou.
+3|Obdélník má obvod 30 cm a jednu stranu 6 cm. Jaký má obsah?|54 cm²|90 cm²|36 cm²|Polovina obvodu je 15 cm. Druhá strana měří 9 cm, proto obsah je 6 krát 9.
+3|Z papíru 2 dm krát 12 cm vystřihneš čtverec o straně 4 cm. Kolik papíru zbude?|224 cm²|236 cm²|8 cm²|Převeď 2 dm na 20 cm. Od 240 cm² odečti 16 cm².
+3|Bod P je stejně daleko od A a B, ale neleží na úsečce AB. Kde musí ležet?|na ose úsečky AB|ve středu AB|na přímce AB za bodem A|Všechny body stejně vzdálené od A a B tvoří osu úsečky.
+## inf|zdroje|Vyhledávání a ověřování informací|vyhledávání informací,ověřování informací,zdroje informací
+Chceš vědět, zda je v sobotu otevřený místní bazén. Nejdřív si ujasni obec a přesné datum. Hledej název bazénu, obec a otevírací dobu. V seznamu výsledků zkontroluj, kdo stránku provozuje. Krátká ukázka ve vyhledávači může být starší než samotná stránka. Otevři zdroj a najdi výjimky pro svátky nebo závody.
+Porovnej dvě zprávy. A. „Bazén je každou sobotu otevřený.“ B. „Správa bazénu oznamuje, že tuto sobotu je kvůli závodům zavřeno.“ Ověř, ke kterému datu se druhá zpráva vztahuje. Pokud jde o hledaný den a původní oznámení provozovatele, má konkrétní výjimka přednost. Dvě stránky přebírající stejnou zprávu nejsou dvě nezávislá potvrzení. Do poznámek zapiš název zdroje, odkaz a datum kontroly. Pokud rozpor zůstává, přiznej nejistotu.
+1|Co nejlépe zpřesní hledání místní knihovny stejného jména jako v jiném městě?|název obce|barva prohlížeče|počet otevřených oken|Obec odliší dvě místa.
+1|Kdo nejlépe potvrdí mimořádné uzavření bazénu?|provozovatel bazénu|anonymní komentář|autor staré pohlednice|Provozovatel odpovídá za provoz a zná aktuální změny.
+1|Který údaj potřebuješ u věty „Zítra se nevyučuje“?|datum vydání|velikost písma|barvu nadpisu|Zítra závisí na dni zveřejnění.
+2|Co zapsat ke zdroji pro pozdější dohledání?|název, odkaz a datum kontroly|jen první písmeno|jen pořadí výsledku|Pořadí vyhledávání se může změnit.
+2|Co uděláš, když se úryvek ve vyhledávači liší od stránky školy?|otevřu aktuální oznámení a ověřím datum|vždy věřím úryvku|zvolím delší text|Úryvek může být zastaralý.
+2|Která věta vyjadřuje názor?|Je to nejhezčí hřiště.|Hřiště měří 30 metrů.|Na hřišti jsou dvě branky.|Hodnocení krásy závisí na člověku.
+2|Co dokazuje první místo ve výsledcích hledání?|zobrazené pořadí pro daný dotaz|pravdivost každé věty|nezávislost autora|Pořadí neověřuje fakta.
+3|Tři weby převzaly jedinou tiskovou zprávu. Kolik původních zdrojů tím máme?|jeden|tři|čtyři|Všechny kopie vycházejí ze stejného oznámení.
+3|Stálý rozvrh uvádí výuku do 14 hodin. Ředitel zveřejnil pro dnešek konec ve 12. Co platí pro dnešek?|ověřená výjimka do 12|vždy rozvrh do 14|průměr časů do 13|Aktuální konkrétní změna pro danou třídu má přednost před běžným rozvrhem.
+3|Dva stejně důvěryhodné aktuální zdroje se rozcházejí. Jak postupovat?|uvést rozpor a dohledat původní podklad|vybrat oblíbenější tvrzení|označit obě tvrzení za jistá|Rozpor nelze odstranit hlasováním o oblíbenosti.
+## ang|town|My town, my home and my plans|my town,want want to,i like don t like,vocabulary 2c,vocabulary 2a,my friends
+Project Explore 1. Na s. 12 sleduj slovesa zálib, na s. 22 předložky místa, na s. 26 obchody a přání a na s. 36 popis zvířat. Po like nebo hate může stát tvar s -ing. Po want může následovat věc nebo spojení to a sloveso. I want a book znamená, že chci knihu. I want to read znamená, že chci číst.
+Přečti vlastní příklad. „My friend Kim likes watching birds. She wants to buy a map. The bookshop is opposite the park, next to the bakery. A fox lives behind the bakery.“ Nakresli jednoduchý plán. Opposite znamená naproti, next to vedle a behind za. Kde bys stál, abys viděl knihkupectví na druhé straně ulice? Vymysli vlastní odpověď s předložkou.
+1|Kde koupíš chleba? Where can you buy bread?|at the bakery|at the library|at the swimming pool|Bakery je pekárna.
+1|Co znamená „opposite the park“?|naproti parku|uvnitř parku|pod parkem|Opposite označuje protější stranu.
+1|Které zvíře označuje slovo fox?|liška|vlk|srna|Fox je liška, wolf je vlk.
+2|Doplň „I want ___ a map.“|to buy|buying|buys|Po want před dalším slovesem dej to a základní tvar.
+2|Přelož „She can't stand waiting.“|Nesnáší čekání.|Nemůže stát u okna.|Čeká ráda.|Can't stand s tvarem na -ing vyjadřuje silnou nelibost.
+2|The bank is next to the bakery. Kde je banka?|vedle pekárny|za městem|naproti nádraží|Next to znamená vedle.
+2|Vyber správné spojení „Kim likes ___ birds.“|watching|watches|watch|Po likes může přímo následovat tvar s -ing.
+3|„The library is opposite the bank. The bakery is next to the bank.“ Co víš jistě?|The bank is opposite the library.|The bakery is inside the library.|The bank is behind the bakery.|Vztah naproti platí oběma směry.
+3|„I like reading, but I don't want to read now.“ Co mluvčí říká?|Čtení má v oblibě, právě teď číst nechce.|Nikdy nečte.|Teď chce číst, jinak čtení nesnáší.|Like popisuje zálibu a want současné přání.
+3|„Sam wants a dog. Jo wants to walk a dog.“ Kdo výslovně říká, že chce psa venčit?|Jo|Sam|oba|Want a dog vyjadřuje přání mít psa. Walk a dog znamená venčit psa.
+## dej|obdobi|Dělení pravěku a vznik písma|dělení pravěku,pravěké kultury,písmo,vznik písma
+Dějepis 6, SPN, s. 21–35 a 43–44. Archeologové třídí nálezy podle materiálu, způsobu výroby a místa nálezu. Doba kamenná, bronzová a železná označují dlouhá období. Nová surovina nevytlačila všechny starší nástroje najednou. Přechody navíc neproběhly ve všech oblastech současně. Archeologická kultura označuje skupinu podobných nálezů z určitého území a doby. Z podobné keramiky samotné nepoznáme, jak lidé sami sebe nazývali.
+Představ si správce skladu. Každý den přijímá pytle obilí od několika lidí. Potřebuje zaznamenat kolik, od koho a kdy. Takové praktické úkoly patřily k důvodům rozvoje písma. V Mezopotámii se psalo klínovým písmem do hliněných tabulek. Písemné záznamy doplňují hmotné nálezy. Zápis o zásobách vypovídá o hospodaření skladu, ale sám o sobě nepopisuje život všech obyvatel.
+1|Seřaď tradiční období pravěku od nejstaršího.|kamenná, bronzová, železná|bronzová, kamenná, železná|železná, kamenná, bronzová|Opracování kamene předcházelo rozšíření bronzu a později železa.
+1|Na co se v Mezopotámii běžně zapisovalo klínovým písmem?|na hliněné tabulky|na fotografický film|na tištěné bankovky|Do měkké hlíny se vtlačovaly znaky.
+1|Kdo zkoumá pozůstatky dávných sídlišť při vykopávkách?|archeolog|meteorolog|astronom|Archeologie zkoumá minulost pomocí hmotných pozůstatků.
+2|Proč správce skladu potřeboval zápisy?|aby sledoval příjem a výdej zásob|aby urychlil růst obilí|aby proměnil hlínu v bronz|Záznam umožňuje kontrolovat množství zboží.
+2|Který nález poskytuje přímo písemnou informaci?|tabulka se seznamem zásob|nezdobený střep bez nápisu|kamenná sekera bez značek|Seznam sděluje informace prostřednictvím znaků písma.
+2|Co označuje archeologická kultura?|soubor podobných nálezů z určitého prostoru a doby|název každého pravěkého státu|jen hudební vystoupení|Podobnosti výrobků a zvyků pomáhají nálezy třídit.
+2|Proč mohl člověk v době bronzové používat kamennou čepel?|starší materiály se používaly dál|bronz tehdy ještě neexistoval|kámen je druh bronzu|Název období nevylučuje používání jiných materiálů.
+3|Dvě osady používaly podobnou keramiku. Co samotná podobnost nedokazuje?|že lidé mluvili stejným jazykem|že se tvary nádob podobají|že lze výrobky srovnávat|Výrobní postupy se mohly šířit mezi různými skupinami.
+3|Zápis uvádí příjem 50 pytlů obilí. Co z něj bez dalších zdrojů nezjistíme?|jak se stravovala každá rodina ve městě|počet zaznamenaných pytlů|druh zaznamenané zásoby|Doklad o dodávce popisuje jedinou část hospodaření.
+3|Proč není správné použít jediné datum vzniku písma jako konec pravěku na celé Zemi?|Písmo se v různých oblastech rozšířilo v různou dobu.|Všechny oblasti začaly psát ve stejný den.|Bez písma nemohli lidé vyrábět nástroje.|Dostupnost písemných pramenů se liší podle oblasti.
