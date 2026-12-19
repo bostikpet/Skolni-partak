@@ -29,3 +29,7 @@ Codex, dev/pri-v7 z 62dd4aa. Za cestu výstupu lze přidat starší ZIPy knih. E
     python3 media/pri_export.py Prirodopis-6-zalozky.zip Skolni-partak-ucebnice-mekkysi-v3.zip Prirodopis-6-v7.zip Prirodopis-6-final.zip Prirodopis-6-fotografie.zip Prirodopis-foto-6.zip
 
 Lokálně prošly bookValidate a bookCheckAnchors pro všech 12 kapitol, kontrola 294 původních kotev, SHA-256 a shoda 43 WebP. Bez testu na telefonu. Návrat generátoru přes 62dd4aa, starší ZIPy ponechat. Importér nepovoluje snížení verze.
+
+### Přírodopis v8
+
+Codex, dev/pri-v8 z bc16c17. Stejný příkaz s v7 na vstupu a v8 na výstupu. Pro starou aplikaci export přidává sekce-01 až sekce-250 podle limitu bloků. Nové sestavení aplikace pro stejnou kapitolu pri dovolí i neznámou kotvu, kterou čtečka obnoví na začátku kapitoly. ZIP nemění kód instalované aplikace. Ověřeno na 12 kapitolách v obou kontrolách Java, včetně odmítnutí ztráty kotvy mimo pri v nové kontrole, a shoda 43 WebP. Bez testu zařízení. Návrat kódu přes bc16c17.

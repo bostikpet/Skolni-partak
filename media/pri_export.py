@@ -69,6 +69,8 @@ def upgrade(source, legacy, target, *history):
         ids = {b["id"] for b in blocks}
         aliases = book.setdefault("anchorAliases", {})
         needed = before | required.get(cid, set()) | {"uvod", "cil"}
+        # Older readers require literal aliases for numbered sections.
+        needed.update(f"sekce-{i:02d}" for i in range(1, 251))
         for anchor in sorted(needed - ids):
             aliases.setdefault(anchor, aliases.get("uvod", "uvod"))
         require(len(ids) == len(blocks) <= 250 and len(aliases) <= 1000, key)
