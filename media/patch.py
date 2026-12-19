@@ -18,12 +18,6 @@ change('        return refs;\n    }\n    private void bookCheckAnchors','''     
         return refs;
     }
 '''+include('Media')+'    private void bookCheckAnchors')
-# The reader restores unknown anchors at the chapter start. Keep strict
-# migration checks for all other subjects and leave signed content intact.
-change('JSONArray prev=old.getJSONArray("blocks");', '''
-        if ("pri".equals(next.optString("subject")) && "pri".equals(old.optString("subject"))
-                && next.getString("chapterId").equals(old.getString("chapterId")) && !ids.isEmpty()) return;
-        JSONArray prev=old.getJSONArray("blocks");''')
 change('float s=Math.min(getWidth(),getHeight())/32f;', 'float s=Math.min(getWidth(),getHeight())/("settings".equals(key)?56f:32f);')
 change('if(roomy())card.addView(new Mark("banner",INK),dp(104),dp(116));','card.addView(new Mark("banner",INK),dp(roomy()?88:60),dp(100));')
 change('return cfg.screenWidthDp>=350 && cfg.fontScale<=1.15f;', '''TextView probe=type("Matematika",17,false,INK);

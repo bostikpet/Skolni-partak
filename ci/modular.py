@@ -96,6 +96,15 @@ def activity(source):
         'if("pri/mekkysi".equals(key))block(buttons,actionLabel("Fotopoznávačka",false,this::atlasHome));'
         'actions.addView(buttons,fill());box.addView(actions);')
     main = main.replace('"pri/mekkysi".equals(key)?3:0', '"pri/mekkysi".equals(key)?4:0')
+    # The reader restores unknown anchors at the chapter start. Keep strict
+    # migration checks for all other subjects and leave signed content intact.
+    anchor = 'JSONArray prev=old.getJSONArray("blocks");'
+    if main.count(anchor) != 1:
+        raise ValueError('Unexpected bookCheckAnchors implementation')
+    main = main.replace(anchor, '''
+            if ("pri".equals(next.optString("subject")) && "pri".equals(old.optString("subject"))
+                    && next.getString("chapterId").equals(old.getString("chapterId")) && !ids.isEmpty()) return;
+            JSONArray prev=old.getJSONArray("blocks");''')
     return main.replace(call, 'TextbookPages.resolve(link,uPack(link.subject))')
 
 

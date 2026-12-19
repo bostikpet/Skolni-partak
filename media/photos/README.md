@@ -36,4 +36,6 @@ Codex, dev/pri-v8 z bc16c17. Stejný příkaz s v7 na vstupu a v8 na výstupu. P
 
 ### Oprava importu v APK 0.8.9.2
 
-Codex, dev/pri-0892 z 6341faf. ZIP v8 nemůže změnit kontrolu již instalované aplikace. Zahrnout opravu media/patch.py do podepsaného APK, ověřit migraci pri včetně neznámých ID, zachování kontroly ostatních předmětů, verze a certifikátu. Bez změny datového formátu. Návrat zdrojů přes 6341faf.
+Codex, dev/pri-0892 z 6341faf. ZIP v8 nemůže změnit kontrolu již instalované aplikace. Zahrnout opravu bookCheckAnchors do podepsaného APK, ověřit migraci pri včetně neznámých ID, zachování kontroly ostatních předmětů, verze a certifikátu. Bez změny datového formátu. Návrat zdrojů přes 6341faf.
+
+Běh 50519348941 zastavila kontrola historického SHA před kompilací. Oprava se nyní aplikuje v ci/modular.py až po ověření původního zdroje a rozdělení modulů. Lokálně prošla kontrola shody metody a 36 scénářů bookMerge na 12 kapitolách (starší verze, konflikt stejné verze, novější verze s neznámou kotvou). Původní katalog zůstal nezměněný.
