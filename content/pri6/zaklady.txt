@@ -31,9 +31,10 @@ Abychom mohli srovnávat dědičné rozdíly v růstu, musíme brát v úvahu ta
 Na obrázku kořene vidíš dělení buněk. Před běžným dělením se DNA zkopíruje. Díky tomu dostanou obě nové buňky při růstu kořene stejný soubor dědičných informací.
 #42 Jak číst zápis Aa
 =Písmena A a a označují dvě varianty téhož genu. Jedinec se dvěma různými variantami je heterozygot (Aa). Při dvou shodných variantách jde o homozygota (AA nebo aa).
-U hrachu si označme hladké semeno jako dominantní projev a svraskalé jako recesivní. Z hladkého povrchu semene nepoznáš, jestli je jeho zápis AA, nebo Aa. U svraskalého semene je v tomto modelu možné jen aa.
+U hrachu si označme hladké semeno jako dominantní projev a svraskalé jako recesivní. Zápis dvojice alel je pro tento znak genotyp. Viditelná podoba semene je jeho fenotyp. Z hladkého povrchu semene nepoznáš, jestli je jeho zápis AA, nebo Aa. U svraskalého semene je v tomto modelu možné jen aa.
 #5 Odkud se bere jedna čtvrtina
 Každý rodič Aa předá potomkovi jen jednu ze dvou variant. Aby vzniklo aa, musí předat malé a oba. Zkus si nakreslit čtverec se čtyřmi políčky. Nad sloupce i vedle řádků napiš A a a. V každém poli spoj písmeno z řádku s písmenem ze sloupce.
+V tabulce najdeš AA, Aa, aA a aa. Prostřední dvě možnosti představují stejný genotyp. Jen v jednom ze čtyř polí jsou dvě malá a. Pravděpodobnost recesivního projevu je tedy 25 % a dominantního 75 %.
 #3 Proč má druh dvojí jméno
 U vědeckého jména Pisum sativum první slovo určuje rod a celá dvojice označuje druh. Stejnému jménu tak mohou rozumět přírodovědci v různých zemích.
 +Gregor Mendel sledoval velké počty potomků. Při čtyřech pokusech nemusí čtvrtinová možnost vyjít ani jednou. Teprve mnoho pozorování umožňuje dobře porovnat výsledek s předpovědí.
