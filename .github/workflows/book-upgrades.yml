@@ -1,0 +1,47 @@
+name: Book upgrades 0892
+on:
+  push:
+    branches: [test/book-upgrades]
+    paths: [.github/workflows/book-upgrades.yml, ci/book_upgrade.py]
+concurrency:
+  group: book-upgrades
+  cancel-in-progress: false
+permissions:
+  contents: read
+  actions: read
+jobs:
+  prepare:
+    if: github.actor == 'bostikpet' && github.triggering_actor == 'bostikpet' && github.event.repository.private == false && github.ref == 'refs/heads/test/book-upgrades' && github.repository == 'bostikpet/Skolni-partak'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: ci
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: kit-1
+          run-id: 50446548681
+          github-token: ${{ github.token }}
+      - shell: bash
+        run: |
+          set -euo pipefail
+          echo "26122ff4320ca9d6250b35fd307993902af2d5a7d7cb596e2aafbbe57b67958b  kit.tar" | sha256sum -c -
+          tar -xf kit.tar test-ui.py test-import.py prepare-kvm.sh
+          sed -i 's/0\.8\.9\.0/0.8.9.2/g' test-ui.py test-import.py
+          curl -fsSL --retry 3 https://github.com/bostikpet/Skolni-partak/releases/download/test-v0892-50519496647-1/Skolni-partak-0.8.9.2.apk -o Skolni-partak.apk
+          echo "bb92142f747c65a7cc482d9cc75a3e9ac8bea29d10e6aa261493749158ab4f36  Skolni-partak.apk" | sha256sum -c -
+          bash prepare-kvm.sh
+      - name: Android 14 migration with existing candidate
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_2
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          disable-animations: true
+          disable-linux-hw-accel: auto
+          emulator-boot-timeout: 1200
+          script: python3 -u ci/book_upgrade.py
