@@ -2,6 +2,7 @@
 from hashlib import sha256
 from pathlib import Path
 import shutil
+import runpy
 
 ROOT = Path(__file__).resolve().parents[1]
 MODULES = {
@@ -80,10 +81,26 @@ def activity(source):
         raise ValueError('Smart practice changed')
     main = main.replace(shuffle, 'java.util.Collections.shuffle(out);Quiz.missedFirst(out,uPending);return out;')
     main = main.replace(hint, 'Střídá nové otázky s opakováním. Ve vybrané sadě dostaneš nejdřív své chyby.')
+    # Keep persistent quiz IDs. The atlas and reader share one copy of each photo.
+    main = main.replace('"atlas/"+id+".webp"', '"books/media/photo_"+id.split("_")[2]+".webp"')
+    main = main.replace('bRead(im,128*1024)', 'bRead(im,BOOK_OBJECT_MAX)')
+    main = main.replace('android.graphics.Bitmap b=android.graphics.BitmapFactory.decodeStream(in);if(b==null)throw new IOException("atlas decode");',
+        'android.graphics.BitmapFactory.Options opts=new android.graphics.BitmapFactory.Options();opts.inSampleSize=2;'
+        'android.graphics.Bitmap b=android.graphics.BitmapFactory.decodeStream(in,null,opts);if(b==null)throw new IOException("atlas decode");')
+    main = main.replace('Pilotní knihovna: barevné školní ilustrace, nikoli fotografie ani přesný druhový atlas.',
+                        'Porovnej tvar těla, schránku a ramena.')
+    main = main.replace('6 ilustrací', '6 fotografií').replace('Ilustraci nelze', 'Fotografii nelze')
+    main = main.replace('text(m.getString("description"),18);',
+        'text(m.getString("description"),18);text(m.optString("credit")+" • "+m.optString("license")+" • Wikimedia Commons",13);')
+    main = main.replace('actions.addView(buttons,fill());box.addView(actions);',
+        'if("pri/mekkysi".equals(key))block(buttons,actionLabel("Fotopoznávačka",false,this::atlasHome));'
+        'actions.addView(buttons,fill());box.addView(actions);')
+    main = main.replace('"pri/mekkysi".equals(key)?3:0', '"pri/mekkysi".equals(key)?4:0')
     return main.replace(call, 'TextbookPages.resolve(link,uPack(link.subject))')
 
 
 def assemble():
+    runpy.run_path(str(ROOT / 'media/photos.py'))['bundle'](Path('atlas-assets'))
     path = Path('build-v086.sh')
     original = path.read_text()
     prefix, rest = original.split("cat > MainActivity.java <<'JAVA'\n")
@@ -100,8 +117,8 @@ def assemble():
         raise ValueError('Unexpected compiler invocation')
     suffix = suffix.replace(anchor, anchor.rstrip() + ' ' + ' '.join(files) + '\n')
     Path('baseline-0882.sh').write_text(original)
-    prefix = prefix.replace('android:versionName="0.8.8.2"', 'android:versionName="0.8.9.0"')
-    suffix = suffix.replace('102000 + GITHUB_RUN_NUMBER', '103000 + GITHUB_RUN_NUMBER')
+    prefix = prefix.replace('android:versionName="0.8.8.2"', 'android:versionName="0.8.9.1"')
+    suffix = suffix.replace('102000 + GITHUB_RUN_NUMBER', '104000 + GITHUB_RUN_NUMBER')
     path.write_text(prefix + "cat > MainActivity.java <<'JAVA'\n" + main + 'JAVA\n' + suffix)
 
 
