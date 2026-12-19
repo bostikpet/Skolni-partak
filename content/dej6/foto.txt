@@ -1,0 +1,25 @@
+0|Nečín, kaple s věžičkou. Které části stavby na fotografii rozeznáš?
+0-1|Nečín z jiného úhlu. Porovnej obrys střechy a polohu stromu. Změna pohledu ještě neznamená stavební úpravu.
+1|Zlomek římských slunečních hodin v Jordánsku. Vyhledej rysky, po kterých se pohyboval stín.
+2-1|Muzejní odlitek lebky australopitéka. Porovnej velikost čelistí a mozkovny. Jde o kopii nálezu.
+3|Paleolitické pěstní klíny v muzeu v Soulu. Hledej místa, kde výrobce odštípl kámen.
+4|Broušená neolitická sekera ze tří stran. Na bočním pohledu sleduj, jak se zužuje k ostří.
+5|Bronzová obětní sekera z muzea v Héraklionu na Krétě. Vyhledej obě ostří a otvor uprostřed.
+6-5|Detail rukojeti keltského železného meče. Sleduj rozšířené části, které pomáhaly udržet ruku na jílci.
+7-5|Poloha oppida Stradonice nad údolím Berounky. Která část terénu nabízela přirozenou ochranu?
+26-0|Prostor bývalé brány oppida Závist. Všímej si terénních vyvýšenin po stranách cesty.
+8-6|Hliněná tabulka z území dnešního Iráku kolem roku 3000 př. n. l. Zachycuje převod dvou druhů obilí. Hledej opakující se značky.
+9-3|Sfinga a pyramidy v Gíze. Rozliš sochu a dvě stavby v pozadí.
+10|Mohendžodaro, město v povodí Indu. Sleduj, kde se stěny z cihel protínají v pravém úhlu.
+23-1|Hlinění bojovníci v pohřebním areálu prvního čínského císaře. Prohlédni si rozmístění figur v chodbách.
+12-5|Lví brána v Mykénách. Najdi kamenný překlad nad průchodem a trojúhelník s reliéfem.
+13|Héfaistův chrám nad athénskou agorou. Co z okolní zástavby se zachovalo do výšky?
+22-0|Thermopyly dnes. Mezi svahem a mořem se během staletí nahromadily říční nánosy.
+15|Parthenón v Athénách při obnově. Rozliš antické tvary sloupů a moderní lešení.
+16|Detail Alexandrovy mozaiky z Pompejí, dnes v Neapoli. Směr kopí pomáhá znázornit pohyb v bitvě.
+17-1|Zbytky sloupu na římském fóru. Které části původní stavby by bylo nutné domyslet?
+18|Pozůstatky Antoniových lázní v Kartágu. Sloupy patří až k římskému období města.
+19-3|Koloseum v Římě. Spočítej řady oblouků na dochované vnější stěně.
+20|Pont du Gard v dnešní Francii. Voda proudila v kanálu nad nejvyšší řadou oblouků.
+25-0|Silniční most v Kamýku nad Vltavou. Porovnej účel mostovky s vodním kanálem římského akvaduktu.
+21|Rosettská deska. Vyhledej tři oddíly nápisu a porovnej tvary znaků. Horní část kamene se nedochovala celá.
