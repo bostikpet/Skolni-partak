@@ -13,3 +13,11 @@ Výstup se importuje v Nastavení → Správa učebnic. Žádné soukromé soubo
 ## Kontrola testovací sestavy 0.8.9.1
 
 Zdroj 027c118, workflow ab6c927, [ověření verze a podpisu](https://github.com/bostikpet/Skolni-partak/actions/runs/50451066821). SHA-256 APK `bc119888c83d2b78b733c6a1dcb1bda2b876af59e6fe99e1e4b66761feb80629`. Prošel lokální check-source. Porovnání sestaveného APK s importem ověřilo shodu Měkkýšů v4 včetně všech 12 médií. Atlas používá 6 fotografií z této kapitoly. Porovnání obou kapitol s původním exportem ověřilo všech 104 bloků a vazby otázek. Ověřeno dekódování 16 obrázků WebP, rozměry, licence, kontrolní součty a 6 otázek atlasu včetně pořadí obrázků. Neproběhl test nové obrazovky na zařízení. Po importu zkontrolovat přiblížení snímků, výběr odpovědi a návrat na původní místo. Nejde o vydání na main.
+
+## Zpětná kompatibilita přírodopisu
+
+Codex, větev dev/pri-anchors ze 3c22d0d. Pro vstup s 12 kapitolami použij jednou nad původním ZIPem přírodopisu
+
+    python3 media/pri_export.py vstup.zip Skolni-partak-ucebnice-mekkysi-v3.zip vystup.zip
+
+Exportér zachová média, doplní chybějící uvod a přenese historické identifikátory testovacích prvoků ze vzoru měkkýšů v3. Pro záložku bez odpovídajícího obsahu je cílem úvod prvoků. Změněné kapitoly zvýší verzi o jedna. Lokálně prošel bookValidate a bookCheckAnchors z importéru na 12 kapitolách a kontrola 43 nezměněných WebP přes Pillow. Přesná data telefonu nebyla dostupná. Návrat zdrojů přes výchozí commit.
