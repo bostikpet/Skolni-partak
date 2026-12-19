@@ -20,3 +20,9 @@ Na devíti unikátních PDF vyšlo ze 161 položek 110 přímých shod, 19 výb�
 ## Testovací APK
 
 Zdroj 43030ab, workflow 81e1325, [běh 50446548681](https://github.com/bostikpet/Skolni-partak/actions/runs/50446548681). Kontrola balíčku, verze a otisku podpisu prošla. SHA-256 APK je `3cfb3d3f275047f8246411a0739cbd713c64d7781a5fcf513d1eab6ad96f3272`. Při předání použij Nastavení → Zálohy a přenos učiva → Obnovit zálohu / importovat učivo, režim pouze učivo. Nepoužívej úplnou obnovu. Novější data předmětů mají přednost.
+
+## Výsledek cílených testů
+
+- Sestavení 103001. V původním běhu prošel Android 15 (školní plán, archiv, odkazy, návrat do PDF, otočení a offline režim). Celý běh skončil chybou testovací pomůcky na staré verzi 0.8.8.2, kterou při přepisu čísla verze vyřadila ze seznamu moderních obrazovek.
+- [Opravený běh Android 14](https://github.com/bostikpet/Skolni-partak/actions/runs/50447529674) na e23e2f5 použil totožné APK se stejným SHA-256. Prošly přechody 0.8.8.1 → 0.8.8.2 → 0.8.9.0, kontrola výsledků, textů, médií, učebnic, nastavení i archivních plánů. Kód pomůcek test-ui.py a test-import.py musí při budoucí přípravě zachovat obě čísla verzí ve výčtech. Jednorázový workflow pro opakování závisí na dočasném testovacím artefaktu. Zdroje učiva jsou v 0b933c5.
+- Neproběhla plná matice vydání ani instalace soukromého balíčku na fyzickém zařízení. Na telefonu ověřit aktualizaci bez odinstalace, kontrolu počtu předmětů před importem, historii po importu, přechod z místního PDF a návrat, chytré procvičení po chybě a spuštění bez sítě. Verze 1.0 nebyla vydána.
