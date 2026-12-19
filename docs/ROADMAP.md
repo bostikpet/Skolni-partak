@@ -18,6 +18,12 @@ Každému požadavku ponech stálé ID. U rozpracované položky uveď větev. P
 
 **Ověření před uzavřením.** Rozečíst dvě sousední kapitoly na odlišných místech. Vyzkoušet obě šipky a zkontrolovat první nadpis. Z nové pozice uprostřed textu samostatně ověřit pokračování po zavření čtečky a návrat z procvičování na původní místo.
 
+### APP-003 • Lokální profil žáka
+
+**Stav — plánováno pro příští společnou úpravu APK.** Umožnit žákovi zadat a upravit jméno nebo přezdívku a zobrazit je na úvodní obrazovce. Profil ukládat pouze místně, bez registrace, přihlašování, serveru a dalších osobních údajů. Zahrnout ho do kompletní zálohy a obnovy. Do sdílených balíčků učiva profil ani jméno neexportovat. Zachovat stávající výsledky a nastavení.
+
+**Ověření před uzavřením.** Po aktualizaci zadat a změnit přezdívku, zkontrolovat její zobrazení po restartu a obnovu z kompletní zálohy. Ověřit, že sdílený balíček neobsahuje údaje profilu ani v metadatech. Zkontrolovat zachování výsledků a nastavení při úpravě profilu i kompatibilitu se starší zálohou bez profilu.
+
 ## Stabilizace před 1.0
 
 1. Na zařízení se soukromou ověřenou zálohou zkontrolovat denní synchronizaci v reálném školním týdnu a návraty z PDF. Zaznamenat verzi Androidu, orientaci, přiblížení, očekávání a skutečnost bez osobních údajů.
