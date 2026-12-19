@@ -26,3 +26,7 @@ Začni v [předání](docs/HANDOVER.md). Platí pro OpenCode i jiné nástroje. 
 - Šetři kredity. Spouštěj jen nezbytné cílené kontroly. Úspěšný test opakuj jen při změně jeho vstupů nebo závislostí. Spoj související opravy do jediného sestavení APK.
 - Průběžně ukládej do GitHubu základ, změny, výsledky a zbývající úkoly pro pokračování bez opakované analýzy. Zachovej kompatibilitu, původní podpis a všechna uživatelská data.
 - Funkční a ověřené APK publikuj přímo v GitHub Releases z ověřeného commitu, se součtem SHA-256. Toto oprávnění nezahrnuje sloučení do main. Uživatele kontaktuj jen při zásadním rozhodnutí, skutečné překážce nebo potřebě ověření na fyzickém telefonu.
+
+### Obrazové učebnice
+
+- Než doplníš média, porovnej kapitoly s aktuálním učivem a projdi předchozí zjištění v media/photos/README.md. Pro úplné knihy z Commons použij media/check_book_media.py s předchozím balíkem. Při změně ověř také identitu druhu, skutečně viditelné znaky, autorství a licenci u zdroje. Zachovej staré kotvy a vazby otázek. Ověř import před předáním.

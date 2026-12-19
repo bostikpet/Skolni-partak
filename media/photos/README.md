@@ -45,3 +45,13 @@ Běh 50519348941 zastavila kontrola historického SHA před kompilací. Oprava s
 ### Obrazový audit přírodopisu v9
 
 Codex, content/pri-v9 ze vzdáleného e1015c9. Rozsah určuje seznam ID v ucivo/pri.json z Ucivo-6-0890.zip, nikoli neúplný seznam knih. U v8 chybí zivot, bunka, genetika, viry-bakterie, hlistice, rostliny a poznavani. Zkontrolováno 43 položek podle imageinfo na Commons a obrazového přehledu. Tři anatomická schémata mají přednost před další fotkou. Kontrolovat i soulad popisu s obrazem (klíště), zachování bloků, otázek a aliasů, platné titulní foto, unikátní objekty a import Java. Návrat zdrojů přes výchozí commit, ponechat v8.
+
+Výsledek v9 pro čtečku 0.8.9.2. Všech 19 kapitol a vazby na 600 otázek, 58 fotografií a 5 ilustrací ve WebP. Původních 43 souborů zůstalo po bajtech stejných. Přibylo 18 fotografií a 2 ilustrace. U číslovaných historických sekcí nových kapitol se první sekce mapují na odstavce a ostatní na začátek. Původní bloky a záložky v8 zachovány. Dvě historické kapitoly mají původní sourcePackSHA256, aktuální ID otázek ověřena samostatně. Balíček nemění data kvízů.
+
+Příčinou neúplnosti byla kontrola pouze uvnitř knihy. Platný manifest nezaručuje kompletní učivo. Pro další předměty s médii Commons spusť s Pillow v kořeni projektu
+
+    python3 -B media/check_book_media.py pri Ucivo-6-0890.zip Prirodopis-6-v8.zip Prirodopis-6-v9.zip
+
+Porovnej i viditelný znak v popisku se snímkem. Název souboru Ixodes.ricinus.searching.jpg neprokazuje čekání na vegetaci. Opraven popis klíštěte na kůži. Snímek směsi lišejníků nahrazen při výběru jednoznačným detailem dutohlávky, málo čitelný preparát kvasinek záběrem buněk s pupeny. Před exportem ověř přes Commons imageinfo autora, LicenseShortName, LicenseUrl a popis. Odkazy a autorství jsou v kapitolách. Kontrola souboru sama nepotvrzuje biologické určení ani aktuální stav zdrojové stránky.
+
+Prošel audit ZIP, kontrola shody starých bloků a přísné Java bookValidate i bookCheckAnchors pro aktualizované kapitoly včetně historické varianty prvoků. Rozměry a dekódování ověřil Pillow. Na fyzickém telefonu netestováno. SHA-256 balíčku Prirodopis-6-v9.zip je 6edd471b123919cfbf9357ad7c638d5d22c22f50ea7eff3d9f66d5dd45d8bdc8. Další změny obsahu vydat s vyšší verzí.
