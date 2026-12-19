@@ -33,3 +33,7 @@ Lokálně prošly bookValidate a bookCheckAnchors pro všech 12 kapitol, kontrol
 ### Přírodopis v8
 
 Codex, dev/pri-v8 z bc16c17. Stejný příkaz s v7 na vstupu a v8 na výstupu. Pro starou aplikaci export přidává sekce-01 až sekce-250 podle limitu bloků. Nové sestavení aplikace pro stejnou kapitolu pri dovolí i neznámou kotvu, kterou čtečka obnoví na začátku kapitoly. ZIP nemění kód instalované aplikace. Ověřeno na 12 kapitolách v obou kontrolách Java, včetně odmítnutí ztráty kotvy mimo pri v nové kontrole, a shoda 43 WebP. Bez testu zařízení. Návrat kódu přes bc16c17.
+
+### Oprava importu v APK 0.8.9.2
+
+Codex, dev/pri-0892 z 6341faf. ZIP v8 nemůže změnit kontrolu již instalované aplikace. Zahrnout opravu media/patch.py do podepsaného APK, ověřit migraci pri včetně neznámých ID, zachování kontroly ostatních předmětů, verze a certifikátu. Bez změny datového formátu. Návrat zdrojů přes 6341faf.
