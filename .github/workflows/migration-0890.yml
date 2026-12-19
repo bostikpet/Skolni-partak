@@ -1,0 +1,46 @@
+name: Migration 0890
+on:
+  push:
+    branches: [dev/candidate-14-20]
+    paths: [.github/workflows/migration-0890.yml]
+concurrency:
+  group: candidate-0890
+  cancel-in-progress: false
+permissions:
+  contents: read
+  actions: read
+jobs:
+  prepare:
+    if: github.actor == 'bostikpet' && github.triggering_actor == 'bostikpet' && github.event.repository.private == false && github.ref == 'refs/heads/dev/candidate-14-20' && github.repository == 'bostikpet/Skolni-partak'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: kit-1
+          run-id: 50446548681
+          github-token: ${{ github.token }}
+      - shell: bash
+        run: |
+          set -euo pipefail
+          echo "26122ff4320ca9d6250b35fd307993902af2d5a7d7cb596e2aafbbe57b67958b  kit.tar" | sha256sum -c -
+          tar -xf kit.tar
+          echo "3cfb3d3f275047f8246411a0739cbd713c64d7781a5fcf513d1eab6ad96f3272  Skolni-partak.apk" | sha256sum -c -
+          # Both releases use the same modern home screen. Check the installed version on each hop.
+          sed -i "s/'0.8.8.1','0.8.9.0'/'0.8.8.1','0.8.8.2','0.8.9.0'/g" test-ui.py
+          grep -q "'0.8.8.2','0.8.9.0'" test-ui.py
+          sed "s/0\.8\.9\.0/0.8.8.2/g" archive-test-migration-books.py > seed-test-migration-books.py
+          sed -i '0,/archive-test-migration-books.py after/s//seed-test-migration-books.py after/' shards/from-0.8.8.1.sh
+          bash prepare-kvm.sh
+      - name: Android 14 migration with existing candidate
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_2
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          disable-animations: true
+          disable-linux-hw-accel: auto
+          emulator-boot-timeout: 1200
+          script: bash shards/from-0.8.8.1.sh
