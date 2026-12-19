@@ -112,6 +112,24 @@ def activity(source):
         // Missing historical positions are resolved by BookScreen.restore().
     }
 """ + main[end:]
+    # Subject-scoped reset. Fail the build on upstream changes to storage or fallback paths.
+    def patch(old, new):
+        nonlocal main
+        if main.count(old) != 1:
+            raise ValueError('Reset integration changed: ' + old)
+        main = main.replace(old, new)
+    patch('    private void bookManager(){', (ROOT / 'student/Reset.inc').read_text() + '    private void bookManager(){')
+    patch('        button("Importovat učebnicový balíček",', '        button("Resetovat předmět",this::resetPicker);\n        button("Importovat učebnicový balíček",')
+    patch('if(id.equals("pri"))raw=U_PILOT', 'if(id.equals("pri")&&!wasReset(id))raw=U_PILOT')
+    patch('!uCache.containsKey(id)&&id.equals("pri")', '!uCache.containsKey(id)&&id.equals("pri")&&!wasReset(id)')
+    patch('if(!"pri".equals(a[0]))throw e;', 'if(!"pri".equals(a[0])||wasReset(a[0]))throw e;')
+    patch('return "pri/mekkysi".equals(key)?4:0;', 'return "pri/mekkysi".equals(key)&&!wasReset("pri")?4:0;')
+    patch('return getAssets().open("books/"+k+".json");', 'if(wasReset(subject))throw new FileNotFoundException();return getAssets().open("books/"+k+".json");')
+    patch('link("Původní dějepis a výsledky",', 'if(!wasReset("dej"))link("Původní dějepis a výsledky",')
+    patch('if(!undo)throw new IOException("Chybí učivo:', 'if(!undo&&!(full&&Boolean.TRUE.equals(prefs.get(resetFlag(id)))))throw new IOException("Chybí učivo:')
+    patch('for(String[] subject:SUBJECTS)if(!entries.has("ucivo/"+subject[0]+".json"))throw new IOException("Chybí předmět: "+subject[1]);if(mode.equals("full"))bPrefValues(bJson(bZipRead(z,"nastaveni.json",U_LIMIT)));',
+          'java.util.Map<String,Object> stored=mode.equals("full")?bPrefValues(bJson(bZipRead(z,"nastaveni.json",U_LIMIT))):java.util.Collections.emptyMap();'
+          'for(String[] subject:SUBJECTS)if(!entries.has("ucivo/"+subject[0]+".json")&&!Boolean.TRUE.equals(stored.get(resetFlag(subject[0]))))throw new IOException("Chybí předmět: "+subject[1]);')
     return main.replace(call, 'TextbookPages.resolve(link,uPack(link.subject))')
 
 
@@ -133,8 +151,8 @@ def assemble():
         raise ValueError('Unexpected compiler invocation')
     suffix = suffix.replace(anchor, anchor.rstrip() + ' ' + ' '.join(files) + '\n')
     Path('baseline-0882.sh').write_text(original)
-    prefix = prefix.replace('android:versionName="0.8.8.2"', 'android:versionName="0.8.9.3"')
-    suffix = suffix.replace('102000 + GITHUB_RUN_NUMBER', '106000 + GITHUB_RUN_NUMBER')
+    prefix = prefix.replace('android:versionName="0.8.8.2"', 'android:versionName="0.8.9.4"')
+    suffix = suffix.replace('102000 + GITHUB_RUN_NUMBER', '107000 + GITHUB_RUN_NUMBER')
     path.write_text(prefix + "cat > MainActivity.java <<'JAVA'\n" + main + 'JAVA\n' + suffix)
 
 

@@ -53,3 +53,9 @@ Začni v [předání](docs/HANDOVER.md). Platí pro OpenCode i jiné nástroje. 
 - Pro nové APK používej postup v `.github/workflows/book-upgrades.yml`. Pro příští verzi uprav číslo, tag a schválenou pracovní větev. Zachovej závislost publikace na úspěchu přípravy i migrace. Historické vydávací postupy nepoužívej jako zkratku. Při chybě nebo přeskočení testu nevydávej.
 - Na čistém emulátoru spusť `ci/book_upgrade.py` nad stejným podepsaným APK, které půjde do Releases. U přírodopisu i zeměpisu musí bez aliasu zmizet uvod, cil, sekce-01 a starý alias. Současně ověř přesun přes platný alias, zachování dat, statistik a opakovaný import. Před publikací opět porovnej SHA-256 artefaktu. Změny čtečky a migrace navíc ověř přes `ci/check_upgrades.py` se skutečnými místními balíčky.
 - Opravu bookCheckAnchors udržuj v jediném místě v `ci/modular.py`. Neomezuj návrat na začátek podle kódu předmětu. Neměň validaci identity, verze, otisků a cíle deklarovaných aliasů. Bezpečný návrat ve čtečce nenahrazuje povinnost zachovat známé kotvy při tvorbě učebnice.
+
+### Reset předmětu
+
+- Uživatel potvrdil na skutečném telefonu úspěšný import zeměpisu v podepsané verzi 0.8.9.3. Zachovej tuto cestu importu. Reset je samostatná výslovná volba, nikdy automatická oprava konfliktu verzí.
+- Reset povol jen po uvedení předmětu, ročníku a nevratnosti a samostatném potvrzení. Aktuální schéma má jen šestý ročník. Před rozšířením na další ročníky odděl jejich úložiště podle APP-004. Nikdy nemaž profil, společná nastavení, plány ani existující zálohy.
+- Před zápisem ověř bezpečnostní kopii. Před odstraněním objektů ověř zbývající katalog a odečti sdílené hashe. Udržuj test zrušení, potvrzení, zachování ostatních dat, čistého importu nižší verze a nulového pokroku v kontrole APK. Testuj jen na izolovaném emulátoru s umělými daty.

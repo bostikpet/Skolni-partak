@@ -1,7 +1,7 @@
 name: Podepsané APK a migrace učebnic
 on:
   push:
-    branches: [dev/book-0893]
+    branches: [dev/reset-0894]
     paths: [.github/workflows/book-upgrades.yml]
 concurrency:
   group: book-candidate
@@ -11,7 +11,7 @@ permissions:
   actions: read
 jobs:
   prepare:
-    if: github.actor == 'bostikpet' && github.triggering_actor == 'bostikpet' && github.event.repository.private == false && github.ref == 'refs/heads/dev/book-0893' && github.repository == 'bostikpet/Skolni-partak'
+    if: github.actor == 'bostikpet' && github.triggering_actor == 'bostikpet' && github.event.repository.private == false && github.ref == 'refs/heads/dev/reset-0894' && github.repository == 'bostikpet/Skolni-partak'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -69,7 +69,7 @@ jobs:
           bt="$ANDROID_HOME/build-tools/35.0.0"
           "$bt/apksigner" verify --print-certs Skolni-partak.apk | grep -Fx 'Signer #1 certificate SHA-256 digest: 50698721fa7eebaa599eef87c8f2c44714047d435b333292d3e2a9eb53c80038'
           "$bt/aapt" dump badging Skolni-partak.apk > badge.txt
-          grep -E "^package: name='cz.skolnipartak.prototyp' versionCode='106[0-9]{3}' versionName='0.8.9.3'" badge.txt
+          grep -E "^package: name='cz.skolnipartak.prototyp' versionCode='107[0-9]{3}' versionName='0.8.9.4'" badge.txt
           sha256sum Skolni-partak.apk | tee candidate.sha256
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -113,7 +113,7 @@ jobs:
 
   publish:
     needs: [prepare, migration]
-    if: success() && github.ref == 'refs/heads/dev/book-0893'
+    if: success() && github.ref == 'refs/heads/dev/reset-0894'
     permissions:
       contents: write
       actions: read
@@ -128,9 +128,9 @@ jobs:
         run: |
           set -euo pipefail
           sha256sum -c candidate.sha256
-          apk=Skolni-partak-0.8.9.3.apk
+          apk=Skolni-partak-0.8.9.4.apk
           mv Skolni-partak.apk "$apk"
           sha256sum "$apk" > SHA256.txt
-          gh release create "test-v0893-$GITHUB_RUN_ID" "$apk" SHA256.txt --target "$GITHUB_SHA" --prerelease \
-            --title 'Školní parťák 0.8.9.3 – migrace záložek' \
-            --notes 'Aktualizujte bez odinstalace. Pokud původní pozice nemá odpovídající blok ani alias, čtečka otevře začátek kapitoly. Kontroly verze a integrity zůstávají aktivní.'
+          gh release create "test-v0894-$GITHUB_RUN_ID" "$apk" SHA256.txt --target "$GITHUB_SHA" --prerelease \
+            --title 'Školní parťák 0.8.9.4 – reset předmětu' \
+            --notes 'Aktualizujte bez odinstalace. V Nastavení ve Správě učebnic lze po potvrzení nevratně resetovat jeden předmět 6. ročníku. Pro nový začátek importujte nejprve učivo a potom učebnici.'
