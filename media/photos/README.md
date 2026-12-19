@@ -9,3 +9,7 @@ Příkaz z kořene pro soukromý export 0890 s Měkkýši v3 a Kroužkovci v1
     python3 media/photos.py /cesta/Ucivo-6-0890.zip /cesta/Priroda-foto.zip
 
 Výstup se importuje v Nastavení → Správa učebnic. Žádné soukromé soubory nepatří do Git. Pro nové sestavení použij tools/check-source.sh a ověř v APK shodu hashů, třídy odpovědí a změnu verze. Návrat zdrojů přes výchozí commit, sestup verze učebnice čtečka nepovoluje.
+
+## Kontrola testovací sestavy 0.8.9.1
+
+Zdroj 027c118, workflow ab6c927, [ověření verze a podpisu](https://github.com/bostikpet/Skolni-partak/actions/runs/50451066821). SHA-256 APK `bc119888c83d2b78b733c6a1dcb1bda2b876af59e6fe99e1e4b66761feb80629`. Prošel lokální check-source. Porovnání sestaveného APK s importem ověřilo shodu Měkkýšů v4 včetně všech 12 médií. Atlas používá 6 fotografií z této kapitoly. Porovnání obou kapitol s původním exportem ověřilo všech 104 bloků a vazby otázek. Ověřeno dekódování 16 obrázků WebP, rozměry, licence, kontrolní součty a 6 otázek atlasu včetně pořadí obrázků. Neproběhl test nové obrazovky na zařízení. Po importu zkontrolovat přiblížení snímků, výběr odpovědi a návrat na původní místo. Nejde o vydání na main.
