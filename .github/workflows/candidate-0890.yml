@@ -1,0 +1,173 @@
+name: Candidate 0890
+on:
+  push:
+    branches: [dev/candidate-14-20]
+    paths: [.github/workflows/candidate-0890.yml]
+concurrency:
+  group: candidate-0890
+  cancel-in-progress: false
+permissions:
+  contents: read
+  actions: read
+jobs:
+  prepare:
+    if: github.actor == 'bostikpet' && github.triggering_actor == 'bostikpet' && github.event.repository.private == false && github.ref == 'refs/heads/dev/candidate-14-20' && github.repository == 'bostikpet/Skolni-partak'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      matrix: ${{ steps.pack.outputs.matrix }}
+      kit: ${{ steps.pack.outputs.kit }}
+      digest: ${{ steps.pack.outputs.digest }}
+    steps:
+      - name: Nacist overenou zakladnu 0.5.0
+        uses: actions/checkout@v4
+        with:
+          ref: 66726f62e954dd52079caf07b329b8fcd97eec8d
+          persist-credentials: false
+      - name: Nacist presny zdroj 0.8.1
+        uses: actions/checkout@v4
+        with:
+          ref: fe89b1226ed57a0d7040df05cdbdb0410cf2336a
+          path: .v081-source
+          persist-credentials: false
+      - name: Nacist stabilni zdroj 0.8.6.1 R2
+        uses: actions/checkout@v4
+        with:
+          ref: 24dd9be5cbe1cdf7b053665a9325ad3ea6dc7f08
+          path: .v0861-source
+          persist-credentials: false
+      - name: Nacist navigaci z testovaneho commitu
+        uses: actions/checkout@v4
+        with:
+          ref: 43030ab5508cd6806d7c136b10a4976fd98c674d
+          path: .navigation-source
+          persist-credentials: false
+      - name: Pripravit overene zdroje a aktualni tyden
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 .navigation-source/student/extract.py
+          bash base.sh
+          python3 .navigation-source/student/patch.py
+          python3 .navigation-source/reader/patch.py
+          python3 .navigation-source/media/patch.py
+          python3 .navigation-source/plans/patch.py
+          python3 .navigation-source/weekly/patch.py
+          if [[ "build" == build ]]; then python3 .navigation-source/ci/polish.py; python3 .navigation-source/ci/pdf.py; python3 .navigation-source/ci/legacy.py; python3 .navigation-source/ci/links.py; fi
+          bash -n build-v086.sh
+          javac -encoding UTF-8 -d school-tests School.java .navigation-source/plans/SchoolTest.java
+          java -cp school-tests cz.skolnipartak.prototyp.SchoolTest
+
+      - name: Verify migration inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # Original public APK for the release signature cross-check in old-download.sh.
+          gh release download test-v0876-49917358348-1 --repo "$GITHUB_REPOSITORY" --pattern Skolni-partak.apk
+          echo '9120d8328e98091b1e1b4da1000b6ed08508283f6d68dbc429d04638da26c52a  Skolni-partak.apk' | sha256sum -c -
+          bash old-download.sh
+          gh release download test-v0881-50056660945-1 --repo "$GITHUB_REPOSITORY" --pattern Skolni-partak.apk --dir regression-archive
+          echo "41c8f13b552e2378157e9c3f38f08d8cc2b20db08c563914d892ad447665c97e  regression-archive/Skolni-partak.apk" | sha256sum -c -
+          gh release download test-v0882-50092165709-1 --repo "$GITHUB_REPOSITORY" --pattern Skolni-partak.apk --dir regression-0882
+          echo "2f3857dd7b3d3e739c69bf84d66ca572bcf9080c05a1ed0b118396b394337a93  regression-0882/Skolni-partak.apk" | sha256sum -c -
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs regression-0882/Skolni-partak.apk | grep -Fx 'Signer #1 certificate SHA-256 digest: 50698721fa7eebaa599eef87c8f2c44714047d435b333292d3e2a9eb53c80038'
+          mv Skolni-partak.apk original.apk
+      - name: Sestavit a podepsat testovaci APK
+        env:
+          ANDROID_SIGNING: ${{ secrets.ANDROID_SIGNING }}
+        run: bash build-v086.sh
+      - name: Verify candidate
+        run: |
+          set -euo pipefail
+          bt="$ANDROID_HOME/build-tools/35.0.0"
+          "$bt/apksigner" verify --print-certs Skolni-partak.apk | grep -Fx 'Signer #1 certificate SHA-256 digest: 50698721fa7eebaa599eef87c8f2c44714047d435b333292d3e2a9eb53c80038'
+          "$bt/aapt" dump badging Skolni-partak.apk > badge.txt
+          grep -E "^package: name='cz.skolnipartak.prototyp' versionCode='103[0-9]{3}' versionName='0.8.9.0'" badge.txt
+          sha256sum Skolni-partak.apk | tee candidate.sha256
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: candidate-0890
+          path: |
+            Skolni-partak.apk
+            candidate.sha256
+          retention-days: 1
+      - name: Pripravit regresni testy a aktualizace
+        run: |
+          set -euo pipefail
+          bash old-tests.sh
+          python3 .navigation-source/student/tests.py
+          python3 .navigation-source/reader/tests.py
+          python3 .navigation-source/media/tests.py
+          python3 .navigation-source/plans/tests.py
+          python3 .navigation-source/weekly/tests.py
+          if [[ "build" == build ]]; then python3 .navigation-source/ci/polish_tests.py; python3 .navigation-source/ci/pdf_tests.py; python3 .navigation-source/ci/legacy_tests.py; python3 .navigation-source/ci/links_tests.py; fi
+          sed -i "s/0\.8\.8\.2/0.8.9.0/g" *test-*.py
+          python3 -m py_compile *test-*.py
+          bash -n run-tests.sh
+      - id: pack
+        env:
+          MODE: full
+        run: |
+          set -euo pipefail
+          matrix=$(python3 .navigation-source/ci/split.py "$MODE" "build")
+          # Seed archived plans on 0881, verify the released 0882, then compare its backup to the new build.
+          sed 's/0\.8\.9\.0/0.8.8.2/g;s@Skolni-partak.apk@regression-0882/Skolni-partak.apk@g' archive-test-upgrade.py > seed-test-upgrade.py
+          sed -i '/^python3 -u archive-test-upgrade.py/i python3 -u seed-test-upgrade.py\npython3 -u archive-test-migration-books.py after\nmv migration-after.zip migration-before.zip' shards/from-0.8.8.1.sh
+          grep -q '^python3 -u seed-test-upgrade.py' shards/from-0.8.8.1.sh
+          matrix='{"include":[{"name":"school","api":35},{"name":"from-0.8.8.1","api":34}]}'
+          for f in shards/*.sh; do bash -n "$f"; done
+          tar -cf kit.tar Skolni-partak.apk candidate.sha256 regression*/Skolni-partak.apk *test-*.py run-tests.sh prepare-kvm.sh book-test-fixture.json Skolni-partak-ucebnice-mekkysi-v3.zip School.java Weekly.java .navigation-source/weekly/check.sh .navigation-source/weekly/WeeklyTest.java shards
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+          echo "kit=kit-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+          echo "digest=$(sha256sum kit.tar | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ${{ steps.pack.outputs.kit }}
+          path: kit.tar
+          retention-days: 1
+  tests:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: ${{ needs.prepare.outputs.kit }}
+      - run: |
+          set -euo pipefail
+          echo "${{ needs.prepare.outputs.digest }}  kit.tar" | sha256sum -c -
+          tar -xf kit.tar
+          sha256sum -c candidate.sha256
+          bash prepare-kvm.sh
+      - name: Android / ${{ matrix.name }}
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          target: google_apis
+          profile: pixel_2
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          disable-animations: true
+          disable-linux-hw-accel: auto
+          emulator-boot-timeout: 1200
+          script: bash shards/${{ matrix.name }}.sh
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: report-${{ matrix.name }}-${{ github.run_attempt }}
+          path: test-output/
+          retention-days: 1
+  result:
+    if: always()
+    needs: [prepare, tests]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Výsledek cílených testů
+        run: |
+          test "${{ needs.prepare.result }}" = success
+          test "${{ needs.tests.result }}" = success
