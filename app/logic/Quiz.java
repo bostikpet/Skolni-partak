@@ -3,6 +3,13 @@ package cz.skolnipartak.prototyp;
 import org.json.*;
 
 final class Quiz {
+  // Stable partition after smart selection. Keep the chosen questions and level quotas.
+  static void missedFirst(java.util.List<JSONObject> selected, java.util.Set<String> missed) {
+    if (missed.isEmpty()) return;
+    java.util.Collections.sort(selected, (a, b) ->
+        Boolean.compare(missed.contains(b.optString("id")), missed.contains(a.optString("id"))));
+  }
+
   static java.util.ArrayList<JSONObject> uQuestions(JSONObject p, String cid) {
     java.util.ArrayList<JSONObject> out = new java.util.ArrayList<>();
     if (p == null) return out;

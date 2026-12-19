@@ -13,6 +13,10 @@ final class ModulesTest {
     JSONObject book = Lessons.uValidate(raw);
     ArrayList<JSONObject> pool = Quiz.uQuestions(book, "mekkysi");
     assert pool.size() == 31;
+    ArrayList<JSONObject> sample = new ArrayList<>(pool.subList(0, 4));
+    Quiz.missedFirst(sample, new HashSet<>(Arrays.asList(
+        pool.get(1).getString("id"), pool.get(3).getString("id"))));
+    assert sample.equals(Arrays.asList(pool.get(1), pool.get(3), pool.get(0), pool.get(2)));
     assert Quiz.uQuestions(book, "missing").isEmpty();
     for (int count = 1; count <= 31; count++) {
       ArrayList<JSONObject> chosen = Quiz.dSelect(pool, count, Quiz.D_MIXED, 2);

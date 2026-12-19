@@ -74,6 +74,12 @@ def activity(source):
     call = 'link.find(uPack(link.subject),null)'
     if main.count(call) != 1:
         raise ValueError('Week link dispatch changed')
+    shuffle = 'java.util.Collections.shuffle(out);return out;'
+    hint = 'Při procvičování střídá nové a splatné otázky.'
+    if main.count(shuffle) != 1 or main.count(hint) != 1:
+        raise ValueError('Smart practice changed')
+    main = main.replace(shuffle, 'java.util.Collections.shuffle(out);Quiz.missedFirst(out,uPending);return out;')
+    main = main.replace(hint, 'Střídá nové otázky s opakováním. Ve vybrané sadě dostaneš nejdřív své chyby.')
     return main.replace(call, 'TextbookPages.resolve(link,uPack(link.subject))')
 
 
@@ -94,6 +100,8 @@ def assemble():
         raise ValueError('Unexpected compiler invocation')
     suffix = suffix.replace(anchor, anchor.rstrip() + ' ' + ' '.join(files) + '\n')
     Path('baseline-0882.sh').write_text(original)
+    prefix = prefix.replace('android:versionName="0.8.8.2"', 'android:versionName="0.8.9.0"')
+    suffix = suffix.replace('102000 + GITHUB_RUN_NUMBER', '103000 + GITHUB_RUN_NUMBER')
     path.write_text(prefix + "cat > MainActivity.java <<'JAVA'\n" + main + 'JAVA\n' + suffix)
 
 
