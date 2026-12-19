@@ -11,7 +11,66 @@ LICENSES = {"CC0": "publicdomain/zero/1.0", "CC BY 4.0": "licenses/by/4.0",
             "CC BY-SA 3.0": "licenses/by-sa/3.0", "CC BY-SA 4.0": "licenses/by-sa/4.0"}
 
 
-def audit(subject, lessons, previous, book, *, original_sources=()):
+def next_chapter(old_bytes, candidate, *, legacy_sections=False):
+    """Use the installed byte identity for unchanged chapters."""
+    old = json.loads(old_bytes)
+    b = dict(candidate)
+    ids = {x["id"] for x in b["blocks"]}
+    aliases = dict(b.get("anchorAliases", {}))
+    for k, target in old.get("anchorAliases", {}).items():
+        if k not in ids and target in ids:
+            aliases.setdefault(k, target)
+    if legacy_sections:
+        require("uvod" in ids, "missing uvod")
+        for key in ["cil"] + [f"sekce-{i:02}" for i in range(1, 251)]:
+            if key not in ids:
+                aliases.setdefault(key, "uvod")
+    if aliases:
+        b["anchorAliases"] = aliases
+    b["version"] = old["version"]
+    if b == old:
+        return old_bytes
+    b["version"] += 1
+    return json.dumps(b, ensure_ascii=False, indent=2).encode()
+
+
+def check_upgrade(previous, book):
+    """Compare manifest versions, raw bytes and bookmarks for a full book."""
+    def index(z):
+        m = json.loads(z.read("manifest.json"))
+        result = {}
+        entries = {e["path"]: e for e in m["entries"]}
+        for row in m["chapters"]:
+            key = row["subject"] + "/" + row["chapterId"]
+            path = "books/" + key + ".json"
+            data = z.read(path)
+            b = json.loads(data)
+            v = row["contentVersion"]
+            require(type(v) is int and 0 < v <= 2147483647 and
+                    b.get("version", v) == v and b.get("grade", m["grade"]) == m["grade"]
+                    and (b["subject"], b["chapterId"]) == (row["subject"], row["chapterId"])
+                    and digest(data) == entries[path]["sha256"] and key not in result, key)
+            ids = {x["id"] for x in b["blocks"]}
+            aliases = b.get("anchorAliases", {})
+            require(0 < len(ids) == len(b["blocks"]) <= 250 and len(aliases) <= 1000
+                    and set(aliases.values()) <= ids, key)
+            result[key] = (v, digest(data), anchors(b))
+        return m["grade"], result
+
+    grade, current = index(book)
+    old_grade, prior = index(previous)
+    require(grade == old_grade and prior.keys() <= current.keys(), "grade or missing chapter")
+    for key, (v, sha, before) in prior.items():
+        new, h, after = current[key]
+        require(new > v or (new == v and h == sha), "version conflict " + key)
+        require(before <= after, "lost anchors " + key + str(sorted(before - after)))
+
+
+def audit(subject, lessons, previous, book, *, original_sources=(), first_release=False):
+    if previous is None:
+        require(first_release, "provide prior book or explicitly confirm first release")
+    else:
+        check_upgrade(previous, book)
     chapters = json.loads(lessons.read(f"ucivo/{subject}.json"))["chapters"]
     manifest = json.loads(book.read("manifest.json"))
     require(manifest["schema"] == 2 and manifest["grade"] == 6 and
@@ -41,8 +100,7 @@ def audit(subject, lessons, previous, book, *, original_sources=()):
                 and set(aliases.values()) <= ids, cid)
         if previous is not None and path in previous.namelist():
             old = json.loads(previous.read(path))
-            require(b["version"] > old["version"] and anchors(old) <= anchors(b)
-                    and old["questionAudit"] == b["questionAudit"], cid)
+            require(old["questionAudit"] == b["questionAudit"], cid)
         require(sorted(b["questionAudit"]["questionIds"]) ==
                 sorted(q["id"] for q in c["questions"]), cid)
         refs = {x["mediaId"] for x in blocks if x["type"] == "image"}

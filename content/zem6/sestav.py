@@ -1,15 +1,17 @@
-"""python sestav.py UCIVO.zip CACHE NOVY.zip • CACHE obsahuje snímky a výstup grafy.py"""
+"""python sestav.py UCIVO.zip PREDCHOZI.zip NOVY.zip"""
 import io, json, re, sys, zipfile
 from pathlib import Path
-from PIL import Image, ImageOps
+from PIL import Image
 
 here = Path(__file__).resolve().parent
 repo = here.parents[1]
 sys.path.insert(0, str(repo / 'media'))
 from pri_export import digest, encode, require
-from check_book_media import audit
+from check_book_media import audit, next_chapter
 
-pack, cache, out = map(Path, sys.argv[1:])
+pack, baseline, out = map(Path, sys.argv[1:])
+require(digest(baseline.read_bytes()) == '6172a1725c046e14a6bb92f981e3a06ab2715b24d33d3136a721fd205e2860ab', 'Očekáván ověřený Zemepis-6-v1.zip')
+previous = zipfile.ZipFile(baseline)
 lessons = zipfile.ZipFile(pack)
 raw = lessons.read('ucivo/zem.json')
 require(digest(raw) == '5b097c90a39999711ff32d33e32e05689cb110c65043434992358919f90814d9',
@@ -47,25 +49,16 @@ def picture(key, alt, mid):
     if key in photos:
         meta = photos[key].copy()
         meta.pop('download')
-        src = cache / (key + '.jpg')
-        sha = meta.pop('sha256')
-        require(digest(src.read_bytes()) == sha, key)
-        file = cache / (sha + '-86.webp')
-        if not file.exists():
-            im = ImageOps.exif_transpose(Image.open(src)).convert('RGBA')
-            bg = Image.new('RGB', im.size, 'white')
-            bg.paste(im, mask=im.getchannel('A'))
-            bg.save(file, quality=86, method=6)
+        meta.pop('sha256')
         meta.update(kind='reference' if key in ('7.0','7.2') else 'photo',
                     changes='Náhled Wikimedia Commons převeden do WebP bez ořezu.')
     else:
-        file = cache / (key + '.webp')
         meta = dict(kind='reference', source=origin+str(charts[key]), credit='Školní parťák',
                     license='CC0', licenseUrl='https://creativecommons.org/publicdomain/zero/1.0/',
                     changes='Původní výukové schéma vytvořené pro tuto kapitolu.')
     path = 'books/media/' + mid + '.webp'
-    files[path] = file.read_bytes()
-    with Image.open(file) as im:
+    files[path] = previous.read(path)
+    with Image.open(io.BytesIO(files[path])) as im:
         return dict(meta, id=mid, path=path, sha256=digest(files[path]), width=im.width, height=im.height, alt=alt)
 
 manifest = dict(format='skolni-partak-book', schema=2, grade=6, minReaderVersion='0.8.8.2', chapters=[])
@@ -112,12 +105,16 @@ for c in chapters:
                 links[q['id']] = section
     require(len(links)==len(qs),cid)
     aliases = {'text_'+str(n):sections[min(n,len(sections)-1)] for n in range(len(c['lesson']))}
-    b = dict(schema=1,grade=6,subject='zem',chapterId=cid,title=c['title'],version=1,
+    b = dict(schema=1,grade=6,subject='zem',chapterId=cid,title=c['title'],
              coverMediaId=next(m['id'] for m in media if m['kind']=='photo'),media=media,blocks=blocks,
              anchorAliases=aliases,questionAudit=dict(sourcePackSHA256=digest(raw),
              questionIds=[q['id'] for q in qs],sectionByQuestion=links))
-    files[f'books/zem/{cid}.json'] = encode(b)
-    manifest['chapters'].append(dict(subject='zem',chapterId=cid,contentVersion=1))
+    path = f'books/zem/{cid}.json'
+    old = previous.read(path)
+    require(media == json.loads(old)['media'], 'Ověř změnu médií ' + cid)
+    files[path] = next_chapter(old, b, legacy_sections=True)
+    version = json.loads(files[path])['version']
+    manifest['chapters'].append(dict(subject='zem',chapterId=cid,contentVersion=version))
 require(used==set(photos)|set(charts) and len(ids)==504,'Pokrytí')
 routes = re.findall(r'"[0-9-]+ (zem-[a-z]+) ',(repo/'app/logic/TextbookPages.java').read_text())
 require(len(routes)==7 and set(routes)<=texts.keys(),'Stránky')
@@ -127,7 +124,10 @@ with zipfile.ZipFile(buf,'w') as z:
     for p,v in [('manifest.json',encode(manifest)), *sorted(files.items())]:
         z.writestr(zipfile.ZipInfo(p),v,compress_type=zipfile.ZIP_DEFLATED)
 with zipfile.ZipFile(buf) as z:
-    audit('zem',lessons,None,z,original_sources=sources)
+    audit('zem',lessons,previous,z,original_sources=sources)
+    # Released manifest pins chapter and media hashes independently of ZIP compression.
+    require(digest(z.read('manifest.json')) == '592bc28e2e3261ccf4fa5f7da92cc0ce05be2f9f02d0da7618ce5271133be89c',
+            'Změna vydané v2 vyžaduje jako základ v2 a novou verzi.')
 with out.open('xb') as f:
     f.write(buf.getvalue())
 print(len(ids),len(routes),digest(buf.getvalue()))

@@ -41,3 +41,9 @@ Začni v [předání](docs/HANDOVER.md). Platí pro OpenCode i jiné nástroje. 
 ### Obrazové učebnice
 
 - Než doplníš média, porovnej kapitoly s aktuálním učivem a projdi předchozí zjištění v media/photos/README.md. Pro úplné knihy z Commons použij media/check_book_media.py s předchozím balíkem. Při změně ověř také identitu druhu, skutečně viditelné znaky, autorství a licenci u zdroje. Zachovej staré kotvy a vazby otázek. Ověř import před předáním.
+
+### Kontrola verzí před vydáním učebnice
+
+- Pro každý ročník a předmět eviduj SHA-256 posledního vydání a ověř i přibalené a historické varianty. Chybějící záznam v jedné záloze nedokazuje první vydání. První vydání výslovně dolož. Při dalším vydání použij jako základ poslední ověřený ZIP a aktualizuj otisk vydaného manifestu až po kontrolách.
+- Před zápisem úplné knihy automaticky volej `check_upgrade` z `media/check_book_media.py` (součást `audit`). Verzi určuje contentVersion kapitoly v manifestu. Při změně bajtů kapitoly ji zvyš a synchronizuj s JSON, shodné kapitoly přenes beze změny. Nikdy neobcházej kontrolu SHA-256. Zachovej ID bloků i historické aliasy, neznámou polohu mapuj na úvod. Při přechodu ze starého číslování použij `next_chapter(..., legacy_sections=True)`.
+- Ověř čistý import, aktualizaci, opakovaný import a odmítnutí změněných bajtů stejné verze. Kontrola ročníku v nástroji nepovoluje import nepodporovaného ročníku do aplikace.

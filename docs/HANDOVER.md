@@ -2,7 +2,7 @@
 
 ## Aktuální stav pro pokračování
 
-- Zeměpis — [v1](../content/zem6/README.md), větev content/zem-v1. Ověřeno 10 kapitol, 504 vazeb, 22 WebP a 7 rozsahů stran. Zbývá provozní zkouška v telefonu.
+- Zeměpis — [v2](../content/zem6/README.md), větev content/zem-v2. Java bookMerge ověřeno na v1, simulované starší variantě, čistém i opakovaném importu včetně odmítnutí konfliktu. Přesná data telefonu nejsou k dispozici. Ověřeno 10 kapitol, 504 vazeb, 22 WebP a 7 rozsahů stran. Zbývá provozní zkouška v telefonu.
 - Aplikace — [testovací vydání 0.8.9.2](https://github.com/bostikpet/Skolni-partak/releases/tag/test-v0892-50519496647-1), sestavení 50519496647. Ověřen podpis a 36 scénářů aktualizace katalogu. Při chybějící kotvě v přírodopisu čtečka otevře začátek kapitoly.
 - Obsah — větev `content/pri-v10`, základ 3d83dd2. [Výklad a kontroly](../content/pri6/README.md) pro `Prirodopis-6-v10.zip`. Rozšířeno 17 z 19 kapitol, zachováno 63 WebP a 600 vazeb na otázky. APK beze změny.
 - Otevřeno — na fyzickém telefonu ověřit aktualizaci bez odinstalace, import v10, návrat na záložku a zachování pokroku. Při chybě zaznamenat přesné hlášení a ID kapitoly bez osobních údajů.
