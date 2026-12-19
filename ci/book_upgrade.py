@@ -46,6 +46,20 @@ def open_book():
     ns['tap']('Prvoci')
     ns['tap']('Učivo')
 
+# The APK bundles biology only. Install a matching geography chapter first.
+question=dict(id='star',question='Co je Slunce?',options=['Hvězda','Planeta'],
+              correct=0,difficulty=1,keywords=['Slunce'],explanation='Slunce je hvězda.')
+chapter=dict(id='zem-vesmir',title='Vesmír',keywords=['vesmír'],
+             lesson=['Slunce je hvězda.'],questions=[question])
+Path('zem.json').write_bytes(ns['raw'](dict(schema=2,grade=6,subject='zem',
+    title='Zeměpis',version=1,source='Test migrace',chapters=[chapter])))
+ns['send_file']('zem.json')
+ns['restart']()
+ns['tap']('Nastavení')
+ns['tap']('Importovat učivo ze souboru')
+ns['select_file']('zem.json')
+ns['tap']('Potvrdit import')
+ns['expect']('Učivo uloženo')
 fixture('old.zip',False)
 fixture('new.zip',True)
 ns['import_book']('old.zip',True)
