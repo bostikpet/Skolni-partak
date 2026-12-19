@@ -28,6 +28,14 @@ Začni v [předání](docs/HANDOVER.md). Platí pro OpenCode i jiné nástroje. 
 - Seskup související chyby do jednoho průchodu, vrať stručný strojově čitelný výsledek a podrobné logy čti až při chybě. Po etapě vyhodnoť zbytečnou práci a příčiny chyb. Při běžném vývoji doplň přiměřenou prevenci tam, kde se vyplatí.
 - Úspora kreditů nikdy nesmí ohrozit odbornou správnost učiva, stabilitu aplikace, bezpečnost dat ani povinné kontroly před vydáním.
 
+## Závazný pedagogický princip místního kontextu
+
+- Ve všech předmětech a ročnících už při plánování každé kapitoly posuď, jak žákům pomohou Nečín a jeho okolí. Zvaž místní přírodu, krajinu, stavby, historii, autentické fotografie a každodenní zkušenosti žáků. Začni již při tvorbě dějepisu. Hotové učebnice doplňuj postupně při plánovaných aktualizacích.
+- Pojmenuj konkrétní přínos pro žáka. Co díky místnímu příkladu lépe pochopí nebo si zapamatuje? Co může sám pozorovat či ověřit? Jak propojí poznatky z různých předmětů nebo objeví něco zajímavého ve svém okolí?
+- Kde je přínos zřejmý, dej místnímu příkladu přednost. Využívej ho ve výkladu i při procvičování, v praktických úlohách a otázkách. Samotné dosazení názvu obce nestačí. Pokud je souvislost násilná, nedoložená nebo žákovi nepomůže, vynech ji. Vždy dodrž rozsah aktuálního ŠVP ZŠ Nečín, odbornou správnost a přiměřenost věku.
+- Upřednostňuj autentické snímky a ověřitelné místní informace. Eviduj zdroje údajů a u převzatých materiálů také autora, odkaz a licenci. Před novým vyhledáváním využij již ověřené podklady projektu. Generované rekonstrukce vždy viditelně označ a odliš doložená fakta od domněnek. Nikdy je nevydávej za skutečné fotografie ani za důkaz historické události.
+- V dějepisu lze například porovnat starší doložený snímek s dnešním pohledem na stejné místo v Nečíně. Nech žáky rozlišit, které změny na snímcích vidí a pro která vysvětlení by potřebovali další pramen.
+
 ## Pokračování vývoje a vydání APK
 
 - Před každou plánovanou úpravou aplikace automaticky projdi [evidenci požadavků](docs/ROADMAP.md#evidence-požadavků-na-aplikaci). Posuď otevřené položky podle návaznosti, rizika a rozsahu zadání. Vhodné související změny zahrň do společného sestavení APK. Při práci pouze na učivu nech požadavky na aplikaci otevřené.
