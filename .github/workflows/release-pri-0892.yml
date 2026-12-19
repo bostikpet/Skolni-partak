@@ -1,0 +1,30 @@
+name: Vydání opravy importu 0.8.9.2
+on:
+  push:
+    branches: [dev/pri-0892]
+    paths: [.github/workflows/release-pri-0892.yml]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    if: github.actor == 'bostikpet' && github.triggering_actor == 'bostikpet' && github.repository == 'bostikpet/Skolni-partak' && github.ref == 'refs/heads/dev/pri-0892'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Ověřit artefakt z podepsaného sestavení a vydat bez přestavby
+        run: |
+          set -euo pipefail
+          sha=9bc3ac9d2138c1b4d14f218ab42047ec17f9626a
+          test "$(gh api repos/$GH_REPO/actions/runs/50519496647 --jq '.head_sha + ":" + .conclusion')" = "$sha:success"
+          gh run download 50519496647 -n pri-0892
+          apk=Skolni-partak-0.8.9.2.apk
+          mv Skolni-partak.apk "$apk"
+          echo "bb92142f747c65a7cc482d9cc75a3e9ac8bea29d10e6aa261493749158ab4f36  $apk" > SHA256.txt
+          sha256sum -c SHA256.txt
+          gh release create test-v0892-50519496647-1 "$apk" SHA256.txt --target "$sha" --prerelease \
+            --title 'Školní parťák 0.8.9.2 – aktualizace přírodopisu' \
+            --notes 'Nainstalujte jako aktualizaci bez odinstalace a poté zopakujte import přírodopisu. Pokud stará záložka nemá v aktualizované kapitole odpovídající místo, čtečka otevře začátek kapitoly. Kontroly verze a integrity zůstávají aktivní. Ověřen původní podpis a migrace katalogu v lokálních testech. Import na fyzickém telefonu čeká na ověření.'
