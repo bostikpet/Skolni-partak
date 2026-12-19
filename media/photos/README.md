@@ -41,3 +41,7 @@ Codex, dev/pri-0892 z 6341faf. ZIP v8 nemůže změnit kontrolu již instalovan�
 Běh 50519348941 zastavila kontrola historického SHA před kompilací. Oprava se nyní aplikuje v ci/modular.py až po ověření původního zdroje a rozdělení modulů. Lokálně prošla kontrola shody metody a 36 scénářů bookMerge na 12 kapitolách (starší verze, konflikt stejné verze, novější verze s neznámou kotvou). Původní katalog zůstal nezměněný.
 
 [Testovací vydání 0.8.9.2](https://github.com/bostikpet/Skolni-partak/releases/tag/test-v0892-50519496647-1) pochází ze zdroje 80b2f5e, workflow 9bc3ac9, běh 50519496647. Ověřen původní certifikát, versionCode 105002 a publikovaný SHA-256 bb92142f747c65a7cc482d9cc75a3e9ac8bea29d10e6aa261493749158ab4f36. Vydáno během 50519626155 bez další kompilace. Zbývá na telefonu aktualizovat bez odinstalace, zopakovat import v8, otevřít původní záložku a ověřit zachování pokroku. Při další chybě získat přesné hlášení a ID kapitoly. Main beze změny.
+
+### Obrazový audit přírodopisu v9
+
+Codex, content/pri-v9 ze vzdáleného e1015c9. Rozsah určuje seznam ID v ucivo/pri.json z Ucivo-6-0890.zip, nikoli neúplný seznam knih. U v8 chybí zivot, bunka, genetika, viry-bakterie, hlistice, rostliny a poznavani. Zkontrolováno 43 položek podle imageinfo na Commons a obrazového přehledu. Tři anatomická schémata mají přednost před další fotkou. Kontrolovat i soulad popisu s obrazem (klíště), zachování bloků, otázek a aliasů, platné titulní foto, unikátní objekty a import Java. Návrat zdrojů přes výchozí commit, ponechat v8.
