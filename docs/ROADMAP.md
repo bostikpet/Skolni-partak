@@ -2,6 +2,22 @@
 
 Jde o návrh pořadí, nikoliv souhlas s nasazením. Odděl větev aplikace a práci na obsahu. Bez důvodu nezaváděj další služby ani nový repozitář.
 
+## Evidence požadavků na aplikaci
+
+Každému požadavku ponech stálé ID. U rozpracované položky uveď větev. Po ověření funkčnosti doplň verzi APK, výsledek a odkaz na test nebo záznam kontroly. Splněné položky ponech v evidenci.
+
+### APP-001 • Jednotná správa obsahu
+
+**Stav — plánováno.** Soustředit správu učiva, učebnic, otázek a aktualizací na jedno místo. Při importu automaticky rozpoznat formát souboru. Odstranit duplicitní vstupy do správy učebnic. Zachovat všechny dosavadní funkce, podporované formáty a ochranu uživatelských dat. Zálohování a obnovu ponechat samostatně.
+
+**Ověření před uzavřením.** Projít všechny dosavadní funkce a vyzkoušet každý podporovaný formát včetně starších verzí. Ověřit, že neplatný nebo nerozpoznaný soubor nezmění data. Zkontrolovat zachování výsledků, záložek a nastavení i samostatnou dostupnost zálohy a obnovy.
+
+### APP-002 • Poloha ve čtečce podle způsobu otevření
+
+**Stav — plánováno.** Šipky na předchozí i další kapitolu mají otevřít cílovou kapitolu od začátku, i když už byla rozečtená. Při volbě pokračování ve čtení a při návratu z procvičování obnovit poslední pozici v příslušné kapitole.
+
+**Ověření před uzavřením.** Rozečíst dvě sousední kapitoly na odlišných místech. Vyzkoušet obě šipky a zkontrolovat první nadpis. Z nové pozice uprostřed textu samostatně ověřit pokračování po zavření čtečky a návrat z procvičování na původní místo.
+
 ## Stabilizace před 1.0
 
 1. Na zařízení se soukromou ověřenou zálohou zkontrolovat denní synchronizaci v reálném školním týdnu a návraty z PDF. Zaznamenat verzi Androidu, orientaci, přiblížení, očekávání a skutečnost bez osobních údajů.

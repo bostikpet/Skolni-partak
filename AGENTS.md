@@ -30,6 +30,9 @@ Začni v [předání](docs/HANDOVER.md). Platí pro OpenCode i jiné nástroje. 
 
 ## Pokračování vývoje a vydání APK
 
+- Před každou plánovanou úpravou aplikace automaticky projdi [evidenci požadavků](docs/ROADMAP.md#evidence-požadavků-na-aplikaci). Posuď otevřené položky podle návaznosti, rizika a rozsahu zadání. Vhodné související změny zahrň do společného sestavení APK. Při práci pouze na učivu nech požadavky na aplikaci otevřené.
+- Nové připomínky průběžně zapisuj do téže evidence. Úkol označ jako splněný až po ověření funkčnosti podle uvedených scénářů. Dolož verzi a výsledek kontroly. Samotné sestavení APK nestačí.
+
 - Navazuj na ověřený stav GitHubu a dokončené práce. Rozděl úkol na etapy a postupuj mezi nimi autonomně. Sám vyhledávej, diagnostikuj a opravuj chyby.
 - Šetři kredity. Spouštěj jen nezbytné cílené kontroly. Úspěšný test opakuj jen při změně jeho vstupů nebo závislostí. Spoj související opravy do jediného sestavení APK.
 - Průběžně ukládej do GitHubu základ, změny, výsledky a zbývající úkoly pro pokračování bez opakované analýzy. Zachovej kompatibilitu, původní podpis a všechna uživatelská data.
