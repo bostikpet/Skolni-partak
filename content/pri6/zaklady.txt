@@ -1,0 +1,54 @@
+@zivot
+Na parapetu leží suché semeno fazolu a kamínek. Ani jeden se nehýbe. Podle čeho bys poznal, že uvnitř semene může být živá rostlina?
+#04 Jak se prozradí život
+Při klíčení semeno přijme vodu. Zárodek začne čerpat zásoby uložené v semeni, získává z nich energii a vytváří nové buňky. Nejdřív se často objeví kořínek. Také houba na mytí po namočení zvětší objem, ale kořen z ní nevyroste. Jediný pozorovaný znak proto nestačí.
+=Podnět je změna, kterou organismus vnímá. Když výhonek roste za světlem z okna, světlo přicházející ze strany je podnět a ohnutí výhonku je reakce.
+#35 Kam se poděje spadané listí
+Dub vytvoří na světle cukry. Část jich využije pro růst listů. Do listu se zakousne housenka a tu může sezobnout sýkora. Látky z listu se tak stanou součástí těla živočicha.
+Opadané listy zpracují půdní živočichové, houby a bakterie. Do půdy se vracejí minerální látky, které kořeny znovu přijmou. Látky v přírodě obíhají. Část energie se přitom uvolňuje jako teplo, takže je zapotřebí stálý přísun energie ze Slunce.
+#12 Jak se mění druhy
+Na tmavé kůře pták snáze zahlédne světlého motýla. Pokud je barva dědičná a tmaví motýli zanechají více potomků, může jejich podíl po mnoha generacích vzrůst. Jednotlivý motýl během života kvůli tomu barvu nezmění.
++Zkamenělinou může být i zachovaná stopa v dávném bahně. Z řady stop lze odhadnout délku kroku, ale těžko z ní zjistíme barvu zvířete. Druh vyhyne, když zemře jeho poslední jedinec.
+!Život poznáváme podle souboru projevů. Klíčení je vývoj jedince, kdežto evoluce probíhá v populacích během generací. Rozkladači vracejí látky do oběhu.
+
+@bunka
+Když salát zvadne, jeho listy jsou měkké. Po vložení do vody mohou opět zpevnit. Abychom pochopili proč, musíme se podívat dovnitř listu.
+#02 Co ohraničuje buňku
+Na snímku mechu sleduj obrys jedné buňky. Pevnou hranici mezi sousedními buňkami tvoří jejich stěny. Těsně pod stěnou je tenká membrána. I když ji na snímku nerozlišíš, právě přes ni vstupují do buňky a vystupují z ní různé látky.
+=Buňka je nejmenší stavební a funkční jednotka organismu. Organela je část buňky se zvláštním úkolem. Celá buňka může žít samostatně třeba u trepky.
+#14 Proč voda zpevní list
+Voda vstupuje do buňky a zvětšuje objem vakuoly. Obsah buňky tlačí na pevnou stěnu. Tento tlak se nazývá turgor. Když vodu ztratí mnoho buněk najednou, list ochabne. Pokud buňky zůstaly živé, mohou vodu znovu přijmout.
+V zelené části listu najdeš chloroplasty, v buňkách uvnitř kořene obvykle chybějí. Obě části rostliny však potřebují energii pro svou práci. Proto mají buňky kořene i listu mitochondrie.
+#53 Jak buňky spolupracují
+Představ si sousto chleba. Svalové buňky stěny trávicí trubice se stahují a posouvají je dál. Jiné buňky vytvářejí trávicí šťávy. Několik druhů tkání tak může spolupracovat v jediném orgánu, například v žaludku.
++Na ribozomech vznikají podle genetického návodu bílkoviny. Některé tvoří části buněk, jiné například urychlují trávení. Ribozomy mají i bakterie, přestože nemají jádro ohraničené membránou.
+!Membrána řídí výměnu látek. Rostlinnou buňku navíc podpírá stěna a tlak jejího obsahu. Rozdíly mezi buňkami souvisejí s tím, co v organismu dělají.
+
+@genetika
+Dvě rostliny hrachu stejné odrůdy rostou v různě velkých květináčích. Jedna je vyšší. Stačí takové pozorování k závěru, že má jiné geny?
+#01 Co získáváme od rodičů
+Abychom mohli srovnávat dědičné rozdíly v růstu, musíme brát v úvahu také světlo, vodu a prostor pro kořeny. Podobně člověk může zdědit určitou citlivost ke slunci, ale opálení z prázdnin svým dětem nepředá.
+Na obrázku kořene vidíš dělení buněk. Před běžným dělením se DNA zkopíruje. Díky tomu dostanou obě nové buňky při růstu kořene stejný soubor dědičných informací.
+#42 Jak číst zápis Aa
+=Písmena A a a označují dvě varianty téhož genu. Jedinec se dvěma různými variantami je heterozygot (Aa). Při dvou shodných variantách jde o homozygota (AA nebo aa).
+U hrachu si označme hladké semeno jako dominantní projev a svraskalé jako recesivní. Z hladkého povrchu semene nepoznáš, jestli je jeho zápis AA, nebo Aa. U svraskalého semene je v tomto modelu možné jen aa.
+#5 Odkud se bere jedna čtvrtina
+Každý rodič Aa předá potomkovi jen jednu ze dvou variant. Aby vzniklo aa, musí předat malé a oba. Zkus si nakreslit čtverec se čtyřmi políčky. Nad sloupce i vedle řádků napiš A a a. V každém poli spoj písmeno z řádku s písmenem ze sloupce.
+#3 Proč má druh dvojí jméno
+U vědeckého jména Pisum sativum první slovo určuje rod a celá dvojice označuje druh. Stejnému jménu tak mohou rozumět přírodovědci v různých zemích.
++Gregor Mendel sledoval velké počty potomků. Při čtyřech pokusech nemusí čtvrtinová možnost vyjít ani jednou. Teprve mnoho pozorování umožňuje dobře porovnat výsledek s předpovědí.
+!Na vlastnostech se podílí dědičnost i prostředí. Genotyp popisuje genetické založení, fenotyp pozorovatelný projev. Různé genotypy mohou vést ke stejnému projevu.
+
+@viry-bakterie
+Proč mohou bakterie proměnit mléko v jogurt, ale virus chřipky se ve sklenici mléka sám nenamnoží? Rozhoduje to, jaké životní děje původce zvládne sám.
+#04 Bakterie je celá buňka
+Na snímku najdi jednotlivé tyčinky. Každá má vlastní membránu, uvnitř probíhají chemické přeměny a na ribozomech vznikají bílkoviny. Když má bakterie dost živin a vhodné podmínky, může zvětšit svůj objem a rozdělit se na dvě buňky.
+=Podle tvaru můžeme bakterie popsat, ale samotný tvar nestačí k určení druhu ani k rozhodnutí, zda člověku škodí. Některým bakteriím slouží k pohybu bičíky.
+#15 Co se děje v jogurtu
+Vybrané bakterie využívají mléčný cukr. Vzniká kyselina mléčná a mění se uspořádání mléčných bílkovin. Proto je jogurt kyselejší a hustší než původní mléko. V půdě zase jiné bakterie pomáhají rozkládat zbytky organismů.
+#2 Proč virus potřebuje hostitele
+Na schématu vyhledej virus přichycený k sinici. Sinice je bakterie. Do její buňky se dostane genetická informace viru. Podle ní pak buňka vytváří součásti dalších virových částic. Samotnému viru chybějí například ribozomy.
+#3 Jak přerušit přenos
+Po kýchnutí do dlaně můžeš přenést původce infekce na kliku. Kýchnutí do kapesníku a umytí rukou tuto cestu přeruší. Dezinfekce vhodným prostředkem snižuje množství mikroorganismů na povrchu.
++Při očkování proti tetanu se obranný systém učí rozpoznat zneškodněný bakteriální jed. Díky imunitní paměti pak dokáže proti skutečnému jedu zasáhnout rychleji.
+!Bakterie je buňka schopná vlastních životních dějů. Virus se množí pouze v hostitelské buňce. Antibiotika zasahují bakterie, proto samotnou chřipku nevyléčí.
