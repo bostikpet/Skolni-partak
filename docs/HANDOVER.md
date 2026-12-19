@@ -3,8 +3,8 @@
 ## Aktuální stav pro pokračování
 
 - Aplikace — [testovací vydání 0.8.9.2](https://github.com/bostikpet/Skolni-partak/releases/tag/test-v0892-50519496647-1), sestavení 50519496647. Ověřen podpis a 36 scénářů aktualizace katalogu. Při chybějící kotvě v přírodopisu čtečka otevře začátek kapitoly.
-- Obsah — větev `content/pri-v9`, commit `561ae29`. Balíček `Prirodopis-6-v9.zip` prošel [kontrolou médií a vazeb](../media/photos/README.md). Obsahuje 19 kapitol, 63 WebP a vazby na 600 otázek.
-- Otevřeno — na fyzickém telefonu ověřit aktualizaci bez odinstalace, import v9, návrat na záložku a zachování pokroku. Při chybě zaznamenat přesné hlášení a ID kapitoly bez osobních údajů.
+- Obsah — větev `content/pri-v10`, základ 3d83dd2. [Výklad a kontroly](../content/pri6/README.md) pro `Prirodopis-6-v10.zip`. Rozšířeno 17 z 19 kapitol, zachováno 63 WebP a 600 vazeb na otázky. APK beze změny.
+- Otevřeno — na fyzickém telefonu ověřit aktualizaci bez odinstalace, import v10, návrat na záložku a zachování pokroku. Při chybě zaznamenat přesné hlášení a ID kapitoly bez osobních údajů.
 - Další práce — porovnej stav s GitHubem a vyber výchozí commit podle rozsahu úkolu. Tyto změny nejsou sloučené do main. Po každé etapě nahraď pouze dotčené body. Uveď větev a SHA, výsledek, zbývající riziko a nejbližší krok.
 
 ## Úsporný postup při běžné práci
