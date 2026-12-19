@@ -1,0 +1,78 @@
+name: Fotografie 0891
+on:
+  push:
+    branches: [dev/pri-foto]
+    paths: [.github/workflows/photos-0891.yml]
+concurrency:
+  group: photos-0891
+  cancel-in-progress: false
+permissions:
+  contents: read
+  actions: read
+jobs:
+  prepare:
+    if: github.actor == 'bostikpet' && github.triggering_actor == 'bostikpet' && github.event.repository.private == false && github.ref == 'refs/heads/dev/pri-foto' && github.repository == 'bostikpet/Skolni-partak'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Nacist overenou zakladnu 0.5.0
+        uses: actions/checkout@v4
+        with:
+          ref: 66726f62e954dd52079caf07b329b8fcd97eec8d
+          persist-credentials: false
+      - name: Nacist presny zdroj 0.8.1
+        uses: actions/checkout@v4
+        with:
+          ref: fe89b1226ed57a0d7040df05cdbdb0410cf2336a
+          path: .v081-source
+          persist-credentials: false
+      - name: Nacist stabilni zdroj 0.8.6.1 R2
+        uses: actions/checkout@v4
+        with:
+          ref: 24dd9be5cbe1cdf7b053665a9325ad3ea6dc7f08
+          path: .v0861-source
+          persist-credentials: false
+      - name: Nacist navigaci z testovaneho commitu
+        uses: actions/checkout@v4
+        with:
+          ref: 027c118f9204a4733bad10a300c46a15bb00eed4
+          path: .navigation-source
+          persist-credentials: false
+      - name: Pripravit overene zdroje a aktualni tyden
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 .navigation-source/student/extract.py
+          bash base.sh
+          python3 .navigation-source/student/patch.py
+          python3 .navigation-source/reader/patch.py
+          python3 .navigation-source/media/patch.py
+          python3 .navigation-source/plans/patch.py
+          python3 .navigation-source/weekly/patch.py
+          if [[ "build" == build ]]; then python3 .navigation-source/ci/polish.py; python3 .navigation-source/ci/pdf.py; python3 .navigation-source/ci/legacy.py; python3 .navigation-source/ci/links.py; fi
+          grep -q 'Fotopoznávačka' build-v086.sh
+          grep -q 'books/media/photo_' build-v086.sh
+          bash -n build-v086.sh
+          javac -encoding UTF-8 -d school-tests School.java .navigation-source/plans/SchoolTest.java
+          java -cp school-tests cz.skolnipartak.prototyp.SchoolTest
+
+      - name: Sestavit a podepsat testovaci APK
+        env:
+          ANDROID_SIGNING: ${{ secrets.ANDROID_SIGNING }}
+        run: bash build-v086.sh
+      - name: Verify candidate
+        run: |
+          set -euo pipefail
+          bt="$ANDROID_HOME/build-tools/35.0.0"
+          "$bt/apksigner" verify --print-certs Skolni-partak.apk | grep -Fx 'Signer #1 certificate SHA-256 digest: 50698721fa7eebaa599eef87c8f2c44714047d435b333292d3e2a9eb53c80038'
+          "$bt/aapt" dump badging Skolni-partak.apk > badge.txt
+          grep -E "^package: name='cz.skolnipartak.prototyp' versionCode='104[0-9]{3}' versionName='0.8.9.1'" badge.txt
+          sha256sum Skolni-partak.apk | tee candidate.sha256
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: photos-0891
+          path: |
+            Skolni-partak.apk
+            candidate.sha256
+          retention-days: 1
