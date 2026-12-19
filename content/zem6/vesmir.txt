@@ -1,0 +1,98 @@
+@vesmir
+Od školy v Nečíně dokážeš popsat cestu domů. Jak bys ale vysvětlil někomu z jiné galaxie, kde má hledat naši školu? Zkus postupně zvětšovat území, do kterého ji zařadíš.
+#Naše adresa ve vesmíru
+Nečín leží ve středních Čechách, v Evropě, na planetě Zemi. Země patří do sluneční soustavy. Spolu se Sluncem a ostatními planetami prochází naše soustava prostorem uvnitř galaxie zvané Mléčná dráha.
+=Galaxie je obrovská soustava hvězd, mezihvězdného plynu, prachu a další hmoty. Drží ji pohromadě gravitace, tedy vzájemné přitahování těles s hmotností. Prostor mezi hvězdami označujeme jako mezihvězdný.
+*0.1|Mléčná dráha nad horami. Najdi světlý pás a v něm tmavé pruhy. Mezihvězdný prach v některých směrech zakrývá světlo vzdálenějších hvězd.
+Proč vidíme pás? Představ si, že stojíš uvnitř nízkého, ale velmi rozlehlého lesa. Vodorovně vidíš za sebou mnoho stromů, směrem vzhůru mnohem méně. Podobně se zevnitř díváme podél disku naší galaxie. Galaxie v Andromedě, označovaná M31, je jiná soustava hvězd.
+#Hvězdy a obrazce na obloze
+Nejbližší hvězdou je Slunce. V jeho nitru se lehká atomová jádra slučují na těžší. Při této jaderné fúzi se uvolňuje energie. Další hvězdy vypadají jako body, protože jsou nesmírně daleko. Ve dne jejich světlo přehluší sluneční světlo rozptýlené ve vzduchu. V noci slabší hvězdy zakryje i záře pouličních lamp. Tomu říkáme světelné znečištění.
+Souhvězdí je vymezená oblast oblohy. Do obrazce si spojujeme hvězdy, které mohou být ve velmi různých vzdálenostech. Natáhni ruku a zakryj špičkou prstu vzdálenou lampu. Prst a lampa se promítají do stejného směru, ačkoli nejsou vedle sebe.
+Během noci se hvězdy zdánlivě posouvají, protože se Země otáčí. Polárka leží poblíž severního nebeského pólu, kam míří zemská osa. Proto se téměř nehýbe a pomáhá určit sever.
+#Jak daleko dohlédneme do minulosti
+Světelná minuta je vzdálenost, kterou světlo urazí za minutu. Ze Slunce letí asi osm minut. Světelný rok je obdobně dráha světla za rok. Když světlo putovalo šest let, díváš se na hvězdu vzdálenou asi šest světelných let a vidíš ji takovou, jaká byla před šesti lety.
+#Jak získáváme zprávy z vesmíru
+Astronomie zkoumá vesmír a objekty v něm. Dalekohled sbírá světlo. Jeho rozkladem na spektrum můžeme podle charakteristických čar poznat chemické složení hvězdy. Radioteleskop přijímá rádiové záření. Některé dalekohledy obíhají Zemi jako umělé družice, protože atmosféra část záření pohltí a proudění vzduchu obraz rozostří.
+Nikdy se nedívej na Slunce běžným dalekohledem ani přes sluneční brýle. Pozorování Slunce patří pod odborný dohled s vybavením určeným přímo pro tento účel.
++Vesmír zahrnuje prostor, čas, hmotu i energii. Model velkého třesku popisuje jeho raný vývoj z horkého hustého stavu. Při rozpínání vesmíru se ve velkých měřítkách zvětšují vzdálenosti mezi vzdálenými galaxiemi.
+?Kdyby se dnes změnil jas hvězdy vzdálené deset světelných let, kdy bychom si toho mohli všimnout?|Asi za deset let. Zprávu o změně přináší světlo a potřebuje čas na cestu.
+!Země obíhá kolem Slunce uvnitř Mléčné dráhy. Galaxie je soustava hmoty, souhvězdí je oblast oblohy. Světelným rokem měříme vzdálenost.
+
+@planety
+Na večerní obloze může Venuše zářit jasněji než kterákoli viditelná hvězda kromě Slunce. Proč ji přesto řadíme mezi planety?
+#Co drží sluneční soustavu pohromadě
+Slunce je hvězda a zdaleka nejhmotnější těleso soustavy. Planety vidíme hlavně díky slunečnímu světlu, které odrážejí. Venuše má velmi světlou oblačnost a může se k nám přiblížit podstatně víc než vzdálené obří planety.
+=Planeta se otáčí kolem své osy a zároveň obíhá kolem hvězdy. Dráha oběhu se nazývá oběžná dráha. U našich planet má tvar elipsy, často velmi blízké kružnici.
+Bez přitažlivosti Slunce by se planeta pohybovala dál přímo. Gravitace její dráhu stále zakřivuje. Planeta se přitom pohybuje dostatečně rychle do strany, takže Slunce míjí a obíhá kolem něj.
+*poradi|Čti každý řádek zleva doprava. Zakryj si názvy a zkus určit pátou planetu a oba sousedy Země. Rozestupy na obrázku neslouží k měření.
+#Čtyři kamenné světy
+Merkur je nejmenší a nejbližší Slunci. Má jen nepatrný plynný obal. Venuše je naopak zahalená hustou atmosférou bohatou na oxid uhličitý. Silný skleníkový efekt omezuje únik tepla, a proto je její povrch teplejší než povrch Merkuru. Ani jedna z těchto planet nemá přirozený měsíc.
+Na třetí planetě, Zemi, známe život a na povrchu velké množství kapalné vody. Mars poznáš podle načervenalé barvy oxidů železa. Obíhají kolem něj dva malé měsíce, Phobos a Deimos.
+#Za pásem planetek
+Mezi Marsem a Jupiterem leží hlavní pás planetek. Za ním následují plynní obři. Jupiter je největší planeta. Jeho Velká rudá skvrna je obrovská dlouhotrvající bouře. Saturn vyniká prstenci tvořenými převážně kousky ledu.
+*20.2|Saturn a jeho měsíc Titan na infračerveném snímku dalekohledu Gemini North. Malý bod pod planetou je Titan. Barvy znázorňují záření, které lidské oko přímo nevidí.
+Uran a Neptun patří k ledovým obrům. Osa Uranu je tak nakloněná, že téměř leží v rovině jeho oběhu. Neptun je osmou, nejvzdálenější planetou. Prstence mají všichni čtyři obři. Pluto se řadí mezi trpasličí planety.
+#Co vlastně padá při „padající hvězdě“
+Drobnému přirozenému tělesu v kosmickém prostoru říkáme meteoroid. Světelný jev při průletu atmosférou je meteor. Pokud část tělesa dopadne na povrch, najdeme meteorit. Záleží tedy na tom, zda mluvíme o tělese, světelném úkazu, nebo nalezeném zbytku.
++Když se kometa přiblíží ke Slunci, uvolňuje se z jejího ledového jádra plyn a prach. Vzniká oblak zvaný koma. Proud částic ze Slunce odnáší elektricky nabité částice přibližně od Slunce. Iontový ohon tak může při návratu komety směřovat před ni.
+?Která planeta následuje za Saturnem a která předchází Jupiteru? Započítáš hlavní pás planetek?|Za Saturnem je Uran, před Jupiterem Mars. Pás planetek netvoří další planetu. Přirozená družice navíc obíhá kolem jiného tělesa, například Titan kolem Saturnu.
+!Od Slunce postupuj přes Merkur, Venuši, Zemi a Mars k Jupiteru, Saturnu, Uranu a Neptunu. Při srovnání planet ber v úvahu i složení a atmosféru.
+
+@zeme
+Na dvoře školy se zem zdá rovná. Jak bys vysvětlil, že se při pohledu z dálky stejný povrch jeví zakřivený?
+#Co prozradí obzor
+Na velkém míči obkresli malý čtvereček. Když se soustředíš jen na něj, zakřivení sotva poznáš. Podobně je školní dvůr nepatrným dílem zemského povrchu. Na moři už můžeš pozorovat, že za obzorem nejprve mizí trup vzdalující se lodi a teprve pak vršek stožáru. Z vyššího stanoviště obvykle dohlédneš dál.
+*32.6|Meteorologická družice Elektro-L č. 3 zachytila Zemi 31. července 2025. Sleduj zakřivený okraj kotouče a zkus odlišit oblaka, souš a oceán. Snímek ukazuje jen přivrácenou stranu.
+Další důkaz uvidíš při zatmění Měsíce. Okraj zemského stínu je zakřivený. Tvar Země tak můžeme ověřovat i bez kosmické lodi.
+#Jaký model vybrat
+Pro běžnou práci stačí kulový glóbus. Ve skutečnosti je Země u pólů mírně zploštělá a u rovníku nejširší. Přesnějším hladkým modelem je rotační elipsoid. Geoid si představ jako nepravidelnou plochu odpovídající přibližně střední hladině moře, která by pokračovala i pod pevninami.
+=Zemská osa je pomyslná přímka, kolem které se Země otáčí. Protíná povrch v severním a jižním pólu. Rovník leží uprostřed mezi nimi a rozděluje Zemi na severní a jižní polokouli.
+#Jak velká je Země
+Střední poloměr je přibližně 6 371 km. Poloměr měříš od středu k povrchu. Průměr prochází středem z jedné strany na druhou. V kulovém modelu je tedy dvakrát větší, přibližně 12 742 km. Cesta kolem rovníku by měřila zhruba 40 000 km.
+Představ si celý povrch jako sto stejně velkých dílků. Voda pokrývá přibližně 71, na souš zbývá 29. Pokud rozdělíš stejnou plochu na 300 dílků, počty se ztrojnásobí. Souši bude odpovídat 3 × 29 = 87 dílků.
+#Co na povrchu působí společně
+Země má velkou hmotnost. Její gravitace přitahuje předměty k jejímu středu a udržuje u ní i plynný obal, atmosféru. Na povrchu se stýkají vzduch, voda, horniny a živé organismy. Zvětráváním hornin a působením organismů vzniká půda.
+*27.0|Nečín od okraje pole. Najdi přírodní prvky, stavby a plochu, kterou lidé obhospodařují. Zkus načrtnout hranici mezi zástavbou a polem.
+Rostliny jsou živou složkou krajiny. Voda a horniny patří k neživé přírodě. Most i silnici vybudovali lidé. Silnice propojí dvě obce, ale současně může rozdělit území, přes které se pohybují živočichové.
++Při pomyslné cestě do středu Země bychom postupně prošli vnější pevnou kůrou, mnohem mocnějším pláštěm a nakonec jádrem. Hory na povrchu jsou vzhledem k poloměru Země velmi malé.
+?Je na družicovém snímku vždy osvětleno přesně půl viditelného kotouče?|Ne. Slunce osvětluje přibližně polovinu celé koule. Záleží, z jaké strany se družice dívá. Může vidět téměř celou denní polokouli nebo jen její část.
+!Důkazy o tvaru Země poskytují obzor, stín i snímky z kosmu. Rozlišuj vzdálenost od středu, vzdálenost napříč Zemí a délku cesty po jejím obvodu.
+
+@pohyby
+Ráno bývá na školním dvoře dlouhý stín. V poledne se zkrátí a odpoledne se zase natáhne jiným směrem. Stačí sledovat stín, abys poznal pohyb Země?
+#Jak se místo dostane ze tmy do světla
+Posviť z boku na glóbus a označ polohu Česka. Pomalu otáčej glóbem od západu k východu. Značka projde z neosvětlené části do osvětlené a potom znovu do tmy. Na místě značky bys zažil východ Slunce, den a západ.
+=Rotace je otáčení Země kolem vlastní osy. Jeden sluneční den trvá průměrně 24 hodin. V jednoduchém modelu připadá na hodinu 360° ÷ 24 = 15°. Za šest hodin se Země otočí asi o 90°.
+*3.3|Zimní den v anglickém Uffingtonu. Autor spojil polohy téhož Slunce z různých okamžiků do jedné fotografie. Najdi přibližné sluneční poledne podle nejvyšší polohy.
+Slunce se zdánlivě pohybuje od východu k západu. V Nečíně je při místním slunečním poledni na jihu a stín svislé tyče míří k severu. Je tehdy nejkratší za celý den. Na hodinkách přitom nemusí být přesně dvanáct.
+#Proč červen hřeje víc než prosinec
+Země oběhne Slunce asi za 365,24 dne. Přebytečný zlomek dne se sčítá. Proto obvykle jednou za čtyři roky přidáváme 29. únor a přestupný rok má 366 dní.
+Zemská osa se od kolmice k rovině oběhu odklání přibližně o 23,4°. Během roku míří téměř stále stejným směrem. V červnu je ke Slunci přikloněna severní polokoule. Slunce vystoupí výše a déle svítí. Na jižní polokouli je ve stejnou dobu zima.
+*stin|Porovnej polední stíny stejné tyče kolem obou slunovratů. Který je víc než šestkrát delší? Čísla platí přibližně pro zeměpisnou šířku Nečína.
+Posviť baterkou kolmo na papír a potom šikmo ze stejné vzdálenosti. Šikmý svazek osvítí větší plochu, takže na každý její kousek připadne méně energie. Podobně v zimě dopadají sluneční paprsky u nás šikměji. Kratší dny navíc zkracují dobu ohřevu i dobu, kdy mají rostliny světlo k fotosyntéze.
+#Čtyři zastávky během roku
+Kolem 20. března a 22. až 23. září nastávají rovnodennosti. Den a noc jsou přibližně stejně dlouhé. Kolem 21. června máme nejdelší den. Kolem 21. až 22. prosince je ke Slunci přikloněn jižní pól a v Česku máme nejkratší den. Těmto dvěma mezním okamžikům říkáme slunovraty.
+V okolí rovníku trvá den po celý rok asi dvanáct hodin. Za polárními kruhy může nastat polární den, kdy Slunce nezapadne, nebo polární noc, kdy nevyjde.
++Země bývá Slunci nejblíže začátkem ledna. Kdyby o ročních obdobích rozhodovala hlavně vzdálenost od Slunce, měla by obě polokoule léto současně.
+?Co by se stalo, kdyby osa byla kolmá k rovině oběhu a Země se dál otáčela?|Střídání dne a noci by ve většině míst pokračovalo. Výrazné změny délky dne během roku by ale téměř zmizely.
+!Rotace vysvětluje den a noc. Oběh určuje délku roku. Pro roční období je důležité spojení oběhu se sklonem osy.
+
+@mesic
+Na večerní obloze vidíš úzký srpek. O několik dní později září půl kotouče. Kdyby tmavou část pokaždé zakrýval stín Země, muselo by zatmění nastávat skoro každý večer. Jak to je?
+#Proč poznáváme stejnou tvář
+Měsíc je přirozená družice Země. Jeho průměr je přibližně 3 474 km a střední vzdálenost od Země asi 384 400 km. Vzhledem ke hvězdám nás oběhne přibližně za 27,3 dne. Za tutéž dobu se jednou otočí kolem své osy.
+Obejdi židli tak, abys k ní byl stále obrácený obličejem. V polovině cesty už se díváš na opačnou stěnu místnosti. Než dojdeš zpět, otočíš se i kolem své osy. Podobně k nám Měsíc obrací téměř stále stejnou stranu.
+*23.7|Měsíční kotouč blízko úplňku. Tmavé plochy jsou rozsáhlé roviny ztuhlé lávy. Použij jejich tvar jako poznávací znamení při dalších pozorováních.
+#Co mění tvar osvětlené části
+Měsíc odráží sluneční světlo. Slunce osvětluje přibližně polovinu jeho povrchu včetně různých částí odvrácené strany. Ze Země však při oběhu vidíme různě velkou část této osvětlené poloviny. Někdy Měsíc uvidíš dokonce za dne.
+=Fáze označuje podobu osvětlené části kotouče při pohledu ze Země. Při novu je Měsíc přibližně směrem ke Slunci. Při úplňku je na opačné straně oblohy.
+*faze|Začni novem a pokračuj doprava. Při první čtvrti se osvětlená část zvětšuje, při poslední ubývá. Název čtvrť vyjadřuje část cyklu, přestože vidíme svítit polovinu kotouče.
+Od novu k dalšímu novu uplyne přibližně 29,5 dne. Země se totiž mezitím posunula na dráze kolem Slunce a Měsíc potřebuje k obnovení stejné fáze ještě kousek cesty. Tři cykly odhadneš jako 3 × 29,5 = 88,5 dne.
+#Kdy opravdu pozorujeme stín
+Při novu může Měsíc zakrýt Slunce. Při úplňku může naopak Měsíc vstoupit do stínu Země. Jeho dráha je vůči rovině zemského oběhu skloněná, proto stín většinou mine cíl. Zatmění Slunce pozoruj jen s odborným vedením a speciální ochranou očí.
+Při úplném zatmění Měsíce prochází část slunečního světla zemskou atmosférou a ohýbá se do stínu. Doletí tam hlavně červené světlo. Proto může Měsíc zčervenat.
+#Jak Měsíc působí na moře
+Přitažlivost Měsíce nepůsobí na všechny části Země stejně silně. Tyto rozdíly spolu s působením Slunce způsobují slapy. Při přílivu hladina u břehu stoupá, při odlivu klesá. Za novu a úplňku se slapové účinky obou těles obvykle nejvíc posilují.
++Na Měsíci téměř chybí atmosféra. Obloha je i za dne černá, světlo se ve vzduchu nerozptyluje a stíny jsou ostré. Mnoho kráterů po dopadech těles se zachovalo, protože je nezahlazuje déšť ani vítr.
+?Změnil by se na Měsíci počet kilogramů v tvém batohu?|Hmotnost zůstane stejná. Měsíční gravitace u povrchu je asi šestinová, a tak je tíha batohu přibližně šestkrát menší.
+!Fáze závisejí na úhlu pohledu na osvětlenou část Měsíce. Zatmění vyžaduje přesnější seřazení těles. Pro opakování fází počítej s 29,5 dne.

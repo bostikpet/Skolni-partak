@@ -1,0 +1,91 @@
+@cas
+Kamarád na druhém konci světa ti při videohovoru přeje dobré ráno, zatímco ty rozsvěcíš lampu. Díváte se na sebe ve stejném okamžiku. Jak můžete mít každý jinou část dne?
+#Kdy má stín nejmenší délku
+Postav za slunečného dne na vodorovné místo svislou tyč. Vyznač konec jejího stínu každou půlhodinu kolem poledne. Jak Slunce stoupá, stín se zkracuje. Při místním slunečním poledni dosáhne Slunce nejvyšší denní polohy a stín v Nečíně míří k severu. Hodinky přitom nemusí ukazovat dvanáct.
+Země se otáčí k východu. Východněji položené místo se dostane do polední polohy dřív. Ve stejném okamžiku tam tedy místní sluneční čas ukazuje víc. Za 24 hodin připadá na otočení asi 360°, za hodinu 15°. Vyděl 60 minut patnácti. Na každý stupeň zeměpisné délky vycházejí čtyři minuty.
+?V Nečíně je sluneční poledne. Kolik ukazují sluneční hodiny o 6° západněji?|Šestkrát čtyři je 24 minut. Na západě poledne teprve přijde, takže tam mají 11.36.
+#Proč vlaky nejezdí podle Slunce
+Kdyby každé nádraží řídilo hodiny podle místního Slunce, při cestě z Prahy do Ostravy bys je pořád posouval. V časovém pásmu proto platí společný čas. Hranice pásem často obcházejí jednotlivé státy nebo ostrovy, aby se lidé snáze domluvili.
+*5.17|Hodiny ukazují čas pro různá místa. Proč mohou minutové ručičky souhlasit, zatímco hodinové míří různými směry?
+=UTC je koordinovaný světový čas. Středoevropský čas (SEČ) v Česku je UTC+1. Na jaře posouváme hodiny o hodinu dopředu na letní čas (SELČ, UTC+2), na podzim zpět.
+#Jak přepočítat čas hovoru
+Od času výchozího místa odečti jeho posun. Tím získáš UTC. Přičti posun cílového místa i s jeho znaménkem. Když výsledek překročí půlnoc, oprav také datum.
+*pasma|Začni u UTC a přečti údaj v pásmu UTC+5.30, tedy pět hodin a třicet minut napřed. Kde už je 16. ledna?
++Půl hodiny je 0,5 hodiny. Posun +5,75 h tedy znamená 5 h 45 min. Při přechodu z UTC+5,5 do UTC−4 posuneš hodinky zpět o 9 h 30 min. V osm ráno výchozího času je v cíli teprve 22.30 předchozího dne.
+#Kde se mění datum
+Mezinárodní datová hranice vede Tichým oceánem zhruba podél 180. poledníku. Při překročení na západ přidáš den, na východ den ubereš. Pokud už jsi datum spočítal přes UTC z obou posunů, podruhé ho neupravuj.
+!Otáčení Země vysvětluje rozdíl slunečních časů. Pro jízdní řád potřebuješ platná pásma, datum a případný letní čas.
+@sit
+Záchranářům na moři nestačí zpráva „kolem nás je voda“. Co kdyby šlo každému místu na Zemi přidělit adresu složenou ze dvou čísel a směrů?
+#Nejdřív najdi správnou rovnoběžku
+Obtoč míč gumičkou přesně uprostřed mezi oběma póly. Představuje rovník, nejdelší rovnoběžku. Další gumičky rovnoběžné s první by byly směrem k pólům stále kratší. Na pólu zbude bod.
+=Zeměpisná šířka udává úhel od rovníku (0°) na sever (s. š.) nebo na jih (j. š.), nejvýše 90°. Rovnoběžky vedou od západu k východu. Když jdeš po jedné z nich, šířka se nemění.
+Na 23,4° s. š. leží obratník Raka, na 23,4° j. š. obratník Kozoroha. Vymezují pás, kde může být Slunce přímo nad hlavou. Polární kruhy kolem 66,6° severně i jižně souvisejí s výskytem polárního dne a noci.
+#Potom vyber poledník
+Poledníky jsou stejně dlouhé půlkružnice od pólu k pólu. Výchozí poledník prochází oblastí Greenwich v Londýně. Od něj počítáme zeměpisnou délku od 0° do 180° na východ (v. d.) nebo na západ (z. d.). Na 180° se oba způsoby zápisu setkají.
+*6.0|Historická čára v Greenwich. Zkus se postavit každou nohou na jinou stranu pomyslné čáry ve třídě. V moderní družicové síti leží nultý poledník o kousek východněji.
+#Adresa v průsečíku
+Zapiš nejprve šířku, pak délku. Bod 50° s. š., 15° v. d. leží na severní a východní polokouli. Na okraji mapy si ověř, kterým směrem hodnoty rostou. Přesně na rovníku jsi na hranici severní a jižní polokoule.
+*sit|Veď od bodu A prst po rovnoběžce k popisku a potom po poledníku. Vyjde 20° s. š., 10° v. d. Přečti polohu bodu B a najdi dvojici na stejném poledníku.
+?Jak se z A dostaneš po poledníku do C?|Pojedeš na jih o 20° k rovníku a ještě 20° za něj. Délka zůstane 10° v. d. Bod B leží na 10° j. š., 30° z. d.
+#Když přejedeš přes nulu
+Loď na 7° z. d. pluje po rovnoběžce o 12° na východ. Sedm stupňů potřebuje k nule, dalších pět ji dostane na 5° v. d. Podobně počítej při přechodu rovníku.
++Na glóbu najdi 170° v. d. a 175° z. d. Nejkratší cesta po rovníku vede přes 180°. Zabere jen 10° + 5° = 15°. Pro přesnější zápis platí 1° = 60 úhlových minut (′) a 1′ = 60 sekund (″). Proto 4° 20′ = 260′.
+!Šířku ověř podle rovníku, délku podle nultého poledníku. Souřadnice se šířkou 95° rovnou oprav, i kdyby délka byla platná.
+@mapy
+Jak dostat celý povrch Země do sešitu? Zkus sloupnout kůru z pomeranče a rozložit ji na stůl v jednom kuse. Kde se trhá nebo krabatí, tam musí při tvorbě mapy nastoupit zkreslení.
+#Od glóbu k plánu
+Glóbus zachovává kulatý tvar Země. Na ploché mapě světa se některé vzdálenosti, plochy nebo tvary změní. Porovnej Grónsko a Afriku na glóbu a na různých mapách světa. Na některých mapách se Grónsko zdá skoro stejně velké, ačkoli Afrika má přibližně čtrnáctkrát větší rozlohu.
+*28.3|Glóby ve školní sbírce. Uvažuj, proč lze po glóbu sledovat cestu stále na východ, ale na jedné stránce atlasu brzy narazíš na okraj.
+Atlas je uspořádaný soubor map. Pro malé území, třeba okolí školy, poslouží podrobný plán. Zakřivení Země tam můžeme zanedbat.
+#Co se dá vyčíst z barev
+Přečti název, datum a měřítko. Severka ukazuje sever. Legenda je slovník mapy, vysvětluje barvy, čáry a značky. Na turistické mapě může zelená označit les, na obecně zeměpisné nízkou nadmořskou výšku.
+=Polohopis ukazuje, kde jsou například řeky, silnice a sídla. Výškopis znázorňuje výšky a tvary terénu. Nadmořskou výšku měříme vůči stanovené hladině moře.
+*7.0|Stínovaný reliéf Českého masivu a okolí. Najdi souvislý horský hřbet a ploché území. Stínování pomáhá vnímat tvar, hranice států z něj spolehlivě nepoznáš.
+#Jak z rovného papíru poznat kopec
+Představ si, že voda pomalu zaplavuje kopec. Po každých dvaceti metrech vzestupu obkresli břeh. Každá čára spojí místa stejné nadmořské výšky. Takové čáře říkáme vrstevnice. Rozdíl výšek sousedních čar je výškový interval.
+*kopec|Přibliž si kopec. U A jsou rozestupy větší než u B. Při stejném měřítku a intervalu vystoupáš na straně B stejné metry výšky na kratší vodorovné vzdálenosti.
+?Kolik intervalů překonáš od 200 do 280 m n. m.? Kolik zbývá na vrchol ve 293 m?|Mezi pěti čarami jsou čtyři mezery. Převýšení je 4 × 20 = 80 m. K vrcholu zbývá 13 výškových metrů.
+#Vyber mapu podle otázky
+Hranice států hledej na politické mapě, pohoří na obecně zeměpisné. Pěšky oceníš turistickou mapu s cestami a výškopisem. Pro auto vyber silniční mapu, pro vlak mapu železniční sítě. V městské dopravě ukáže plán linek přestupy, plán města pomůže dojít ulicemi k cíli.
+Tematická mapa sleduje vybraný jev, třeba teplotu, množství srážek, povodňové ohrožení, hustotu obyvatel, využití krajiny nebo časová pásma. Horniny vyčteš z geologické mapy, evidované hranice pozemků z katastrální.
++Ortofotomapa vzniká geometrickou opravou leteckých či družicových snímků. V geografickém informačním systému (GIS) přes ni můžeš položit průhlednou vrstvu parcel. Plot na snímku a evidovaná hranice se nemusí krýt.
+!Začni otázkou, vyber vhodnou mapu a ověř legendu. Převýšení dvou bodů zjistíš odečtením nižší výšky od vyšší.
+@meritko
+Na plánku se rybník vejde pod palec. Stihneš k němu dojít za přestávku? Než začneš měřit, zjisti, kolikrát se krajina na mapě zmenšila.
+#Jeden centimetr pokaždé jinak
+=Měřítko 1 : n říká, že jedné jednotce na mapě odpovídá n stejných jednotek ve skutečnosti. Na mapě 1 : 50 000 představuje centimetr 50 000 cm. Protože 100 cm je metr, jde o 500 m, tedy půl kilometru.
+*9.14|Mapa při orientačním běhu. Které podrobnosti bude běžec potřebovat na posledních sto metrech a proč by mu nestačila mapa celé republiky?
+Při 1 : 5 000 je centimetr jen 50 m. Stejná cesta na papíře zabere desetkrát větší délku než při 1 : 50 000. Menší jmenovatel znamená větší měřítko. Na stejný list se vejde menší část krajiny, zato více detailů.
+#Tři způsoby počítání
+Z mapy do krajiny násob. Na mapě 1 : 25 000 připadá na centimetr 250 metrů. Šest centimetrů tedy představuje 6 × 250 = 1 500 m čili 1,5 km.
+Z krajiny na mapu děl. Kolik místa potřebuješ pro cestu dlouhou 3,5 km při stejném měřítku? Převeď ji na 3 500 m a vyděl 250 metry na centimetr. Vyjde 14 cm.
+Když chybí měřítko, převeď obě délky na stejnou jednotku. Pěti centimetrům odpovídá 5 km. Jeden kilometr má 100 000 cm, takže 500 000 děleno pěti je 100 000. Měřítko je 1 : 100 000.
+#Pravítko na telefonu?
+*7.2|Najdi na mapě Česka grafické měřítko. Přenes délku 50 km na okraj papírku a odhadni, kolikrát se vejde mezi západní a východní okraj země.
+Zvětši mapu a měření zopakuj s nově označeným papírkem. Grafické měřítko je úsečka, která se zvětšila spolu s mapou. Původní číselné měřítko už pro centimetry naměřené na displeji neplatí.
+#Kudy se dá opravdu jít
+*plan|Použij dílek 100 m. Změř zvlášť cestu přes B a přímou spojnici A a C. Než čteš dál, odhadni rozdíl.
+?Kolik si zajdeš přes B?|Po cestě je to 400 + 300 = 700 m. Vzdušnou čarou jen 500 m. Rozdíl 200 m bys ušel asi za tři minuty při rychlosti 4 km za hodinu.
++Klikatou stezku rozděl na krátké úsečky a jejich délky sečti. Mapa zachycuje vodorovnou vzdálenost. Na prudkém svahu ujdeš ještě o něco víc. Výsledek proto zaokrouhli podle přesnosti měření.
+!Nejdřív si převeď jeden centimetr na metry. Ujasni si, zda měříš přímou vzdálenost, nebo délku schůdné trasy.
+@teren
+Zkus zpaměti nakreslit okolí školy v Nečíně. Kam bys zakreslil první odbočku a co by podle tvého obrázku poznal spolužák, který tudy ještě nešel?
+#Jak natočit mapu
+Najdi dva výrazné body, třeba kapli a křižovatku. Otáčej mapou, až směry k nim odpovídají krajině. Porovnej i další bod. Dvě podobné zatáčky se snadno spletou.
+*9.1|Kompas na mapě. Polož ho vodorovně, nech střelku ustálit a srovnej sever mapy se severním koncem střelky. Telefon i kovové pouzdro odlož stranou.
+Střelka míří k magnetickému severu, který se může trochu lišit od zeměpisného. Magnety, kov a elektrická zařízení ji mohou vychýlit. Pozor na písmena. České S je sever, anglické S znamená jih. Anglické N, E, S, W odpovídají našim S, V, J, Z.
+#Směr vyjádřený číslem
+=Azimut je úhel měřený od severu po směru hodinových ručiček. Sever má 0°, východ 90°, jih 180° a západ 270°. Po celé otočce se 360° vrací na 0°.
+*azimut|Najdi severovýchod, jihovýchod, jihozápad a severozápad. Leží v polovině mezi hlavními směry. Přečti jejich azimuty a ukaž rukou vždy i opačný směr.
+Pro cestu zpět po přímce přidej 180°. Když dosáhneš 360° nebo víc, odečti 360°. K 45° patří 225°. Čtvrtotáčka doprava přidá 90°, doleva je ubere. Záporný výsledek oprav přidáním 360°.
+#Tři obrázky téže vycházky
+*27.9|Kaple v Nečíně jako orientační bod. Které rysy stavby rozeznáš už z dálky? Navrhni pro ni jednoduchou značku do plánku.
+Svou mapu zpaměti porovnej se skutečností. Do situačního plánu zakresli objekty shora, přidej severku a legendu. Do panoramatického náčrtku z jednoho stanoviště zachyť obzor a objekty zleva doprava. Na pochodové ose stačí pořadí zastávek, odbočky a vzdálenosti.
+Zapiš místo, čas a jednotky měření. Po dešti porovnej z bezpečného místa louže na asfaltu a vsáknutí vody do trávy. Odděl pozorování od vysvětlení. Mohla výsledek ovlivnit i svažitost?
++Změř délku 20 běžných kroků a vyděl ji dvaceti. Při kroku 65 cm vyjde 500 kroků na 32 500 cm, tedy asi 325 m. Výšku odhadni podle stínu. Na rovině ve stejnou chvíli má metrová tyč stín 2 m a strom 12 m. Strom je asi šestkrát vyšší než tyč.
+#Bezpečně tam i zpět
+?Trasa na mapě 1 : 25 000 měří 8 cm. První polovinu jdeš rychlostí 4 km/h, druhou 2 km/h. Jak dlouho půjdeš?|Celkem jsou to 2 km. První kilometr trvá čtvrt hodiny, druhý půl hodiny. Počítej se 45 minutami chůze a přidej rezervu na zastávky.
+Před cestou s dospělým ověř počasí, trasu, výbavu a možnost návratu. GPS určuje polohu pomocí družic. Signál může zeslábnout a baterie dojít. Měj papírovou mapu. Při ztrátě orientace zastav na bezpečném místě, informuj dospělého a společně ověřte polohu.
+Při bouřce se vyhni vrcholům a osamělým stromům. Ukryj se v pevné budově nebo uzavřeném autě s pevnou střechou. Nevstupuj na neznámý led ani do rozvodněného toku.
+!V nouzi volej 112. Řekni, kde jsi, co se stalo a kdo potřebuje pomoc. Právě tehdy se hodí umět popsat polohu i bez telefonu s mapou.
