@@ -1,5 +1,5 @@
 """Run from repo root with a local package directory and android-json.jar.
-Real ZIP imports and strict anchor checks with an in-memory object store.
+Real ZIP imports and reader migration checks with an in-memory object store.
 Android UI, persistence and bitmap decoding are tested separately.
 """
 import ast, glob, hashlib, subprocess, sys, tempfile
@@ -33,7 +33,11 @@ class Check {
 ''' + part(113,113)+part(116,121)+part(139,140)
 s += part(147,158).replace('return refs;', 'checkSlots(p,media,blocks);return refs;')
 s += Path('media/Media.inc').read_text().split('    private void fillSlot')[0]
-s += part(159,163)+part(127,130)+part(166,171)
+# Use the actual method from the APK generator, not the frozen 0.8.7.1 check.
+bridge = ast.parse(Path('ci/modular.py').read_text())
+migration, = [n.value for n in ast.walk(bridge) if isinstance(n, ast.Constant)
+              and str(n.value).strip().startswith('private void bookCheckAnchors(JSONObject')]
+s += migration + part(127,130)+part(166,171)
 s += ''' Map<String,byte[]> data=new HashMap<>();
  byte[] bBytes(JSONObject j)throws Exception{return j.toString().getBytes("UTF-8");}
  int bookBundledVersion(String k){return 0;}
@@ -83,6 +87,22 @@ s += ''' Map<String,byte[]> data=new HashMap<>();
    var snap=cat.toString();int size=data.size();bookInstall(f);bookRequire(snap.equals(cat.toString())&&size==data.size(),name);
    System.out.println("PASS "+name+" repeat, bookmarks "+refs+", moved "+moved);
   }
+  for(String subject:List.of("pri","zem","ces","mat","ang","dej","fyz","inf")){
+   var prior=new JSONObject("{chapterId:x,blocks:[{id:uvod},{id:cil},{id:sekce-01}],anchorAliases:{legacy:cil}}").put("subject",subject);
+   var next=new JSONObject("{grade:6,chapterId:x,blocks:[{id:start},{id:other}]}").put("subject",subject);
+   bookCheckAnchors(prior,next);
+   var reader=new Reader(next);
+   for(String id:List.of("uvod","cil","sekce-01","legacy"))reader.verify(id,0);
+   for(String field:List.of("subject","grade","chapterId","blocks")){
+    var bad=new JSONObject(next.toString());
+    if(field.equals("blocks"))bad.put(field,new JSONArray());
+    else if(field.equals("grade"))bad.put(field,7);
+    else bad.put(field,"different");
+    try{bookCheckAnchors(prior,bad);throw new AssertionError(field);}
+    catch(IOException expected){}
+   }
+  }
+  System.out.println("PASS missing IDs, old aliases, identity and empty-block guards for 8 subjects");
   var sample=new JSONObject("{blocks:[{id:uvod},{id:b},{id:new}],anchorAliases:{old:new,deleted:uvod}}");
   var test=new Reader(sample);test.verify("old",200);test.verify("deleted",0);test.verify("b",137);test.verify("missing",0);
   System.out.println("PASS rename, removal, move, unknown");
