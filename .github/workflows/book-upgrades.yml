@@ -1,19 +1,88 @@
-name: Book upgrades 0892
+name: Podepsané APK a migrace učebnic
 on:
   push:
-    branches: [test/book-upgrades]
-    paths: [.github/workflows/book-upgrades.yml, ci/book_upgrade.py]
+    branches: [dev/book-0893]
+    paths: [.github/workflows/book-upgrades.yml]
 concurrency:
-  group: book-upgrades
+  group: book-candidate
   cancel-in-progress: false
 permissions:
   contents: read
   actions: read
 jobs:
   prepare:
-    if: github.actor == 'bostikpet' && github.triggering_actor == 'bostikpet' && github.event.repository.private == false && github.ref == 'refs/heads/test/book-upgrades' && github.repository == 'bostikpet/Skolni-partak'
+    if: github.actor == 'bostikpet' && github.triggering_actor == 'bostikpet' && github.event.repository.private == false && github.ref == 'refs/heads/dev/book-0893' && github.repository == 'bostikpet/Skolni-partak'
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 15
+    steps:
+      - name: Nacist overenou zakladnu 0.5.0
+        uses: actions/checkout@v4
+        with:
+          ref: 66726f62e954dd52079caf07b329b8fcd97eec8d
+          persist-credentials: false
+      - name: Nacist presny zdroj 0.8.1
+        uses: actions/checkout@v4
+        with:
+          ref: fe89b1226ed57a0d7040df05cdbdb0410cf2336a
+          path: .v081-source
+          persist-credentials: false
+      - name: Nacist stabilni zdroj 0.8.6.1 R2
+        uses: actions/checkout@v4
+        with:
+          ref: 24dd9be5cbe1cdf7b053665a9325ad3ea6dc7f08
+          path: .v0861-source
+          persist-credentials: false
+      - name: Nacist navigaci z testovaneho commitu
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: .navigation-source
+          persist-credentials: false
+      - name: Pripravit overene zdroje a aktualni tyden
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 .navigation-source/student/extract.py
+          bash base.sh
+          python3 .navigation-source/student/patch.py
+          python3 .navigation-source/reader/patch.py
+          python3 .navigation-source/media/patch.py
+          python3 .navigation-source/plans/patch.py
+          python3 .navigation-source/weekly/patch.py
+          if [[ "build" == build ]]; then python3 .navigation-source/ci/polish.py; python3 .navigation-source/ci/pdf.py; python3 .navigation-source/ci/legacy.py; python3 .navigation-source/ci/links.py; fi
+          grep -q 'Fotopoznávačka' build-v086.sh
+          grep -q 'books/media/photo_' build-v086.sh
+          grep -Fq 'old.getString("subject").equals(next.getString("subject"))' build-v086.sh
+          grep -Fq 'logicalAnchor="";scroll.scrollTo(0,0)' build-v086.sh
+          bash -n build-v086.sh
+          javac -encoding UTF-8 -d school-tests School.java .navigation-source/plans/SchoolTest.java
+          java -cp school-tests cz.skolnipartak.prototyp.SchoolTest
+
+      - name: Sestavit a podepsat testovaci APK
+        env:
+          ANDROID_SIGNING: ${{ secrets.ANDROID_SIGNING }}
+        run: bash build-v086.sh
+      - name: Verify candidate
+        run: |
+          set -euo pipefail
+          bt="$ANDROID_HOME/build-tools/35.0.0"
+          "$bt/apksigner" verify --print-certs Skolni-partak.apk | grep -Fx 'Signer #1 certificate SHA-256 digest: 50698721fa7eebaa599eef87c8f2c44714047d435b333292d3e2a9eb53c80038'
+          "$bt/aapt" dump badging Skolni-partak.apk > badge.txt
+          grep -E "^package: name='cz.skolnipartak.prototyp' versionCode='106[0-9]{3}' versionName='0.8.9.3'" badge.txt
+          sha256sum Skolni-partak.apk | tee candidate.sha256
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: book-candidate
+          path: |
+            Skolni-partak.apk
+            candidate.sha256
+          retention-days: 7
+
+  migration:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -21,18 +90,14 @@ jobs:
           sparse-checkout: ci
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
-          name: kit-1
-          run-id: 50446548681
-          github-token: ${{ github.token }}
-      - shell: bash
-        run: |
+          name: book-candidate
+      - run: |
           set -euo pipefail
-          echo "26122ff4320ca9d6250b35fd307993902af2d5a7d7cb596e2aafbbe57b67958b  kit.tar" | sha256sum -c -
-          tar -xf kit.tar test-ui.py test-import.py prepare-kvm.sh
-          sed -i 's/0\.8\.9\.0/0.8.9.2/g' test-ui.py test-import.py
-          curl -fsSL --retry 3 https://github.com/bostikpet/Skolni-partak/releases/download/test-v0892-50519496647-1/Skolni-partak-0.8.9.2.apk -o Skolni-partak.apk
-          echo "bb92142f747c65a7cc482d9cc75a3e9ac8bea29d10e6aa261493749158ab4f36  Skolni-partak.apk" | sha256sum -c -
-          bash prepare-kvm.sh
+          sha256sum -c candidate.sha256
+          version=$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging Skolni-partak.apk | sed -n "1s/.*versionName='\([^']*\)'.*/\1/p")
+          [[ "$version" =~ ^[0-9]+(\.[0-9]+){3}$ ]]
+          echo "TEST_VERSION=$version" >> "$GITHUB_ENV"
+          sudo chmod a+rw /dev/kvm
       - name: Android 14 migration with existing candidate
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
         with:
@@ -45,3 +110,27 @@ jobs:
           disable-linux-hw-accel: auto
           emulator-boot-timeout: 1200
           script: python3 -u ci/book_upgrade.py
+
+  publish:
+    needs: [prepare, migration]
+    if: success() && github.ref == 'refs/heads/dev/book-0893'
+    permissions:
+      contents: write
+      actions: read
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: book-candidate
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          sha256sum -c candidate.sha256
+          apk=Skolni-partak-0.8.9.3.apk
+          mv Skolni-partak.apk "$apk"
+          sha256sum "$apk" > SHA256.txt
+          gh release create "test-v0893-$GITHUB_RUN_ID" "$apk" SHA256.txt --target "$GITHUB_SHA" --prerelease \
+            --title 'Školní parťák 0.8.9.3 – migrace záložek' \
+            --notes 'Aktualizujte bez odinstalace. Pokud původní pozice nemá odpovídající blok ani alias, čtečka otevře začátek kapitoly. Kontroly verze a integrity zůstávají aktivní.'

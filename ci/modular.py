@@ -96,15 +96,22 @@ def activity(source):
         'if("pri/mekkysi".equals(key))block(buttons,actionLabel("Fotopoznávačka",false,this::atlasHome));'
         'actions.addView(buttons,fill());box.addView(actions);')
     main = main.replace('"pri/mekkysi".equals(key)?3:0', '"pri/mekkysi".equals(key)?4:0')
-    # The reader restores unknown anchors at the chapter start. Keep strict
-    # migration checks for all other subjects and leave signed content intact.
-    anchor = 'JSONArray prev=old.getJSONArray("blocks");'
-    if main.count(anchor) != 1:
+    # bookValidate already checks the target blocks and every alias. The
+    # reader resolves exact ID, then alias, then the start of this chapter.
+    start = main.index('    private void bookCheckAnchors(')
+    end = main.index('    private int bookBundledVersion(', start)
+    if main[start:end].count('JSONArray prev=old.getJSONArray("blocks");') != 1:
         raise ValueError('Unexpected bookCheckAnchors implementation')
-    main = main.replace(anchor, '''
-            if ("pri".equals(next.optString("subject")) && "pri".equals(old.optString("subject"))
-                    && next.getString("chapterId").equals(old.getString("chapterId")) && !ids.isEmpty()) return;
-            JSONArray prev=old.getJSONArray("blocks");''')
+    main = main[:start] + """
+    private void bookCheckAnchors(JSONObject old,JSONObject next)throws Exception{
+        if(old==null)return;
+        bookRequire(old.getString("subject").equals(next.getString("subject"))
+                && old.getString("chapterId").equals(next.getString("chapterId"))
+                && old.optInt("grade",6)==next.optInt("grade",6)
+                && next.getJSONArray("blocks").length()>0,"Nesouhlasí kapitola při migraci záložek");
+        // Missing historical positions are resolved by BookScreen.restore().
+    }
+""" + main[end:]
     return main.replace(call, 'TextbookPages.resolve(link,uPack(link.subject))')
 
 
@@ -126,8 +133,8 @@ def assemble():
         raise ValueError('Unexpected compiler invocation')
     suffix = suffix.replace(anchor, anchor.rstrip() + ' ' + ' '.join(files) + '\n')
     Path('baseline-0882.sh').write_text(original)
-    prefix = prefix.replace('android:versionName="0.8.8.2"', 'android:versionName="0.8.9.2"')
-    suffix = suffix.replace('102000 + GITHUB_RUN_NUMBER', '105000 + GITHUB_RUN_NUMBER')
+    prefix = prefix.replace('android:versionName="0.8.8.2"', 'android:versionName="0.8.9.3"')
+    suffix = suffix.replace('102000 + GITHUB_RUN_NUMBER', '106000 + GITHUB_RUN_NUMBER')
     path.write_text(prefix + "cat > MainActivity.java <<'JAVA'\n" + main + 'JAVA\n' + suffix)
 
 
