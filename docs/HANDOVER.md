@@ -1,8 +1,25 @@
 # Předání Školního parťáka
 
-Repozitář [bostikpet/Skolni-partak](https://github.com/bostikpet/Skolni-partak). Snímek veřejné verze 0.8.8.2. Dokumenty jsou na větvi `docs/handover-0882`. Při předání nejsou součástí main. Při novějším vydání nejprve aktualizuj stav podle GitHubu.
+## Aktuální stav pro pokračování
 
-## První otevření v OpenCode nebo jiném editoru
+- Aplikace — [testovací vydání 0.8.9.2](https://github.com/bostikpet/Skolni-partak/releases/tag/test-v0892-50519496647-1), sestavení 50519496647. Ověřen podpis a 36 scénářů aktualizace katalogu. Při chybějící kotvě v přírodopisu čtečka otevře začátek kapitoly.
+- Obsah — větev `content/pri-v9`, commit `561ae29`. Balíček `Prirodopis-6-v9.zip` prošel [kontrolou médií a vazeb](../media/photos/README.md). Obsahuje 19 kapitol, 63 WebP a vazby na 600 otázek.
+- Otevřeno — na fyzickém telefonu ověřit aktualizaci bez odinstalace, import v9, návrat na záložku a zachování pokroku. Při chybě zaznamenat přesné hlášení a ID kapitoly bez osobních údajů.
+- Další práce — porovnej stav s GitHubem a vyber výchozí commit podle rozsahu úkolu. Tyto změny nejsou sloučené do main. Po každé etapě nahraď pouze dotčené body. Uveď větev a SHA, výsledek, zbývající riziko a nejbližší krok.
+
+## Úsporný postup při běžné práci
+
+1. Odděl kód aplikace od učebnic, otázek a médií. Projdi příslušné skripty v `tools/`, `ci/` a `media/`. Pro audit učiva využij `tools/audit-content.py`, pro úplné knihy z Commons `media/check_book_media.py`. Při změně obsahu ověř vazby na čtečku bez zbytečného sestavení APK.
+2. U výsledku eviduj SHA-256 vstupu a výstupu, verzi obsahu, nástroje, pravidel a relevantních závislostí. Využij existující manifesty. Ověřený výsledek převezmi jen při shodě těchto údajů a dostupnosti výstupu. Změna popisku například vyžaduje kontrolu souladu s fotografií a nový otisk kapitoly, ale stejný WebP lze znovu použít. Při změně sdíleného média ověř všechny jeho odkazy.
+3. Uchovávej původní zdroje, licenční údaje, fotografie, výsledky a užitečné mezivýsledky pod jejich otisky. Sdílej pouze povolené podklady. Soukromá data patří do chráněného úložiště. Do GitHubu zapisuj bezpečné souhrny a odkazy.
+4. V jednom běhu sesbírej všechny nezávislé chyby. Závislou kontrolu bez platných vstupů označ jako přeskočenou a zablokuj vydání, pokud byla povinná. Pro nové kontroly používej stručný JSON, například `{"check":"media","status":"fail","errors":["pri/bunka:cover"]}`. Podrobné logy vyhodnocuj při selhání. Povinné [kontroly vydání](TESTING.md) zůstávají v platnosti.
+5. Po etapě zhodnoť opakované kroky a příčiny chyb. Pokud úspora při dalších použitích pokryje tvorbu a údržbu, rozšiř existující skript nebo přidej cílený test. Jinak stačí stručný postup. Jednoduché úlohy svěř dostupnému úspornějšímu modelu, pokud zachová kvalitu. Pravidla zaváděj postupně podle [AGENTS.md](../AGENTS.md).
+
+## Historický postup pro 0.8.8.2
+
+Následující příkazy a odkazy patří k původnímu předání. Použij je pouze při práci s tímto snímkem.
+
+### První otevření v OpenCode nebo jiném editoru
 
 V novém adresáři s Gitem a případně GitHub CLI spusť
 

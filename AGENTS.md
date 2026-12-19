@@ -20,6 +20,14 @@ Začni v [předání](docs/HANDOVER.md). Platí pro OpenCode i jiné nástroje. 
 - Šetři kredity. Neopakuj zbytečně analýzy ani čtení nezměněných souborů. Automaticky spusť cílené testy, vyhodnoť výsledky, oprav chyby a ověř opravy. Nesestavuj celé APK po každé drobnosti. Zachovej všechny povinné kontroly před sloučením a vydáním.
 - Pracuj v oddělených větvích. Bez výslovného souhlasu neslučuj do main, neměň podpisové klíče a nezveřejňuj APK. Na závěr stručně uveď změny, výsledky testů, otevřené problémy a doporučený další krok.
 
+### Jak volit rozsah práce
+
+- Při pokračování začni aktuálním stavem v [předání](docs/HANDOVER.md). Po etapě ho stručně aktualizuj na GitHubu. Odděl změny aplikace, učebnic, otázek a médií. Kvůli samotné změně obsahu nesestavuj APK.
+- Před novým nástrojem projdi existující skripty. Opakovanou mechanickou práci automatizuj postupně, pokud očekávaná úspora převýší náklady na vytvoření a údržbu. Upřednostni malou úpravu existujícího nástroje. Vynech duplicitní analýzy, zbytečnou paralelní práci, plošné přepisy a nevyžádané funkce. Pro jednoduché úlohy zvol méně náročný model, pokud je dostupný a spolehlivý.
+- Podle SHA-256, verzí a závislostí zpracuj jen nové, změněné či neověřené vstupy a dotčené výstupy. Uchovej ověřené zdroje, fotografie, metadata, výsledky a použitelné mezivýsledky podle licence a citlivosti.
+- Seskup související chyby do jednoho průchodu, vrať stručný strojově čitelný výsledek a podrobné logy čti až při chybě. Po etapě vyhodnoť zbytečnou práci a příčiny chyb. Při běžném vývoji doplň přiměřenou prevenci tam, kde se vyplatí.
+- Úspora kreditů nikdy nesmí ohrozit odbornou správnost učiva, stabilitu aplikace, bezpečnost dat ani povinné kontroly před vydáním.
+
 ## Pokračování vývoje a vydání APK
 
 - Navazuj na ověřený stav GitHubu a dokončené práce. Rozděl úkol na etapy a postupuj mezi nimi autonomně. Sám vyhledávej, diagnostikuj a opravuj chyby.
