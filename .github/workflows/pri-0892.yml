@@ -35,7 +35,7 @@ jobs:
       - name: Nacist navigaci z testovaneho commitu
         uses: actions/checkout@v4
         with:
-          ref: 2a3fc9006032d23ad29389114dd02ed150446710
+          ref: 80b2f5e7c325f27dea7f233d4113cf0d7497ba81
           path: .navigation-source
           persist-credentials: false
       - name: Pripravit overene zdroje a aktualni tyden
