@@ -24,6 +24,20 @@ Každému požadavku ponech stálé ID. U rozpracované položky uveď větev. P
 
 **Ověření před uzavřením.** Po aktualizaci zadat a změnit přezdívku, zkontrolovat její zobrazení po restartu a obnovu z kompletní zálohy. Ověřit, že sdílený balíček neobsahuje údaje profilu ani v metadatech. Zkontrolovat zachování výsledků a nastavení při úpravě profilu i kompatibilitu se starší zálohou bez profilu.
 
+### APP-004 • Více ročníků a předměty podle ŠVP z balíčků
+
+**Stav — dlouhodobý plán, pouze posouzení.** Během tvorby učiva neměnit aplikaci. Po jednorázovém rozšíření jádra musí stačit k přidání ročníku i běžného předmětu se stávajícími typy úloh jeden import bez dalšího APK.
+
+**Dnešní omezení.** Kapitoly, otázky, bloky knih a média už jsou datové. Generované kontroly učebnic ale ověřují šestý ročník a pevný seznam předmětů. Klíč knihy tvoří předmět a kapitola. Soubory `ucivo2-<id>.json` a klíče výsledků `u2.test.<id>`, `u2.practice.<id>`, `u3.stats.<id>` nerozlišují ročník. Import stejného předmětu by mohl přepsat obsah nebo smíchat pokrok. [TextbookPages](../app/logic/TextbookPages.java) omezuje mapování stran na šestou třídu a konkrétní vydání. [School](../plans/School.java) rozpoznává pevné zkratky rozvrhu.
+
+**Pořadí práce**
+
+1. Navrhnout verzovaný manifest kompletního balíčku s trvalým ID školního programu, ročníkem a katalogem předmětů podle ŠVP. Z něj a navázaných souborů načítat nabídky, kapitoly, učebnice, otázky, média, zkratky a vazby stran podle vydání. Oddělit verzi obsahu od identity. Neodvozovat ID z názvu ani pořadí.
+2. Oddělit úložiště, mezipaměti, výsledky, historii, opakování, rozečtené pozice a záložky podle programu, ročníku a předmětu. Zachovat vnitřní ID kapitol, otázek a kotev. Stejná média sdílet podle SHA-256. Dosavadní data přiřadit k 6. ročníku ZŠ Nečín opakovatelně a bez mazání. Zachovat čtení starých balíčků i obnovu starých záloh.
+3. V rámci APP-001 nejprve ověřit celý import včetně verzí, kolizí ID, odkazů, kotev, hashů a kompatibility čtečky. Teprve poté aktivovat celek s možností návratu. Aktualizovat jen cílový ročník. Osobní data ponechat výhradně v úplné záloze. Týdenní plány párovat v odpovídajícím ročníku a ŠVP, při nejasnosti neotevírat cizí kapitolu.
+
+**Ověření před uzavřením.** Na jednom APK se stávajícím postupem šesté třídy importovat sedmou s odlišnou skladbou předmětů, novým předmětem a shodnými lokálními ID. Ověřit přepínání po restartu, odkazy z plánů, oddělené výsledky a záložky, aktualizaci jediného ročníku, opakovaný import, úplnou obnovu a odmítnutí poškozeného balíčku bez změny původních dat.
+
 ## Stabilizace před 1.0
 
 1. Na zařízení se soukromou ověřenou zálohou zkontrolovat denní synchronizaci v reálném školním týdnu a návraty z PDF. Zaznamenat verzi Androidu, orientaci, přiblížení, očekávání a skutečnost bez osobních údajů.
