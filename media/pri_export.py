@@ -24,7 +24,7 @@ def anchors(book):
     return {b["id"] for b in book["blocks"]} | set(book.get("anchorAliases", {}))
 
 
-def upgrade(source, legacy, target):
+def upgrade(source, legacy, target, *history):
     with zipfile.ZipFile(legacy) as old:
         # The migration fixture cloned the v3 mollusc book under pri/prvoci.
         previous = json.loads(old.read("books/pri/mekkysi.json"))
@@ -38,6 +38,19 @@ def upgrade(source, legacy, target):
         files = {k: z.read(k) for k in names if k != "manifest.json"}
     entries = {e["path"]: e for e in m["entries"]}
     require(len(entries) == len(m["entries"]) and entries.keys() == files.keys(), "manifest")
+    required = {"prvoci": anchors(previous), "mekkysi": anchors(previous)}
+    version = max(ch["contentVersion"] for ch in m["chapters"]) + 1
+    for archive in history:
+        with zipfile.ZipFile(archive) as old:
+            for ch in m["chapters"]:
+                cid = ch["chapterId"]
+                path = f"books/pri/{cid}.json"
+                if path in old.namelist():
+                    prior = json.loads(old.read(path))
+                    require((prior["subject"], prior["chapterId"]) == ("pri", cid), path)
+                    required.setdefault(cid, set()).update(anchors(prior))
+                    version = max(version, prior["version"] + 1)
+    require(version <= 2147483647, "version")
     used, hashes = set(), set()
     total = 0
     for ch in m["chapters"]:
@@ -54,13 +67,12 @@ def upgrade(source, legacy, target):
         if "uvod" not in before:
             blocks.insert(0, dict(id="uvod", type="heading", text=book["title"]))
         ids = {b["id"] for b in blocks}
-        if cid == "prvoci":
-            aliases = book.setdefault("anchorAliases", {})
-            for anchor in sorted(anchors(previous) - ids):
-                aliases.setdefault(anchor, aliases.get("uvod", "uvod"))
-        aliases = book.get("anchorAliases", {})
+        aliases = book.setdefault("anchorAliases", {})
+        needed = before | required.get(cid, set()) | {"uvod", "cil"}
+        for anchor in sorted(needed - ids):
+            aliases.setdefault(anchor, aliases.get("uvod", "uvod"))
         require(len(ids) == len(blocks) <= 250 and len(aliases) <= 1000, key)
-        require(set(aliases.values()) <= ids and before <= anchors(book), key)
+        require(set(aliases.values()) <= ids and needed <= anchors(book), key)
         require(all(re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,99}", i)
                     for i in anchors(book) | {cid}), key)
         photos = 0
@@ -75,10 +87,8 @@ def upgrade(source, legacy, target):
             photos += image["kind"] == "photo"
         require(cid != "mekkysi" or photos <= 12, cid)
         total += photos
-        if before != anchors(book):
-            book["version"] += 1
-            ch["contentVersion"] = book["version"]
-            files[key] = encode(book)
+        ch["contentVersion"] = book["version"] = version
+        files[key] = encode(book)
     require(used == files.keys() and total <= 60, "unused files or photo limit")
     for path, data in files.items():
         entries[path].update(bytes=len(data), sha256=digest(data))

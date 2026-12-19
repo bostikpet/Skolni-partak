@@ -21,3 +21,11 @@ Codex, větev dev/pri-anchors ze 3c22d0d. Pro vstup s 12 kapitolami použij jedn
     python3 media/pri_export.py vstup.zip Skolni-partak-ucebnice-mekkysi-v3.zip vystup.zip
 
 Exportér zachová média, doplní chybějící uvod a přenese historické identifikátory testovacích prvoků ze vzoru měkkýšů v3. Pro záložku bez odpovídajícího obsahu je cílem úvod prvoků. Změněné kapitoly zvýší verzi o jedna. Lokálně prošel bookValidate a bookCheckAnchors z importéru na 12 kapitolách a kontrola 43 nezměněných WebP přes Pillow. Přesná data telefonu nebyla dostupná. Návrat zdrojů přes výchozí commit.
+
+### Přírodopis v7
+
+Codex, dev/pri-v7 z 62dd4aa. Za cestu výstupu lze přidat starší ZIPy knih. Exportér zachová bloky a aliasy po kapitolách, chybějící historická ID a cil odkáže na uvod. Verze všech kapitol odpovídá maximu vstupních verzí plus jedna.
+
+    python3 media/pri_export.py Prirodopis-6-zalozky.zip Skolni-partak-ucebnice-mekkysi-v3.zip Prirodopis-6-v7.zip Prirodopis-6-final.zip Prirodopis-6-fotografie.zip Prirodopis-foto-6.zip
+
+Lokálně prošly bookValidate a bookCheckAnchors pro všech 12 kapitol, kontrola 294 původních kotev, SHA-256 a shoda 43 WebP. Bez testu na telefonu. Návrat generátoru přes 62dd4aa, starší ZIPy ponechat. Importér nepovoluje snížení verze.
