@@ -1,0 +1,79 @@
+{
+  "process_hlemyzd": {
+    "alt": "Hlemýžď zahradní u světlých vajíček. Z vajíčka se líhne malý plž s ulitou.",
+    "credit": "Imageman at Russian Wikipedia",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Helix_pomatia_eggs.jpg",
+    "changes": "Náhled Wikimedia Commons převedený do WebP bez ořezu. Licence snímku zůstává stejná.",
+    "width": 960,
+    "height": 820,
+    "sha256": "4c53f0267f00ca7edff3492519f098593a2eaf45be5fcda4aa233351b737e80d"
+  },
+  "process_skeble": {
+    "alt": "Mikrofotografie larvy škeble rybničné (glochidie). Obě části schránky připomínají rozevřenou knížku. Larva dočasně žije na rybě.",
+    "credit": "Doc. RNDr. Josef Reischig, CSc.",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Swan_mussel_(263_22)_Glochidium_(larva).jpg",
+    "changes": "Náhled Wikimedia Commons převedený do WebP bez ořezu. Licence snímku zůstává stejná.",
+    "width": 960,
+    "height": 614,
+    "sha256": "00a451ab9ac8a2824a7215f6055a2cdb4e0f9b922f117124443fa6a311ec2174"
+  },
+  "process_chobotnice": {
+    "alt": "Chobotnice pobřežní. U hlavy hledej otvor pláště a nálevku. Voda proudí přes žábry a ven nálevkou. Dvě žaberní srdce a jedno hlavní srdce jsou uvnitř těla.",
+    "credit": "Olga Ernst",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Octopus_vulgaris,_Zoo_am_Meer.png",
+    "changes": "Náhled Wikimedia Commons převedený do WebP bez ořezu. Licence snímku zůstává stejná.",
+    "width": 960,
+    "height": 592,
+    "sha256": "eb60cebbd69bed456b5d28b4c54b2f362be0b8a03d5fd72d05235e8d2f8dfee5"
+  },
+  "pri_krouzkovci_vnejsi_v1": {
+    "alt": "Žížala na povrchu půdy. Porovnej úzké články se širším světlým opaskem v přední části těla.",
+    "credit": "Rob Hille",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Earthworm_01.jpg",
+    "changes": "Náhled Wikimedia Commons převedený do WebP bez ořezu. Licence snímku zůstává stejná.",
+    "width": 960,
+    "height": 720,
+    "sha256": "46b69b61092ea9742f2b4ee59f72d357272f51a375c44dbddae9f1d5abb18a6d"
+  },
+  "pri_krouzkovci_pohyb_v1": {
+    "alt": "Žížala v pohybu. Všimni si rozdílné šířky těla. Při prodloužení se část těla zúží, při zkrácení zesílí.",
+    "credit": "Rob Hille",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Earthworm_02.jpg",
+    "changes": "Náhled Wikimedia Commons převedený do WebP bez ořezu. Licence snímku zůstává stejná.",
+    "width": 960,
+    "height": 720,
+    "sha256": "e75a45c126b6a2260f3e1030ec535effb24b0069fe4556bbb2b7295e03ea40f5"
+  },
+  "pri_krouzkovci_traveni_v1": {
+    "alt": "Stopy trávení žížaly obecné u ústí chodbičky. Na povrchu zůstávají drobné hromádky zpracované zeminy.",
+    "credit": "Rosser1954",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Common_Earthworm_(Lumbricus_terrestris)_Cast_and_tunnel,_Chapeltoun,_North_Ayrshire,_Scotland.jpg",
+    "changes": "Náhled Wikimedia Commons převedený do WebP bez ořezu. Licence snímku zůstává stejná.",
+    "width": 960,
+    "height": 801,
+    "sha256": "363f4a4367e0fbf5b08462fa30c26ebf708aa7e74bd20d3fe3e71c33c9528490"
+  },
+  "pri_krouzkovci_puda_v1": {
+    "alt": "Řez půdou s chodbičkami žížal. Drilosphere označuje prostředí ovlivněné žížalou a soil matrix okolní půdu. Tmavými dutinami může proudit voda i vzduch.",
+    "credit": "Wiebke Mareile Heinze, Denise M. Mitrano, Elma Lahive, John Koestel and Geert Cornelis",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Earthworm_burrows_in_a_soil_column.jpg",
+    "changes": "Náhled Wikimedia Commons převedený do WebP bez ořezu. Licence snímku zůstává stejná.",
+    "width": 960,
+    "height": 523,
+    "sha256": "5e0c60124d34378a5b5272539930a3fa922210f4054b067acd63ccbd6acea2cc"
+  }
+}

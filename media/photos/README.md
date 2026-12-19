@@ -1,0 +1,11 @@
+# Přírodopis 6 • fotografie
+
+Větev dev/pri-foto, základ 4ad5811, správce Codex. Každý snímek je samostatným dílem. Jména autorů, stránky originálů, rozsah úprav a odkazy na licence CC BY-SA 3.0 nebo 4.0 jsou v [credits.json](credits.json) pod názvem souboru bez přípony. WebP je šířeno pod stejnou licencí jako příslušný zdroj.
+
+Měkkýši v4 a Kroužkovci v2 zachovávají bloky, identifikátory a otázky. Původní názvy process a v1 zůstávají kvůli kompatibilitě. Tři odborné obrázky anatomie se používají vedle fotografií. Snímek povrchu těla nedokládá vnitřní uspořádání orgánů.
+
+Příkaz z kořene pro soukromý export 0890 s Měkkýši v3 a Kroužkovci v1
+
+    python3 media/photos.py /cesta/Ucivo-6-0890.zip /cesta/Priroda-foto.zip
+
+Výstup se importuje v Nastavení → Správa učebnic. Žádné soukromé soubory nepatří do Git. Pro nové sestavení použij tools/check-source.sh a ověř v APK shodu hashů, třídy odpovědí a změnu verze. Návrat zdrojů přes výchozí commit, sestup verze učebnice čtečka nepovoluje.
