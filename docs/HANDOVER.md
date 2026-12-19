@@ -2,6 +2,9 @@
 
 ## Aktuální stav pro pokračování
 
+- Migrace učebnic — větev test/book-upgrades ze 7b13683, Codex. [Android 14, podepsané APK 0.8.9.2](https://github.com/bostikpet/Skolni-partak/actions/runs/50546810161) na a6802d4 prošel. Čistý emulátor má pouze pilotní učivo, proto před importem knih nahrát odpovídající zeměpis. Dvě modelové kapitoly, změna ID a polohy nadpisu, návrat přes alias, opakovaný import, shoda nastavení, statistik, učiva a výsledků ve třech zálohách. Po restartu 6 různých otázek, 6 správných odpovědí a 1 chyba. Workflow používá kit-1 z běhu 50446548681, po expiraci bude třeba obnovit testovací pomůcky.
+- Plné místní ZIPy — `python3 ci/check_upgrades.py ADRESAR_BALICKU android-json.jar` ověřuje otisky vstupů a používá přísné kontroly Java včetně obnovy polohy s modelovou geometrií. Přírodopis v9 → v10 a zeměpis v1 → v2 prošly, 29 kapitol, 5 377 kotev a aliasů, 146 přesunů, opakovaný import, změna ID, odstranění a neznámá poloha. Plná vydání nebyla do veřejného CI nahrána. Přesná odlišná v1 z telefonu není k dispozici. Test nezahrnuje data konkrétního žáka.
+
 - Zeměpis — [v2](../content/zem6/README.md), větev content/zem-v2. Java bookMerge ověřeno na v1, simulované starší variantě, čistém i opakovaném importu včetně odmítnutí konfliktu. Přesná data telefonu nejsou k dispozici. Ověřeno 10 kapitol, 504 vazeb, 22 WebP a 7 rozsahů stran. Zbývá provozní zkouška v telefonu.
 - Aplikace — [testovací vydání 0.8.9.2](https://github.com/bostikpet/Skolni-partak/releases/tag/test-v0892-50519496647-1), sestavení 50519496647. Ověřen podpis a 36 scénářů aktualizace katalogu. Při chybějící kotvě v přírodopisu čtečka otevře začátek kapitoly.
 - Obsah — větev `content/pri-v10`, základ 3d83dd2. [Výklad a kontroly](../content/pri6/README.md) pro `Prirodopis-6-v10.zip`. Rozšířeno 17 z 19 kapitol, zachováno 63 WebP a 600 vazeb na otázky. APK beze změny.
