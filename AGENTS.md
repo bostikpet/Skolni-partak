@@ -17,7 +17,7 @@ Začni načtením tohoto souboru z aktuálního `origin/main`, [předání](docs
 - Při zpracování PDF opravuj ve vytěženém textu jednoznačné chyby formátování, rozdělené řádky, prokazatelné duplicity a chyby extrakce. Původní PDF zachovej. Opakovaná hodina sama o sobě není duplicita.
 - Plán automaticky propojuj s existující kapitolou jen při jednoznačné shodě předmětu, ročníku a tématu. Při více shodách nabídni výběr, při chybějící shodě otevři známý předmět. Pokud není jistý ani předmět, ponech plán. Nejasnosti eviduj anonymně pro pozdější doplnění.
 - Chybějící technické definice odvozuj ze struktury projektu jen tehdy, když lze správnost ověřit. Nevymýšlej fakta ani chybějící učivo.
-- Šetři kredity. Neopakuj zbytečně analýzy ani čtení nezměněných souborů. Automaticky spusť cílené testy, vyhodnoť výsledky, oprav chyby a ověř opravy. Nesestavuj celé APK po každé drobnosti. Zachovej všechny povinné kontroly před sloučením a vydáním.
+- Neopakuj zbytečně analýzy ani čtení nezměněných souborů. Automaticky spusť cílené testy, vyhodnoť výsledky, oprav chyby a ověř opravy. Nesestavuj celé APK po každé drobnosti. Zachovej všechny povinné kontroly před sloučením a vydáním.
 - Pracuj v oddělených větvích. Bez výslovného souhlasu neslučuj do main ani neměň podpisové klíče; APK zveřejňuj pouze v mezích schváleného zadání a po všech předepsaných kontrolách. Na závěr stručně uveď změny, výsledky testů, otevřené problémy a doporučený další krok.
 
 ### Jak volit rozsah práce
