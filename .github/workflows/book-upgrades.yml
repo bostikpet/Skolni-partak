@@ -1,0 +1,91 @@
+name: Kontrola a vydání učebnic
+on:
+  push:
+    branches: [main, ci/book-publication-main]
+    paths: ['.github/workflows/book-upgrades.yml', '.github/workflows/skolni-content-builder-v1.yml', '.github/workflows/skolni-v0861-ucebnice-*.yml', 'media/*guard.py', 'media/*publication.py', 'media/released.json']
+  workflow_dispatch:
+    inputs:
+      book:
+        description: 'Existing public ZIP under public-books/'
+        required: true
+        type: string
+      sha256:
+        description: 'Approved SHA-256'
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency: textbook-publication
+jobs:
+  guard:
+    runs-on: ubuntu-24.04
+    outputs:
+      approved: ${{ steps.validate.outputs.approved }}
+      rejected: ${{ steps.validate.outputs.rejected }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 media/test_publication.py
+      - name: Validate release candidate
+        id: validate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BOOK: ${{ inputs.book }}
+          EXPECTED: ${{ inputs.sha256 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            BOOK="$RUNNER_TEMP/old.zip"
+            EXPECTED=b9d1c78c8d8dacd1dc524e60c60325e88f3d5f2507e560b3db3e272315036b4e
+            gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/887089835" > "$BOOK"
+          else
+            [[ "$GITHUB_REF" == refs/heads/main ]]
+            [[ "$BOOK" =~ ^public-books/[a-zA-Z0-9_-]+[.]zip$ && "$EXPECTED" =~ ^[0-9a-f]{64}$ ]]
+            [[ -f "$BOOK" && ! -L "$BOOK" && ! -L public-books ]]
+          fi
+          printf '%s  %s\n' "$EXPECTED" "$BOOK" | sha256sum -c -
+          if python3 media/publication.py "$BOOK" 2>"$RUNNER_TEMP/guard.log"; then
+            [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]] || exit 1
+            echo 'approved=true' >> "$GITHUB_OUTPUT"
+          else
+            [[ "$GITHUB_EVENT_NAME" == push ]] || { cat "$RUNNER_TEMP/guard.log"; exit 1; }
+            grep -Fx 'ValueError: 6/pri/mekkysi version conflict' "$RUNNER_TEMP/guard.log"
+            echo 'rejected=true' >> "$GITHUB_OUTPUT"
+            echo 'Rejected 6/pri/mekkysi v3 — version conflict' >> "$GITHUB_STEP_SUMMARY"
+          fi
+  publish-book:
+    needs: guard
+    if: needs.guard.outputs.approved == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Publish identical validated bytes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BOOK: ${{ inputs.book }}
+          EXPECTED: ${{ inputs.sha256 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$GITHUB_REF" == refs/heads/main ]]
+          printf '%s  %s\n' "$EXPECTED" "$BOOK" | sha256sum -c -
+          gh release create "book-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" "$BOOK" --target "$GITHUB_SHA" --latest=false --notes "SHA-256 $EXPECTED"
+  verify-block:
+    needs: [guard, publish-book]
+    if: always() && github.event_name == 'push'
+    permissions: {}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Confirm version conflict suppressed publication
+        run: |
+          test "${{ needs.guard.result }}" = success
+          test "${{ needs.guard.outputs.rejected }}" = true
+          test "${{ needs.guard.outputs.approved }}" = ""
+          test "${{ needs.publish-book.result }}" = skipped
+          echo 'PASS — version conflict, no approval, publish-book skipped' >> "$GITHUB_STEP_SUMMARY"
