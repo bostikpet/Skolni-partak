@@ -1,0 +1,16 @@
+/AGENTS.md @bostikpet
+/docs/CONTENT_STANDARD.md @bostikpet
+/docs/PROJECT.md @bostikpet
+/docs/DECISIONS.md @bostikpet
+/docs/PROJECT_RULES_PROTECTION.md @bostikpet
+/.github/CODEOWNERS @bostikpet
+/.github/scripts/check_project_rules.py @bostikpet
+/.github/workflows/project-rules-guard.yml @bostikpet
+/.github/workflows/book-upgrades.yml @bostikpet
+/media/publication.py @bostikpet
+/media/release_guard.py @bostikpet
+/media/test_publication.py @bostikpet
+/media/test_release_guard.py @bostikpet
+/.github/project-rules.sha256 @bostikpet
+**/AGENTS.md @bostikpet
+**/AGENTS.override.md @bostikpet
