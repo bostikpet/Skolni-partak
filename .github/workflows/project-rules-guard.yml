@@ -1,0 +1,35 @@
+name: Project Rules Guard
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  project-rules-guard:
+    name: project-rules-guard
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check approved project rules
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          EVENT: ${{ github.event_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT" == pull_request ]]; then
+            if git cat-file -e "$BASE:.github/scripts/check_project_rules.py" 2>/dev/null; then
+              git show "$BASE:.github/scripts/check_project_rules.py" > "$RUNNER_TEMP/rules_guard.py"
+              python3 "$RUNNER_TEMP/rules_guard.py" compare "$BASE" HEAD
+            else
+              # First, owner-approved installation only; subsequent PRs use base script.
+              python3 .github/scripts/check_project_rules.py check HEAD
+            fi
+          else
+            python3 .github/scripts/check_project_rules.py check HEAD
+          fi
