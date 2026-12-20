@@ -1,17 +1,75 @@
 name: Podepsané APK a migrace učebnic
 on:
   push:
-    branches: [dev/reset-0894]
-    paths: [.github/workflows/book-upgrades.yml]
+    branches: [dev/reset-0894, ci/book-guard, main]
+    paths: ['.github/workflows/book-upgrades.yml', '.github/workflows/skolni-content-builder-v1.yml', '.github/workflows/skolni-v0861-ucebnice-*.yml', 'media/*guard.py', 'media/*publication.py', 'media/released.json']
+  workflow_dispatch:
+    inputs:
+      book:
+        description: 'Existing public textbook ZIP in public-books/'
+        required: true
+        type: string
+      sha256:
+        description: 'Approved SHA-256 of this exact ZIP'
+        required: true
+        type: string
 concurrency:
-  group: book-candidate
+  group: book-candidate-${{ github.ref }}
   cancel-in-progress: false
 permissions:
   contents: read
   actions: read
 jobs:
+  guard:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 media/test_publication.py
+      - name: Confirm that an obsolete published ZIP cannot reach upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/887089835" > "$RUNNER_TEMP/old.zip"
+          echo "b9d1c78c8d8dacd1dc524e60c60325e88f3d5f2507e560b3db3e272315036b4e  $RUNNER_TEMP/old.zip" | sha256sum -c -
+          if python3 media/publication.py "$RUNNER_TEMP/old.zip" 2>"$RUNNER_TEMP/guard.log"; then
+            echo "Unexpected publication eligibility"
+            exit 1
+          fi
+          grep -F '6/pri/mekkysi version conflict' "$RUNNER_TEMP/guard.log"
+          echo 'BLOCKED legacy ZIP before upload'
+  publish-book:
+    needs: guard
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    concurrency: textbook-publication
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate approved public archive and publish identical bytes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BOOK: ${{ inputs.book }}
+          EXPECTED: ${{ inputs.sha256 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$BOOK" =~ ^public-books/[a-zA-Z0-9_-]+[.]zip$ && "$EXPECTED" =~ ^[0-9a-f]{64}$ ]]
+          [[ -f "$BOOK" && ! -L "$BOOK" && ! -L public-books ]]
+          python3 media/publication.py "$BOOK"
+          printf '%s  %s\n' "$EXPECTED" "$BOOK" | sha256sum -c -
+          gh release create "book-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" "$BOOK" --target "$GITHUB_SHA" --latest=false --notes "SHA-256 $EXPECTED"
   prepare:
-    if: github.actor == 'bostikpet' && github.triggering_actor == 'bostikpet' && github.event.repository.private == false && github.ref == 'refs/heads/dev/reset-0894' && github.repository == 'bostikpet/Skolni-partak'
+    needs: guard
+    if: github.event_name == 'push' && github.actor == 'bostikpet' && github.triggering_actor == 'bostikpet' && github.event.repository.private == false && github.ref == 'refs/heads/dev/reset-0894' && github.repository == 'bostikpet/Skolni-partak'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:

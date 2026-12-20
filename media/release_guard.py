@@ -14,6 +14,8 @@ def sha(data):
 
 
 def chapters(m, read):
+    if m.get('schema') == 1:
+        m = dict(m, chapters=[m])
     if m['format'] != 'skolni-partak-book' or not m['chapters']:
         raise ValueError('book format')
     entries = {}

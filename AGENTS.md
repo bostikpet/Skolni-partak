@@ -52,6 +52,10 @@ Začni v [předání](docs/HANDOVER.md). Platí pro OpenCode i jiné nástroje. 
 
 ### Kontrola verzí před vydáním učebnice
 
+- Každá distribuce učebnic libovolného ročníku a předmětu musí projít media/publication.py nad přesnými bajty ZIPu před prvním nahráním. Kontrola používá media/release_guard.py, evidenci a živá GitHub Releases. Chyba včetně nedostupné historie zastaví vydání. Nesmí se použít continue-on-error, always() u balíčku ani ruční nahrání přes web nebo CLI.
+- Pro schválený veřejný ZIP použij po integraci workflow book-upgrades.yml, vstup book v public-books/ a nezávisle ověřený SHA-256. Nepřidávej neveřejné učebnice do Git. Content Builder i obě starší distribuce přiložené k APK používají stejnou kontrolu před distribucí. Nové distribuční cesty musí sdílet concurrency textbook-publication. Před změnou pravidel spusť media/test_publication.py a nad soukromými vstupy media/test_release_guard.py ADRESAR.
+
+
 - Před exportem volej media/release_guard.py přes check. BOOK_RELEASES určuje složku distribuovaných APK a ZIPů (výchozí ../shared). Každé ověřené vydání zaeviduj příkazem python3 media/release_guard.py CESTA a commitni released.json. Při neznámém katalogu nerezervuj verzi 1 pro nový obsah. Testuj i odlišné bajty stejné verze ve starém katalogu.
 
 - Pro každý ročník a předmět eviduj SHA-256 posledního vydání a ověř i přibalené a historické varianty. Chybějící záznam v jedné záloze nedokazuje první vydání. První vydání výslovně dolož. Při dalším vydání použij jako základ poslední ověřený ZIP a aktualizuj otisk vydaného manifestu až po kontrolách.
