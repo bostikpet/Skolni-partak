@@ -67,6 +67,8 @@ def check_upgrade(previous, book):
 
 
 def audit(subject, lessons, previous, book, *, original_sources=(), first_release=False):
+    from release_guard import check
+    check(json.loads(book.read('manifest.json')), book.read)
     if previous is None:
         require(first_release, "provide prior book or explicitly confirm first release")
     else:

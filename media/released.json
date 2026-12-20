@@ -1,0 +1,830 @@
+{
+ "0251d8b44f222776f534346ea8205f84b19ff9fa5dfe1f9a661eb0b8d955cf87": {
+  "chapters": {
+   "6/dej/alexandr": [
+    1,
+    "b046f7685d497af23ddd04772cc741cb7bb077abdad8eb02fa4c6cb6cab0392b"
+   ],
+   "6/dej/bronz": [
+    1,
+    "451f651dc504f6c5ae60c8f79371266a6b7ecd268801297cf83384aae4bb3655"
+   ],
+   "6/dej/cas": [
+    1,
+    "621dbe70392f2afd9bed6a34a2042ef0b5d68befd14a371e44a53bb16f3bfda1"
+   ],
+   "6/dej/cina": [
+    1,
+    "377a073a248d37e3166687f76b11298ba9e27b4a27fb2e3b3d0a9d734142ca4b"
+   ],
+   "6/dej/clovek": [
+    1,
+    "624429d065074241eb4ca2c36f168a220e570e30965efdb5d389bc4a1332f360"
+   ],
+   "6/dej/egypt": [
+    1,
+    "fec7ab03f4fd2a781ac438701e2f66c684a0c98bdb25365486c4b707414ab980"
+   ],
+   "6/dej/indie": [
+    1,
+    "5961b3bfe2ad2592cc3cc727fa6170d1cebdb617c743e2b88db788547969d7f6"
+   ],
+   "6/dej/kelti": [
+    1,
+    "c638bb21dfb3d0333c7ced435206faedb5b837ff70eee7f09d97c50043e78211"
+   ],
+   "6/dej/mezopotamie": [
+    1,
+    "9f50a7048520286b3a21707c3e7d590d557244e1ae3bf4eff97de31962cbd2ad"
+   ],
+   "6/dej/neolit": [
+    1,
+    "815197fce5c25ade59c53d6aec2aa213acee396f9a81caef53ad12e59024d11c"
+   ],
+   "6/dej/obdobi": [
+    1,
+    "11f69067b9ee09080333a67e7573406940b18b4052e82b5924c051238c3d3830"
+   ],
+   "6/dej/paleolit": [
+    1,
+    "2590144371df65ed8aa2b3d315f68ee1aa006d335b4a19703a85c2a6030eb74a"
+   ],
+   "6/dej/polis": [
+    1,
+    "4a8125e76cdf0e2f56e423ba3ae90b4ce3ee5da47ffad267b25233289f1c2139"
+   ],
+   "6/dej/prameny": [
+    1,
+    "baaf38d0121026d9611d82e2abcc9516257974200a62a1cdef3e9b290a6b64b8"
+   ],
+   "6/dej/recko_kultura": [
+    1,
+    "ca7a2ac579daa71770cbd725cd64d0314b08201cc89e977a9eb4c82607bb854c"
+   ],
+   "6/dej/recko_pocatky": [
+    1,
+    "2c1f75c83906a25b69ecea998ddd70e273f8b3df0e1fcca71b95137f9d92d63d"
+   ],
+   "6/dej/recko_valky": [
+    1,
+    "60e7f6a2807d83505e0e83dc2aa189f626ea3a62268f4b2c8b6c81a19a164359"
+   ],
+   "6/dej/rim_cisar": [
+    1,
+    "9600ef1eb29dfa448d23005fc92a0f18ea0033ca68f5fde42427bfd0628b5a3f"
+   ],
+   "6/dej/rim_expanz": [
+    1,
+    "f7c32588880416856bd27f4d7dd91d5a5053a7f94ade8ed53c9f5fdd624b3e6f"
+   ],
+   "6/dej/rim_kultura": [
+    1,
+    "0e23c2726fdf8811dd1f1cffc04983130af447cbd15e1e1da5c99b72565e321f"
+   ],
+   "6/dej/rim_republika": [
+    1,
+    "7e0227a71c77c7073f87eb1c9e9391221b9ac331363f699d272c791d82066f4d"
+   ],
+   "6/dej/zelezo": [
+    1,
+    "d0c3e74fc828e06ad63a23f1bf10d83264f90df90c6ada9159055455d962ff2d"
+   ]
+  },
+  "type": "zip"
+ },
+ "1bb6e5506b24ed64dfb05865adf2c0efdd4dc47d10ab0060f1f4c3658d15a7da": {
+  "chapters": {
+   "6/pri/clenovci": [
+    8,
+    "0dbfd102fd00cb739260b2061eb1bd0e8fbe70fe74272b4f553ef51fa7393880"
+   ],
+   "6/pri/hmyz": [
+    8,
+    "bc99da079fe7405de799b4970374f455b1c6aa9114272b83492b83ab18d80024"
+   ],
+   "6/pri/houby": [
+    8,
+    "226175831f2b47811a7c950d28f46b3040698c29e1a6e99f67f0cc5494ffeef8"
+   ],
+   "6/pri/kapradiny": [
+    8,
+    "ae61a83510e8bf4b1457d56aa02eafb28d9dfb27d29aed601700774ad0436345"
+   ],
+   "6/pri/krouzkovci": [
+    8,
+    "79ab2ef58c26adbc907de1d290eec2ec5dcd960557c990b21d9b322de647a2d4"
+   ],
+   "6/pri/lisejniky": [
+    8,
+    "9751604b3f94f976e66b9246b601e8da69879fc6531c047619a0c36450531afe"
+   ],
+   "6/pri/mekkysi": [
+    8,
+    "06e373ca8dfb3ba2548a430500e4b80d75dd7041bd79415859e50f7b45a02b2f"
+   ],
+   "6/pri/nahosemenne": [
+    8,
+    "e6114a84fa221e68c0497a87e22c1f60491b658919ad877ef661afd721949f07"
+   ],
+   "6/pri/plostenci": [
+    8,
+    "ba4ed36b07e31fbed651dd4b34ffcbbd862ed91d116902c953e670d4c9a42661"
+   ],
+   "6/pri/prvoci": [
+    8,
+    "ab1bdc90ed2694af0586b94ed3afdbc39d161512d2d6f15c66cc0ecefb6dc784"
+   ],
+   "6/pri/rasy-mechy": [
+    8,
+    "c86164a33d8cd1f09434a2e582314b036a0097911c00d884abadcdacfc6d79c1"
+   ],
+   "6/pri/zahavci": [
+    8,
+    "f082ecab06a26f85feb378dd7ef5874652a22486cdfcd886ebe4a0eb1cf34877"
+   ]
+  },
+  "type": "zip"
+ },
+ "223a4fb37836dee4cf4d6aeba059c3621b04c74fc904a893d50fee6d8055eeac": {
+  "chapters": {
+   "6/pri/krouzkovci": [
+    1,
+    "e9c58569c6ac50168bd589d386617778504df0335e1879d3849c062dc50db19d"
+   ],
+   "6/pri/mekkysi": [
+    3,
+    "1cad32009358d98604aacafeab7c3291ac7a19741137f0f601327246a90e1544"
+   ]
+  },
+  "type": "zip"
+ },
+ "3cfb3d3f275047f8246411a0739cbd713c64d7781a5fcf513d1eab6ad96f3272": {
+  "chapters": {
+   "6/pri/mekkysi": [
+    3,
+    "1cad32009358d98604aacafeab7c3291ac7a19741137f0f601327246a90e1544"
+   ]
+  },
+  "type": "apk"
+ },
+ "457dcd5c069c58f9310c8ad00f8c9ca0cdbb9e4e2e21f1b32d805c7e1caffed1": {
+  "chapters": {
+   "6/pri/mekkysi": [
+    3,
+    "1cad32009358d98604aacafeab7c3291ac7a19741137f0f601327246a90e1544"
+   ]
+  },
+  "type": "apk"
+ },
+ "4b68959703e85e0d487be1c14ec1bd9f404996c5a875d0f3962b69f115900ce5": {
+  "chapters": {
+   "6/pri/mekkysi": [
+    3,
+    "1cad32009358d98604aacafeab7c3291ac7a19741137f0f601327246a90e1544"
+   ]
+  },
+  "type": "apk"
+ },
+ "6172a1725c046e14a6bb92f981e3a06ab2715b24d33d3136a721fd205e2860ab": {
+  "chapters": {
+   "6/zem/zem-cas": [
+    1,
+    "e7e639ff9ff95ae1413b539ae719f81c4268a968d0ad3b4c869f03c5e428a4ee"
+   ],
+   "6/zem/zem-mapy": [
+    1,
+    "7321fc504126090531e982fee849ab28879f61ad3414e9a91ca7b7b797b67c98"
+   ],
+   "6/zem/zem-meritko": [
+    1,
+    "a26380a04bf1b283e88b892517456947f3520ebbc6f4492510a8ec57f1baf921"
+   ],
+   "6/zem/zem-mesic": [
+    1,
+    "549c53b8e13338a9c20baf76b6513944f403be9dc15cc1013ef7b3f8a4b4e20e"
+   ],
+   "6/zem/zem-planety": [
+    1,
+    "2c0b87f213e0d3fcce1cb6ec23590101fe1982b4598d52ebf206e66fb8da485b"
+   ],
+   "6/zem/zem-pohyby": [
+    1,
+    "9ca08ca68c83611956b494668bac5e2f6deb4394e8f568c53d106e6f0e35fec1"
+   ],
+   "6/zem/zem-sit": [
+    1,
+    "cf1fd9ffec8afd9b478fae0a76ef273abe784173593356a9f6b7d749e0cf49c6"
+   ],
+   "6/zem/zem-teren": [
+    1,
+    "8328b6890a77610e107a16480cf9868ba268f514429bd8cb188c9278f75840ff"
+   ],
+   "6/zem/zem-vesmir": [
+    1,
+    "0de0ee4a625f91405430185c41965b41e3c09fe621c61029ea98a28d55e862fa"
+   ],
+   "6/zem/zem-zeme": [
+    1,
+    "7a6359e2e3bf981be22d6bc411e6ac6e2456d12effcc3e1e032b915393fd02ed"
+   ]
+  },
+  "type": "zip"
+ },
+ "661e6b83a35607f552426e1412682cb0e4cb396c8e5a86360391a9afd4c8d85c": {
+  "chapters": {
+   "6/zem/zem-cas": [
+    2,
+    "196394aa47b3359e5e6e1f201ed6c293fdd5dd5a77d215b1d8e88cea37332ab1"
+   ],
+   "6/zem/zem-mapy": [
+    2,
+    "83ccc51ed483de72dd59b3aaf5b285d7c76d8d7d1626e36fb31eab36f9699c21"
+   ],
+   "6/zem/zem-meritko": [
+    2,
+    "ad3020fc6251c0a09620ce5daba0c7f01e038501a5aaa85083996e1c4d8f10dc"
+   ],
+   "6/zem/zem-mesic": [
+    2,
+    "e95eeaa8f8ad5a6387303529331636a0e1c0bb9284598a1ac0548623633a585f"
+   ],
+   "6/zem/zem-planety": [
+    2,
+    "ed24939de32957a3576488219acfb5957c6dc884b3a74ac2e2d012a9e6c37acb"
+   ],
+   "6/zem/zem-pohyby": [
+    2,
+    "f14ed41c556b4f14cf4ae127341fd05b7adc5aeb4fe4d0ad924c61d35808ad89"
+   ],
+   "6/zem/zem-sit": [
+    2,
+    "4c5f504f3dee5f370386b6e7113641f86a2cd80feda7229a4f3dd8a3c1a5a1cf"
+   ],
+   "6/zem/zem-teren": [
+    2,
+    "52e125ce9db39d6cecd3cd750d767fe1f35ac78d5538c4df87e3434309bc5881"
+   ],
+   "6/zem/zem-vesmir": [
+    2,
+    "cbf7dfbc5d185868c4d395e93eca02a3a823f7fadcf88ffb596a7e764967c93c"
+   ],
+   "6/zem/zem-zeme": [
+    2,
+    "62dae2c9cd548bd8472ccffe76852616748ed496dc6b3069f448dc590855e095"
+   ]
+  },
+  "type": "zip"
+ },
+ "6edd471b123919cfbf9357ad7c638d5d22c22f50ea7eff3d9f66d5dd45d8bdc8": {
+  "chapters": {
+   "6/pri/bunka": [
+    9,
+    "20e4ad4f3ce23d28b1129035205839aafec586117c94d3b4fbeb778c1cabdb8d"
+   ],
+   "6/pri/clenovci": [
+    9,
+    "54a3fb63ddb5b0f2714440aacacbe14df2caa4ff28fada3c9a57a3ebfea2572d"
+   ],
+   "6/pri/genetika": [
+    9,
+    "c846805b5276d7670a52f0b0f544da5e14c52559c4e07468348156b0c84ba28a"
+   ],
+   "6/pri/hlistice": [
+    9,
+    "d8ecd8978135886d9a9a18a54f6cf5df966bd709a4fc9333ca2c65d0961cc57b"
+   ],
+   "6/pri/hmyz": [
+    9,
+    "72f37fc78361bb521620feeda24379bc58e3d5d8d38949b0a76889ee57e18011"
+   ],
+   "6/pri/houby": [
+    9,
+    "0931cad82051820055350defe4f0b1cb1bcb9f2e945fbebfddd895f6ffd5f295"
+   ],
+   "6/pri/kapradiny": [
+    9,
+    "d2446adc13f971d284bae02ee4036d3246d3cbffc9dbb7964a7b93cfe95675bc"
+   ],
+   "6/pri/krouzkovci": [
+    9,
+    "6af81a7b2c375b3a6981b085becf0a13206552296ba3791a42be4e25d4535c3c"
+   ],
+   "6/pri/lisejniky": [
+    9,
+    "94158b6bb2e85c32593878bfa750bf72e70a5c1cd6f0bdc67954dd77997a116b"
+   ],
+   "6/pri/mekkysi": [
+    9,
+    "ac953d7454f743b63d95a9ebe9610bbc78d1628cc9783582bd7dff1dad00fea0"
+   ],
+   "6/pri/nahosemenne": [
+    9,
+    "8db0521b7ecf58463d5d8b4cb6793b1214a60f70a632b55816d59af0208a39fa"
+   ],
+   "6/pri/plostenci": [
+    9,
+    "933d8b11e2a124afcb8238ea6e8744581ddab8f04146077caf0a4409db403301"
+   ],
+   "6/pri/poznavani": [
+    9,
+    "2071c26a3fb1d01ca5d0127570f0660a3ef603aa96ad7a583691a4e6bf6fe393"
+   ],
+   "6/pri/prvoci": [
+    9,
+    "1dde9fbb832a2c27381e993689d98a5f41643c68efbcd46d0911d7ba91436ed6"
+   ],
+   "6/pri/rasy-mechy": [
+    9,
+    "04898b7b5207e8e96d58df876a154c0ed58c7df9ce1936a3554f3880485f1f66"
+   ],
+   "6/pri/rostliny": [
+    9,
+    "ef43062b3df6dcdf208cb27119af086a523a3747fb14e652ebf4a3b67e9f1cb4"
+   ],
+   "6/pri/viry-bakterie": [
+    9,
+    "2274abfcaa3d4cb5f5d691927956b7c52cec098856df8aab22eba5825043655e"
+   ],
+   "6/pri/zahavci": [
+    9,
+    "60013c5b81f03d196e593a5f1bc080e637499458448c322dc1fee1a7e78848d9"
+   ],
+   "6/pri/zivot": [
+    9,
+    "8af0070cfe34f7c4f54b42d42a6d3dc9e809d7564ebdc6d903b9b07c60dc23fc"
+   ]
+  },
+  "type": "zip"
+ },
+ "7093927bfea456f1f7ac1c97ab38ca6d98005964c93d6b13f645e351868cd2cc": {
+  "chapters": {
+   "6/pri/mekkysi": [
+    4,
+    "02ebef02b5266386764d45105a6c0435fd78847c3d0cd0053aed85580e254060"
+   ]
+  },
+  "type": "apk"
+ },
+ "880b18cf09b0089ce9dd323f36babb400bdd5c0b6c19e9ad4a2086dd2b41e275": {
+  "chapters": {
+   "6/pri/clenovci": [
+    3,
+    "68b0b076f3ec40b2ce3de42b000834892ce5022bca348caf51e562575b8e787d"
+   ],
+   "6/pri/hmyz": [
+    3,
+    "4759a06a6dc2b7d2190b3676c478c906bca55042ba144a25356a1e01328c206a"
+   ],
+   "6/pri/houby": [
+    3,
+    "6664eda628b9202973beeebcf01e5a63d0e0c288bb0b8f9d70873b4ca580832a"
+   ],
+   "6/pri/kapradiny": [
+    3,
+    "667d39b5d446a51ed0ee8e5009d83648fc120a4ac45573dad816365ae2c4a10d"
+   ],
+   "6/pri/krouzkovci": [
+    4,
+    "122bc940e57a84b42fefdafc536e0aaa43cfea2026ba23dd6eec605d1f24f7ac"
+   ],
+   "6/pri/lisejniky": [
+    3,
+    "9401b04153fd9df4b353a6690fc3043cb80c5857047133d349af42016cf2378d"
+   ],
+   "6/pri/mekkysi": [
+    6,
+    "83f54c739a4d1b1ad2d13e82dcab9ed3540434801f60e0615e23a334a51511f7"
+   ],
+   "6/pri/nahosemenne": [
+    3,
+    "5fc0d64873636d29efae999fcf2a889a2f649b6de274b0005ce0e4f7d1cd70bc"
+   ],
+   "6/pri/plostenci": [
+    3,
+    "40c6e03a821bac511399b9c5555bbdacdfada06ba6e493506d3af68a6e56d879"
+   ],
+   "6/pri/prvoci": [
+    3,
+    "2023976df29854ed6cc24d25a5a4db81fb1de2274b67216bd949ef5d30213fb2"
+   ],
+   "6/pri/rasy-mechy": [
+    3,
+    "cf2d67479413059bfdc1edaed139e119c6c8d802c316b3ffe211c23f362bdfd5"
+   ],
+   "6/pri/zahavci": [
+    3,
+    "d61e58094be28cbbea107398ed2655d40568fb07866f9a380aec939770f1a0f2"
+   ]
+  },
+  "type": "zip"
+ },
+ "9120d8328e98091b1e1b4da1000b6ed08508283f6d68dbc429d04638da26c52a": {
+  "chapters": {
+   "6/pri/mekkysi": [
+    3,
+    "1cad32009358d98604aacafeab7c3291ac7a19741137f0f601327246a90e1544"
+   ]
+  },
+  "type": "apk"
+ },
+ "92f81d8bc667f27b36ec8a21317541318d5ef3619ebb954658d0a1f512eeface": {
+  "chapters": {
+   "6/pri/krouzkovci": [
+    2,
+    "4a5259e5ddce9bdb948f1b295baa3b4328bc82e1ef1693b6ae731211d2fc7d0e"
+   ],
+   "6/pri/mekkysi": [
+    4,
+    "02ebef02b5266386764d45105a6c0435fd78847c3d0cd0053aed85580e254060"
+   ]
+  },
+  "type": "zip"
+ },
+ "947e6f8aea29b1e3d3aef7905dcd3093200055d032a8447698378c830fa7cf27": {
+  "chapters": {
+   "6/pri/mekkysi": [
+    4,
+    "02ebef02b5266386764d45105a6c0435fd78847c3d0cd0053aed85580e254060"
+   ]
+  },
+  "type": "apk"
+ },
+ "9be689d665bd0477ca57a07e9145c1c3fcec6731d1d84976a65f7f6cab2ed31d": {
+  "chapters": {
+   "6/pri/clenovci": [
+    7,
+    "3505e4121cfda5325190f47ed092ca44a85e45104b00e5c5e98d6e49c6ef7732"
+   ],
+   "6/pri/hmyz": [
+    7,
+    "4660cb1a8323a77c4e616399d4153f12d44ffeca3123a9c77553b6971638c7d4"
+   ],
+   "6/pri/houby": [
+    7,
+    "3b739dba18173a2e630fa55e99d5c0b7940f8f7e55577da945da51db0591fa59"
+   ],
+   "6/pri/kapradiny": [
+    7,
+    "7d96152e38da30bf5e31f82aa6607a836f4491b7f1fdfaeb051056d6845019ce"
+   ],
+   "6/pri/krouzkovci": [
+    7,
+    "1be71db5e374ce4cc0c4d7e27377d92059c2af1677eee5deb93e94a3cd08ce49"
+   ],
+   "6/pri/lisejniky": [
+    7,
+    "8c2c15093a074aac11ecbd3fb6856f59e04709424948f558861edbc35f13ab2d"
+   ],
+   "6/pri/mekkysi": [
+    7,
+    "737cd52c1057fbc1cab7666db0b780b2c436530b5002cbb18e271051368d43a2"
+   ],
+   "6/pri/nahosemenne": [
+    7,
+    "296818d5da0a690d134c2d7aecd0178ab8befb68f63d0e4d7516619b75225be8"
+   ],
+   "6/pri/plostenci": [
+    7,
+    "4bcdf4aec8ba562dda2e20b2d1f2be258e0ea7386ffcd747f44ab49dee66a5c6"
+   ],
+   "6/pri/prvoci": [
+    7,
+    "1c7c935fe0743e474edc6423534a1523562c8986419e01d5e02ee1ad05b56aac"
+   ],
+   "6/pri/rasy-mechy": [
+    7,
+    "389e7b580ff27e74901c8ff1ae9d73d73dc1592206449211dd2c0b2bace6e80b"
+   ],
+   "6/pri/zahavci": [
+    7,
+    "03af1665243b31670fd0edbb5a98010aa13ea5be0dd4629231b32d0531dab29b"
+   ]
+  },
+  "type": "zip"
+ },
+ "9edf3a70159a96a6c95983417eb89c3537b901a61ae3c6a1f5c1e47003dd4e34": {
+  "chapters": {
+   "6/pri/mekkysi": [
+    3,
+    "1cad32009358d98604aacafeab7c3291ac7a19741137f0f601327246a90e1544"
+   ]
+  },
+  "type": "apk"
+ },
+ "ac166a5d7b49c1cccd71fcf9e68236674b6c11c4cda176d40936f5e0294e6cde": {
+  "chapters": {
+   "6/dej/alexandr": [
+    2,
+    "b1d0b73d9fc69548bad5ab49282a97338d30cdc673fb63a2c1de96e8ab97757c"
+   ],
+   "6/dej/bronz": [
+    2,
+    "b93f84fd7b7eedd353fdd43b264cb7b52195b1d9e8487147ba91f482448cd3f0"
+   ],
+   "6/dej/cas": [
+    2,
+    "8dd56f10e5dc60a0854963d871c794cd8d0b8768a520cc3e00ec09bb3e7ad15c"
+   ],
+   "6/dej/cina": [
+    2,
+    "689477035a783e8aaab4f326bb688f9fdcfe2e6fda98ffdd1382b7c3ed2cc2fb"
+   ],
+   "6/dej/clovek": [
+    2,
+    "21d4d291c9f387497a6d3604d33454d1a01baec11bfd436ffb566d9571816a4e"
+   ],
+   "6/dej/egypt": [
+    2,
+    "1b8ea709970342ca9ffd21fb40a8971e2988ccf998cbd47e3e30417b1f066c6c"
+   ],
+   "6/dej/indie": [
+    2,
+    "faea8536e4aa8be2caa81c906fc15cf79977a3a753ef2160251489735d9eac9e"
+   ],
+   "6/dej/kelti": [
+    2,
+    "f251407f4a15390bec90b7658f77bf4d0920f06c59baee7eb5d1cd1d28ad73d3"
+   ],
+   "6/dej/mezopotamie": [
+    2,
+    "58c62a99d51f398bcf59dec399c3d49e85d848ada580687f1732f8640f64dba4"
+   ],
+   "6/dej/neolit": [
+    2,
+    "a2256ef24318e32479b9796d474540237a322d3dafd7c13d34a84a6e19efcbd1"
+   ],
+   "6/dej/obdobi": [
+    2,
+    "b8b849d3eaa078beda9c9376bcdb89671dcbf5ace91cf95ba5dc0a666460f14a"
+   ],
+   "6/dej/paleolit": [
+    2,
+    "bfbcf792965de733089785d7145895f5567c7dbaa6beb6d9968118958eb4b2d8"
+   ],
+   "6/dej/polis": [
+    2,
+    "983b876af93205bba8e1987217f7ee565b6d21f1ac421b5d7d58fc99c50c20da"
+   ],
+   "6/dej/prameny": [
+    2,
+    "a29ce8738ebf20937ead63f9cdb1e1a8bc63eaa053e904ec62751b8324d9f856"
+   ],
+   "6/dej/recko_kultura": [
+    2,
+    "258ad81f19a6ceba827ff28523fb689e2068307087808724ab5325dd396d53ba"
+   ],
+   "6/dej/recko_pocatky": [
+    2,
+    "f6f1e8b98f1baec441b2fb66491675c5f0155f672e4dfce70963315bbed0ba65"
+   ],
+   "6/dej/recko_valky": [
+    2,
+    "90f9bcd7cfce8052d0e1e5b07b7cabbf44201aa4e19f2df96edc579db157c421"
+   ],
+   "6/dej/rim_cisar": [
+    2,
+    "01f6754f3e3700651365e13ea3b69baf254042fef6f98e260158107ebb4d2256"
+   ],
+   "6/dej/rim_expanz": [
+    2,
+    "7e29864644a94846193ae3511e40b010e246c95fe1e86f14310638a1caf37b90"
+   ],
+   "6/dej/rim_kultura": [
+    2,
+    "e0a6190294151483406ff3af6123498ad19ad8817a24512f6d4b3697b1e0b8e4"
+   ],
+   "6/dej/rim_republika": [
+    2,
+    "7e50258565eb0de5467dea7f20fffaea6068b0766936cbda23d6f72db1ce37af"
+   ],
+   "6/dej/zelezo": [
+    2,
+    "a06168f5cf1e2a11b663c9cf6ae8dbf9e6f5f008af70ae68bcfaabe430d75518"
+   ]
+  },
+  "type": "zip"
+ },
+ "bb92142f747c65a7cc482d9cc75a3e9ac8bea29d10e6aa261493749158ab4f36": {
+  "chapters": {
+   "6/pri/mekkysi": [
+    4,
+    "02ebef02b5266386764d45105a6c0435fd78847c3d0cd0053aed85580e254060"
+   ]
+  },
+  "type": "apk"
+ },
+ "bc119888c83d2b78b733c6a1dcb1bda2b876af59e6fe99e1e4b66761feb80629": {
+  "chapters": {
+   "6/pri/mekkysi": [
+    4,
+    "02ebef02b5266386764d45105a6c0435fd78847c3d0cd0053aed85580e254060"
+   ]
+  },
+  "type": "apk"
+ },
+ "bd4422cb05c7b3e7a19d3ac0fb52f8a06f9d73205e67bdd67c29d2d41c6136ae": {
+  "chapters": {
+   "6/pri/clenovci": [
+    2,
+    "824b96b5b52d8f75d491b15e65f94b3f9e1778c49777268245f9e39bf4282928"
+   ],
+   "6/pri/hmyz": [
+    2,
+    "c7ff776f03f274b0eaf16a0b5d47f83f809dd60c2c8ea45fbb13628721b57466"
+   ],
+   "6/pri/houby": [
+    2,
+    "0f63562e0503a9f41b24fe13b6fcc6e2f2059a45716d95edfa8b30e7707f2210"
+   ],
+   "6/pri/kapradiny": [
+    2,
+    "0b3f53458b22694e09515f0b8b20f3a5b35e10c301ca6c254b946a3da4449bfb"
+   ],
+   "6/pri/krouzkovci": [
+    4,
+    "122bc940e57a84b42fefdafc536e0aaa43cfea2026ba23dd6eec605d1f24f7ac"
+   ],
+   "6/pri/lisejniky": [
+    2,
+    "2248cf433a3c5c84e3f5573988a50b01df02de891f76c8b2afce030a47831e30"
+   ],
+   "6/pri/mekkysi": [
+    6,
+    "83f54c739a4d1b1ad2d13e82dcab9ed3540434801f60e0615e23a334a51511f7"
+   ],
+   "6/pri/nahosemenne": [
+    2,
+    "366111a444d39b94f7a8b24aa13971c4436939c08b06d72af28e6c3d7c7ad1aa"
+   ],
+   "6/pri/plostenci": [
+    2,
+    "ec422177cb74bcae3da5bd80611ed23b22a89b1495ddb6ab4c58accbf965d39c"
+   ],
+   "6/pri/prvoci": [
+    2,
+    "4bfb6ea6bdbc543a0dc1f740690f80d320d4960534d99f7f0ed79a402e59ff12"
+   ],
+   "6/pri/rasy-mechy": [
+    2,
+    "fe115480d7fb877793c9c61c0d70e0e73d34b19c0ad2b1f95ed4d8ccc0d14811"
+   ],
+   "6/pri/zahavci": [
+    2,
+    "f75e908496eb2a8e06455661545bd7393eda796950ae2d7462f8e1c1499f4151"
+   ]
+  },
+  "type": "zip"
+ },
+ "c6fbd22184399521f39465be13260418a5184206737aed0ca19e91d82579b4a0": {
+  "chapters": {
+   "6/pri/bunka": [
+    10,
+    "4dd26dfc017523c3116a407aca20bc3aa40fad0b921ddc8f09fd69e6bd729a0e"
+   ],
+   "6/pri/clenovci": [
+    10,
+    "190d0c8f8dd1367c481a114a039ccb39ca0c6cfc6fe7de2ff0f51180d590ac02"
+   ],
+   "6/pri/genetika": [
+    10,
+    "4f5922faa07f4040a5878abcc1a8f74a56ef830c8d0e8ef0db5c00c43257c9fa"
+   ],
+   "6/pri/hlistice": [
+    10,
+    "93663872135e64c5bfd22e1f96f791376d4a669253614b9b7c26c4832f80e0bf"
+   ],
+   "6/pri/hmyz": [
+    10,
+    "5596404d9f7741c0c6c5a0742d2e386561577da81fdc567dfdebfa9602f4c1d7"
+   ],
+   "6/pri/houby": [
+    10,
+    "3316763454733e6daa26026ed6fef3c6a2a1a64e2d231e0e1b2ca43ae69fbdb9"
+   ],
+   "6/pri/kapradiny": [
+    10,
+    "555860c9a01557b803e28c092420c2d5b9b6d5f1b455a8a2696ff6f61bf0f4e2"
+   ],
+   "6/pri/krouzkovci": [
+    10,
+    "51d33f46613a1eda4391995ccb2a775b77abb47907682b9868f66fd62b56a785"
+   ],
+   "6/pri/lisejniky": [
+    10,
+    "1ec3020935463c56688ab06770a7bfcc80690a49dea690027a466e507e0c9ba9"
+   ],
+   "6/pri/mekkysi": [
+    10,
+    "b9d47fc9aeab9fa8b045bfdd772d2a568db3c0c46e72241d95cf4a25036418a4"
+   ],
+   "6/pri/nahosemenne": [
+    10,
+    "741c8808cbb65185290f38c7f07472f9bcdf52617c8745b931bfb76486141c3d"
+   ],
+   "6/pri/plostenci": [
+    10,
+    "2f5f9737bcde6c746c60e5eb4b3b8374a11274f5fc032b45c671c01555f481ee"
+   ],
+   "6/pri/poznavani": [
+    10,
+    "beb7f55e555df0caf7cc51fcb24f84071f0aaca22b9db0d70cbdc8bc27bc0e79"
+   ],
+   "6/pri/prvoci": [
+    10,
+    "799bf2e0fbe549fee404caa2e0d63e9f2cd12bf2da72c6975b69b2a0c837c39f"
+   ],
+   "6/pri/rasy-mechy": [
+    10,
+    "b308c5ed23018ca37ad8480ac0cc35b112fdf17f1043494a3f4c83f9b5adc04f"
+   ],
+   "6/pri/rostliny": [
+    10,
+    "28eb7e90e10cc6884d481d2b64e6d696195b001e55fff78bc54c9b7021cffccf"
+   ],
+   "6/pri/viry-bakterie": [
+    10,
+    "b33571217cd9e4ef42a8c9f4dcfd4f7998278e20917e90dc7e1439e694f87b4a"
+   ],
+   "6/pri/zahavci": [
+    10,
+    "bd28bfdc5d75a54a60338edf564459ca0a4cd9fed75f278c5e4b8542fc75dc46"
+   ],
+   "6/pri/zivot": [
+    10,
+    "a12ec7b861d36f0949885ff2660b4ad3df3ba0aade6de5323371dfd9bf9dfd53"
+   ]
+  },
+  "type": "zip"
+ },
+ "d2b3c500c2de9efb51ea703ced7e9afdcd610a9c345e8438921946f570b7f695": {
+  "chapters": {
+   "6/pri/mekkysi": [
+    3,
+    "1cad32009358d98604aacafeab7c3291ac7a19741137f0f601327246a90e1544"
+   ]
+  },
+  "type": "apk"
+ },
+ "d597573d1684af4eb06ea7cfa93b3c141b8d7e5fb0dda97485273f8fbcd9b584": {
+  "chapters": {
+   "6/pri/mekkysi": [
+    3,
+    "1cad32009358d98604aacafeab7c3291ac7a19741137f0f601327246a90e1544"
+   ]
+  },
+  "type": "apk"
+ },
+ "fd8118b696d9f7c6c8b89bb96c25d70acc268c66a8224110b7706f1bc6d7cf49": {
+  "chapters": {
+   "6/pri/clenovci": [
+    1,
+    "39b540527ce615249fb2f6f42cfad509df362dfcf38fa5615ea0f4a944504fe0"
+   ],
+   "6/pri/hmyz": [
+    1,
+    "2d1e0cf81c6acedca96dc7c654f92f67f169e55b74e3732f47d51820fc3bd734"
+   ],
+   "6/pri/houby": [
+    1,
+    "5032b466556104f85e9ead237e9c8648fa922cdf1cc72df5b3d2c0c04279b681"
+   ],
+   "6/pri/kapradiny": [
+    1,
+    "c08512cdc4faef7f963de5a131d7135ef22833086db29064a4d62a29907a6841"
+   ],
+   "6/pri/krouzkovci": [
+    3,
+    "9309d2212c35e8ce1e410616fd8d82ef19e1b93b16028a28e6522c62c7ee1604"
+   ],
+   "6/pri/lisejniky": [
+    1,
+    "f1a3e65dbd69f6397cb85289022dba2174bf204a087e1ea94419181f552421f2"
+   ],
+   "6/pri/mekkysi": [
+    5,
+    "fdf52f69a54d5e117058cfbcb501992764b3c0729aceda41803fe5c8460c1a0b"
+   ],
+   "6/pri/nahosemenne": [
+    1,
+    "4705f83513bde9a68eeb69c22ba95f399eb96ee3295a899ae31d497239364571"
+   ],
+   "6/pri/plostenci": [
+    1,
+    "a9bf074124467588a6a4483cd6c94c8b873cd937b10fcb82981e6859a4c19bd4"
+   ],
+   "6/pri/prvoci": [
+    1,
+    "51b4df9883ce5e1905d2b67868674a9628272834c0f051666047a7567762f771"
+   ],
+   "6/pri/rasy-mechy": [
+    1,
+    "99182b44f2a1019db7a12b8b3e402c60824ee0aa4834287bfc94f28ca4919454"
+   ],
+   "6/pri/zahavci": [
+    1,
+    "22b767db632be58ff86202473ac54ac5438f213273aef74b22f23a57597cf91e"
+   ]
+  },
+  "type": "zip"
+ }
+}

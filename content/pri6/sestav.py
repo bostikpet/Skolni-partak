@@ -94,6 +94,8 @@ def build(previous, lessons, target):
         entries[path].update(bytes=len(files[path]), sha256=digest(files[path]))
     require(not (sections or edits or answers), 'unused input')
     files['manifest.json'] = encode(manifest)
+    from release_guard import check
+    check(manifest, files.__getitem__)
     with zipfile.ZipFile(target, 'x') as out:
         for path, data in files.items():
             out.writestr(zipfile.ZipInfo(path), data, compress_type=zipfile.ZIP_DEFLATED)

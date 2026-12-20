@@ -1,4 +1,4 @@
-"""python3 sestav.py UCIVO.zip ADRESAR_WEBP VYSTUP.zip"""
+"""python3 sestav.py UCIVO.zip DEJEPIS_V1.zip VYSTUP.zip"""
 import io, json, sys, zipfile
 from pathlib import Path
 from PIL import Image
@@ -6,8 +6,10 @@ here=Path(__file__).resolve().parent
 sys.path.insert(0,str(here.parents[1]/'media'))
 from pri_export import require,digest,encode
 from check_book_media import audit,check_upgrade,LICENSES
-pack,images,out=map(Path,sys.argv[1:])
+pack,baseline,out=map(Path,sys.argv[1:])
 require(digest(pack.read_bytes())=='223a4fb37836dee4cf4d6aeba059c3621b04c74fc904a893d50fee6d8055eeac','Změněná databáze')
+require(digest(baseline.read_bytes())=='0251d8b44f222776f534346ea8205f84b19ff9fa5dfe1f9a661eb0b8d955cf87','Očekáván Dejepis-6-v1.zip')
+previous=zipfile.ZipFile(baseline)
 lessons=zipfile.ZipFile(pack)
 raw=lessons.read('ucivo/dej.json')
 chapters=json.loads(raw)['chapters']
@@ -30,7 +32,7 @@ for c,lines,pics in zip(chapters,parts,keys,strict=True):
  def photo(k):
   mid='dej_'+cid+'_'+str(len(media)+1)
   path='books/media/'+mid+'.webp'
-  data=files[path]=(images/(k+'.webp')).read_bytes()
+  data=files[path]=previous.read(path)
   im=Image.open(io.BytesIO(data))
   if k in photos:
    meta=photos[k].copy()
@@ -82,10 +84,13 @@ for c,lines,pics in zip(chapters,parts,keys,strict=True):
    bid=aliases['text_'+str(j)]
   links[q['id']]=bid
  require(set(links.values())<={b['id']for b in blocks},cid)
- b=dict(schema=1,grade=6,subject='dej',chapterId=cid,version=1,title=c['title'],coverMediaId=media[0]['id'],
+ b=dict(schema=1,grade=6,subject='dej',chapterId=cid,version=2,title=c['title'],coverMediaId=media[0]['id'],
         media=media,blocks=blocks,anchorAliases=aliases,questionAudit=dict(sourcePackSHA256=digest(raw),questionIds=list(links),sectionByQuestion=links))
- files['books/dej/'+cid+'.json']=encode(b)
- manifest['chapters'].append(dict(subject='dej',chapterId=cid,contentVersion=1))
+ path='books/dej/'+cid+'.json'
+ old=json.loads(previous.read(path))
+ require(old['version']==1 and dict(old,version=2)==b,cid)
+ files[path]=encode(b)
+ manifest['chapters'].append(dict(subject='dej',chapterId=cid,contentVersion=2))
 require(len(questions)==610 and len(files)==51,'pokrytí')
 manifest['entries']=[dict(path=k,bytes=len(v),sha256=digest(v))for k,v in sorted(files.items())]
 buf=io.BytesIO()
@@ -93,8 +98,8 @@ with zipfile.ZipFile(buf,'w')as z:
  for k,v in [('manifest.json',encode(manifest)),*sorted(files.items())]:
   z.writestr(zipfile.ZipInfo(k),v,compress_type=zipfile.ZIP_DEFLATED)
 with zipfile.ZipFile(buf)as book:
- audit('dej',lessons,None,book,original_sources=sources,first_release=True)
+ audit('dej',lessons,previous,book,original_sources=sources)
  check_upgrade(book,book)
- require(digest(book.read('manifest.json'))=='b3374e80aa334e2f99aa771e4e4eb0558f399446c25bee41e5e5a30ede394f5a','Pro změny použij jako základ vydanou v1 a next_chapter')
+ require(digest(book.read('manifest.json'))=='c6a49295ace0f16bef7de0092b06758f7c6e1d4eef6c35bf2b0ce287158d54e9','Další změny vyžadují základ v2')
  print(digest(buf.getvalue()))
 with out.open('xb')as f:f.write(buf.getvalue())

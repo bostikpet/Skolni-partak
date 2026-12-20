@@ -94,6 +94,8 @@ def upgrade(source, legacy, target, *history):
     require(used == files.keys() and total <= 60, "unused files or photo limit")
     for path, data in files.items():
         entries[path].update(bytes=len(data), sha256=digest(data))
+    from release_guard import check
+    check(m, files.__getitem__)
     with zipfile.ZipFile(target, "x", compression=zipfile.ZIP_DEFLATED) as out:
         out.writestr("manifest.json", encode(m))
         for path, data in files.items():

@@ -1,3 +1,7 @@
+## Oprava importu v2 • fix/dej6-versions
+
+Codex z c4020f7. Původní porovnání v1 proti sobě a test s prázdným katalogem neodhalily jiné bajty v1 v lokálním katalogu. APK 0.8.9.4 obsahuje jen pri/mekkysi. Generátor nyní čte jako druhý argument vydaný Dejepis-6-v1.zip místo adresáře WebP. Kontroluje shodu obsahu mimo verzi. V2 má SHA-256 ac166a5d7b49c1cccd71fcf9e68236674b6c11c4cda176d40936f5e0294e6cde. Další vydání musí vycházet z v2. Prošel JVM import v1 → v2 a opakování i s modelovou jinak serializovanou v1, bez resetu. Skutečný katalog telefonu není dostupný.
+
 # Dějepis 6 • dej • první obrazové vydání
 
 Codex, větev content/dej6 z e8c5de5e7c3b3be25808ab7b414d8a769d173462. Pouze content/dej6. Zdrojové učivo má 22 kapitol včetně samostatného opakování obdobi. Historický pilot je kvíz. V dostupných zálohách, přibaleném obsahu a evidenci vydání není starší obrazový balík books/dej. Při další změně vyjít z vydané v1, použít next_chapter a porovnat s v1. Návrat přes vlastní úplnou zálohu před importem.

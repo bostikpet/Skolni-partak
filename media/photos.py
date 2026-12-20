@@ -80,6 +80,8 @@ def offline(source, dest):
     manifest = dict(format="skolni-partak-book", schema=2, grade=6, minReaderVersion="0.8.8.2",
         chapters=[dict(subject="pri", chapterId=k, contentVersion=v) for k, v in VERSIONS.items()],
         entries=[dict(path=k, bytes=len(v), sha256=sha256(v).hexdigest()) for k, v in files.items()])
+    from release_guard import check
+    check(manifest, files.__getitem__)
     with zipfile.ZipFile(dest, "x", compression=zipfile.ZIP_DEFLATED) as out:
         out.writestr("manifest.json", encode(manifest))
         for name, raw in files.items():
