@@ -19,6 +19,7 @@ on:
         default: true
 permissions:
   contents: write
+concurrency: textbook-publication
 jobs:
   content:
     runs-on: ubuntu-24.04
@@ -2559,11 +2560,22 @@ jobs:
           (out/'build-report.json').write_text(json.dumps({**a,'chaptersVerified':{k:v[0] for k,v in books.items()},'reader':'0.8.6.2','verification':'technical only; pedagogical review remains separate'},ensure_ascii=False,indent=2),encoding='utf-8')
           print('PASS verified import archive:',p,a)
           PY
+      - name: Validate textbook before artifact and release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 media/test_publication.py
+          python3 media/publication.py builder-out/*.zip
+          (cd builder-out && sha256sum -c SHA256.txt)
       - name: Ulozit ZIP a protokol
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: skolni-content-builder-v1-${{ github.run_id }}
-          path: builder-out/
+          path: |
+            builder-out/*.zip
+            builder-out/*.txt
+            builder-out/build-report.json
           if-no-files-found: error
           retention-days: 7
       - name: Zverejnit primy odkaz na ZIP
