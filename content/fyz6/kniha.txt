@@ -1,0 +1,176 @@
+@latky
+Kdybys měl popsat okolí školy někomu, kdo nikdy nebyl v Nečíně, jak bys vysvětlil rozdíl mezi oknem a sklem? Naučíš se poznat těleso, vybrat pro ně vhodný materiál a vysvětlit, co se děje uvnitř látek.
+#Co vidíš a z čeho to je
+*0-0|Pohled do Nečína. Vyber na snímku tři tělesa. U kterých poznáš materiál bezpečně a u kterých jen odhaduješ?
+Těleso je konkrétní věc nebo vymezená část prostoru vyplněná látkou. Můžeš ukázat na jednu židli, kapku vody nebo vzduch uzavřený v míči. Látka říká, z čeho těleso je. Dvě židle mohou být ze stejného dřeva. Jedno jízdní kolo naopak obsahuje několik materiálů.
+Sklo propouští světlo, proto z něj vyrábíme okenní tabule. Je však křehké, při nárazu se může rozbít. Ocel unese velké zatížení, a tak se hodí na nosníky. Pružná pryž se po mírném natažení vrátí do původního tvaru. Tvárná plastelína si nový tvar ponechá.
+!Tvrdost vyzkoušíš podle toho, jak obtížně lze povrch poškrábat. I tvrdá látka může být křehká. U rukojeti hrnce je důležité zase to, aby materiál špatně vedl teplo.
+#Jak se chovají částice
+Zkus přelít vodu ze sklenice do širší misky. Hladina klesne, přesto vody neubylo. Kapalina se přizpůsobí nádobě a při stejné teplotě si téměř zachová objem. Kousek ledu si sám drží i tvar. Vzduch naproti tomu vyplní všechen prostor, který má k dispozici.
+*castice|Model tří skupenství. Porovnej mezery a pohyb částic. Tečky představují částice, čárky naznačují pohyb. Rozměry jsou záměrně zvětšené.
+V pevné látce částice kmitají kolem stálých poloh. V kapalině zůstávají blízko sebe, dokážou ale měnit sousedy. V plynu jsou od sebe daleko a mezi srážkami se volně pohybují. Proto lze vzduch v uzavřené stříkačce bez jehly snadno stlačit. Zmenší se mezery mezi částicemi.
+Částice se přitahují, při přílišném přiblížení se silně odpuzují. Díky tomu drží pohromadě třeba kapka vody. Při zahřátí bývá tepelný pohyb rychlejší. Částice se mohou posouvat, otáčet i kmitat.
+#Co se šíří bez lžičky
+Do sklenice s klidnou vodou přidej kapku potravinářského barviva. Pozoruj, jak se hranice barevné oblasti rozmazává. Samovolné pronikání částic jedné látky mezi částice druhé nazýváme difuze. V teplejší vodě obvykle probíhá rychleji. Míchání lžičkou pohybuje celou vodou a mísení urychlí.
+Ve třídě se vůně šíří difuzí i prouděním vzduchu. Pod mikroskopem zase uvidíš drobná zrnka rozptýlená ve vodě nepravidelně měnit směr. Ze všech stran do nich narážejí neviditelné molekuly vody. Takovému trhavému pohybu zrnek říkáme Brownův pohyb.
+?Jak spravedlivě porovnáš rozpouštění soli a písku?|Použij stejné množství vody o stejné teplotě, stejné hmotnosti vzorků i stejný postup míchání. Po ustálení porovnej nerozpuštěné zbytky. Usazený písek se nerozpustil.
+#Od atomu k molekule
+V malém jádře atomu jsou kladné protony a obvykle také neutrony bez elektrického náboje. Jádro obsahuje téměř celou hmotnost atomu. V obalu se pohybují záporné elektrony. V neutrálním atomu se náboje vyrovnají. Má-li šest protonů, má i šest elektronů.
+=Spojením dvou nebo více atomů může vzniknout molekula. H₂O znamená dva atomy vodíku a jeden atom kyslíku. V CO₂ je jeden uhlík a dva kyslíky. Dvě molekuly CO₂ tedy obsahují čtyři atomy kyslíku, dvě molekuly H₂O jen dva.
+#Voda v různých podobách
+*16-1|Kostky ledu. Kde se už na jejich povrchu objevuje kapalná voda?
+Led při tání přechází ve vodu, při tuhnutí probíhá opačný děj. Molekuly H₂O zůstávají stejné. Změní se jejich uspořádání a pohyb. Při vypařování unikají molekuly z povrchu kapaliny i za pokojové teploty. Rozložené prádlo ve větru schne rychleji díky větší ploše a odnášení vlhkého vzduchu. Při varu se bubliny páry tvoří i uvnitř kapaliny.
+Když se vodní pára ochladí u studeného zrcadla, mohou vzniknout kapky. To je kondenzace neboli kapalnění. Přímá přeměna pevné látky na plyn je sublimace. Opačný děj, při němž může vzniknout jinovatka, se nazývá desublimace.
++Co uniká z perlivé vody?|Po otevření klesne tlak nad hladinou a část rozpuštěného oxidu uhličitého uniká v bublinkách. Voda přitom nevaří. Podle samotných bublinek tedy var nepoznáš.
+?Proč můžeš vzduch v míči stlačit, i když se jeho částice nezmenší?|Částice plynu jsou daleko od sebe. Při stlačení se přiblíží, zatímco jejich počet v uzavřeném míči zůstane stejný.
+~Těleso poznáš podle toho, na co ukazuješ. Látku podle toho, z čeho věc je. Vlastnosti skupenství vysvětluj pomocí pohybu, vzdáleností a vzájemného působení částic.
+@delka
+Vejde se police mezi dvě skříňky? Jeden centimetr může rozhodnout. Naučíš se zvolit měřidlo, určit hodnotu dílku a změřit i věc tenčí, než je vzdálenost mezi ryskami.
+#Co potřebuješ změřit
+*1-0|Svinovací metr má dvě stupnice. Než začneš měřit, najdi tu s centimetry a milimetry.
+Délka vyjadřuje například vzdálenost dvou bodů. Značíme ji často l. V zápisu l = 12 cm je l značka veličiny, 12 číselná hodnota a cm jednotka. Základní jednotkou délky v soustavě SI je metr, značka m.
+Na sešit stačí pravítko. Lavici změříš svinovacím metrem a zahradu dlouhou 25 m pásmem s rozsahem alespoň 25 m. Na tloušťku malé součástky je lepší posuvné měřítko. Rozsah říká, jaké hodnoty měřidlo zvládne. Jemnost stupnice poznáš podle nejmenšího dílku.
+Pro měření obvodu stromu u školy v Nečíně vezmi ohebný krejčovský metr. Ve dvojici si předem určete výšku měření a veďte metr kolem kmene ve stejné rovině. Jinak mohou i dva pečliví měřiči dostat jiné výsledky. U křivky na plánku přilož podél čáry nit, narovnej ji a změř.
+#Když chybí začátek pravítka
+*meritko|Modrý proužek začíná mimo nulu. Odečti oba konce podle svislých vodítek. Zobrazené centimetry na displeji nepoužívej jako měřidlo.
+Mezi dvěma sousedními centimetrovými značkami napočítáš deset mezer. Každá odpovídá 1 mm. Obecně odečti hodnoty dvou číslovaných rysek a rozdíl vyděl počtem stejně velkých mezer. Mezi 10 a 30 mm se čtyřmi dílky vychází na jeden dílek 20 : 4 = 5 mm.
+=Levý konec proužku je u 2,3 cm, pravý u 8,7 cm. Délka je rozdíl obou odečtů, tedy 8,7 cm − 2,3 cm = 6,4 cm. Tak změříš délku i pravítkem s ulomeným okrajem.
+!Počítej mezery mezi ryskami. Pět rysek ohraničuje jen čtyři dílky. Stupnici sleduj kolmo shora. Napnuté pásmo veď přímo, protože prověšené pásmo opisuje delší cestu.
+#Stejná délka v jiných jednotkách
+=1 km = 1 000 m. Jeden metr má 10 dm, 100 cm nebo 1 000 mm. Předpona mili znamená tisícinu, centi setinu a deci desetinu. Platí také 1 dm = 10 cm a 1 cm = 10 mm.
+Kolik centimetrů měří 1 m a 7 cm? Metr přepiš jako 100 cm a přičti 7 cm. Dostaneš 107 cm, tedy 1,07 m. Menších jednotek se do stejné délky vejde víc. To pomáhá odhalit chybu při posunu desetinné čárky.
+Z lišty dlouhé 2,4 m odřízneš 35 cm. Nejprve převeď délku na 240 cm. Zbytek má 205 cm neboli 2,05 m. Potřebuješ-li čtyři díly po 45 cm, vyjdou na 180 cm. Zůstane 25 cm, pokud zanedbáš šířku řezů.
+#Jak změřit jeden list
+Na jednom listu papíru pravítko skoro nic neukáže. Přitiskni k sobě 50 stejných listů bez desek. Naměříš-li 5 mm, jeden list má průměrně 5 : 50 = 0,1 mm. List má dvě stránky, takže v knize o 100 stránkách bývá 50 číslovaných listů.
++Proč se výsledky trochu liší?|Tři měření téže délky dala 42,1 cm, 42,3 cm a 42,2 cm. Sečti je a vyděl třemi. Vyjde 42,2 cm. Průměr pomáhá proti náhodným odchylkám, ale neopraví měřidlo, jehož stupnice je špatně vytištěná.
+?Na pásmu čteš začátek 0,45 m a konec 2,10 m. Stačí k překlenutí mezery prkno dlouhé 160 cm?|Mezera měří 2,10 − 0,45 = 1,65 m, tedy 165 cm. Prkno je o 5 cm kratší.
+?U školy měříš šířku branky. Napnutý metr ukáže 98 cm. Proč by prověšené pásmo ukázalo víc?|Mezi stejnými konci opisuje delší oblouk. Hledáš přímou vzdálenost, proto musí být pásmo rovné.
+~Vyber rozsah a vhodný dílek. Odečti oba konce a zapiš rozdíl s jednotkou. Před sčítáním nebo porovnáním převeď údaje na stejné jednotky.
+@obsah
+Kolik dlaždic potřebuješ na podlahu? A kolik metrů lišty na její okraj? Naučíš se rozlišit dvě různé otázky a vypočítat i plochu, která má uprostřed otvor.
+#Čtverce místo kroků
+*2-1|Dlažba ze čtvercových kamenů. Vyber si jeden celý kámen a zkus v jeho okolí najít obdélník ze šesti kamenů.
+Obsah S říká, jak velkou plochu obrazec zabírá. Základní jednotkou je metr čtvereční, tedy obsah čtverce se stranou 1 m. Na podlaze ve třídě vyznač provázkem čtverec 1 m × 1 m. Odhadni, kolik takových čtverců by zakrylo celou třídu. Plochu stránky sešitu je šikovnější udávat v cm².
+Obdélník s délkou 6 cm a šířkou 4 cm má čtyři řady po šesti čtverečcích. Proto S = a × b = 24 cm². U čtverce jsou obě strany stejné a stačí znát jednu. Platí S = a × a = a². Obrázek se stranou 3 cm obsahuje devět čtverců po 1 cm².
+#Proč při převodu nestačí násobit deseti
+*sit|Čtverec se stranou 1 dm. Oranžový pruh je jedna řada o deseti políčkách. Kolik takových řad se vejde pod sebe celkem?
+V 1 dm je 10 cm. Do čtverce 1 dm × 1 dm se vejde deset řad po deseti centimetrových čtvercích. Proto 1 dm² = 100 cm². Stejně platí 1 cm² = 100 mm² a 1 m² = 100 dm² = 10 000 cm².
+=1 ar (a) je 100 m², třeba čtverec 10 m × 10 m. Hektar (ha) má 100 a neboli 10 000 m². Čtverec o straně 1 km zabírá 1 000 000 m² neboli 100 ha.
+Představ si louku u Nečína s modelovými rozměry 80 m × 50 m. Její obsah je 4 000 m². Kolik je to arů? Do plochy se 100 m² vejde čtyřicetkrát. Výsledek je 40 a neboli 0,4 ha.
+#Skládání a vyřezávání
+Deska měří 1,2 m na délku a 50 cm na šířku. Zvol centimetry. Obsah vyjde 120 × 50 = 6 000 cm². Když z ní vyřízneš obdélník 30 cm × 20 cm, odečteš 600 cm². Zůstane rám o obsahu 5 400 cm². Stejnou plochu by pokrylo devět dlaždic po 600 cm², pokud bys je mohl bez ztrát rozřezat.
+Když obrazec rozdělíš na nepřekrývající se části, jejich obsahy sečti. Pravoúhlý trojúhelník získáš rozpůlením obdélníku po úhlopříčce. U kolmých stran 8 cm a 5 cm proto počítáš 8 × 5 : 2 = 20 cm². U nepravidelného listu obkresli obrys na čtverečkovaný papír. Celá políčka spočítej a neúplná slož odhadem do celých.
+!Obvod měří okraj. Obdélníky 2 × 6 m a 3 × 4 m mají oba obsah 12 m². Na jejich oplocení ale spotřebuješ 16 m a 14 m pletiva.
++Co udělá zvětšení?|Zdvojnásobení jedné strany obdélníku zdvojnásobí obsah. Pokud zdvojnásobíš obě, máš dvakrát víc řad a v každé dvakrát víc políček. Obsah se zvětší čtyřikrát.
+?Na plánku zabírá záhon 18 políček po 25 mm². Kolik je to cm² na papíře?|18 × 25 = 450 mm². Protože 100 mm² tvoří 1 cm², vychází 4,5 cm². Skutečnou velikost záhonu zjistíš až s měřítkem plánku.
+?Kolik dlaždic 20 cm × 20 cm potřebuješ na plochu 1 m × 1 m beze spár?|Podél jedné strany se vejde 100 : 20 = 5 kusů. Pět řad po pěti dá 25 kusů. Na lištu kolem stejné plochy potřebuješ 4 m.
+~Obsah vyjadřuj ve čtverečních jednotkách. Změnu délkové jednotky započítej v obou směrech. Před výpočtem sjednoť jednotky stran.
+@objem
+Co zabere víc místa, půl litru vody, nebo kámen velký jako pěst? Naučíš se měřit objem i bez znalosti tvaru a spojíš kuchyňské litry s krychlovými jednotkami.
+#Třetí rozměr
+Objem V vyjadřuje, kolik prostoru těleso zabírá. Základní jednotkou je metr krychlový, tedy objem krychle o hraně 1 m. Obsah dna akvária ti řekne, jak velkou podložku potřebuješ. Objem vody ale závisí také na výšce hladiny.
+Do krabičky s vnitřními rozměry 4 cm × 3 cm × 2 cm složíš na dno 12 krychliček o hraně 1 cm. Vejdou se dvě vrstvy, dohromady 24 krychliček. Kvádr má objem V = a × b × c. U krychle jsou všechny hrany stejné, proto V = a³. Různé rozměry mohou dát stejný výsledek, třeba 6 × 2 × 2 = 24.
++Když se všechny hrany zdvojnásobí|Dvojnásobek v každém ze tří směrů znamená 2 × 2 × 2 = 8krát větší objem. Dvě samostatné plné krychle o hranách 2 cm a 3 cm mají dohromady 8 + 27 = 35 cm³. Hrany před umocněním nesčítej.
+#Litry v kuchyni a v akváriu
+*10-2|Kuchyňská odměrka. Různé stupnice mohou označovat různé jednotky. Vždy nejprve najdi značku jednotky.
+Krychle o hraně 1 dm má v každé vrstvě 10 × 10 centimetrových krychliček a vrstev je deset. Jeden dm³ proto obsahuje 1 000 cm³. Stejný objem se nazývá litr. Jeden cm³ je mililitr. Tohle je spojka mezi měřením kapaliny a výpočtem z rozměrů.
+=1 m³ = 1 000 dm³ = 1 000 l. Platí také 1 cm³ = 1 000 mm³. Jeden litr obsahuje 10 dl, 100 cl nebo 1 000 ml. Jeden centilitr má 10 ml. Hektolitr je 100 l.
+Akvárium je uvnitř dlouhé 50 cm, široké 30 cm a vysoké 40 cm. Až po okraj by pojalo 60 000 cm³ = 60 l. Při výšce vody 32 cm do prázdného akvária naliješ jen 50 × 30 × 32 = 48 000 cm³, tedy 48 l. Kameny uvnitř prostor pro vodu zmenší.
+?V konvi je 1,2 l vody. Na tři sazenice vydáš po 250 ml. Kolik vody zbude?|Začni s 1 200 ml. Spotřebuješ 3 × 250 = 750 ml, zbude 450 ml neboli 0,45 l.
+#Jak číst hladinu
+*3-0|Úzký odměrný válec se stupnicí. Všimni si široké základny, která pomáhá udržet válec vzpřímený.
+Pro 18 ml vody vyber raději válec do 25 ml s jemnými dílky než velkou kuchyňskou odměrku. Válec postav na rovnou plochu. Sklo po stranách vodu trochu vytáhne nahoru. Ohnutému povrchu říkáme meniskus. U vody sleduj jeho nejnižší místo a měj oči ve stejné výšce.
+#Objem kamínku bez počítání hran
+*valec|Dva odečty stejného válce. Čísla udávají mililitry. Než začneš počítat, zjisti hodnotu nejmenšího dílku.
+Pro pokus použij malý, omytý, nenasákavý kamínek, třeba úlomek žuly ze školní sbírky. Vezmi plastový válec s dostatečně širokým hrdlem. Zapiš počáteční objem vody. Kámen opatrně spusť na tenké niti celý pod hladinu. Odstraň bublinky a znovu odečti objem.
+=Na obrázku stoupla hladina ze 40 ml na 56 ml. Kámen tedy vytlačil 16 ml vody. Jeho objem je 16 cm³. Tuto hodnotu využiješ v kapitole o hustotě.
+!Vyčnívající část kamene vodu nevytlačuje. Přichycené bubliny naopak vytlačí vodu navíc. U kostky cukru měření zkazí rozpouštění a u houby nasáknutí. Vždy přemýšlej, co se se vzorkem ve vodě stane.
+?Po ponoření dvou stejně velkých kuliček vzroste údaj o 14 ml. Jaký objem má jedna?|Celkový rozdíl rozděl na dvě stejné části. Jedna kulička má objem 7 ml neboli 7 cm³.
+~U pravidelného tělesa můžeš objem vypočítat. Kapalinu odměř a u vhodného nepravidelného tělesa použij rozdíl objemů před ponořením a po něm. Pamatuj si, že 1 ml = 1 cm³.
+@hmotnost
+Jak zvážíš samotnou vodu, když ji na váhu nemůžeš nalít? Naučíš se odečíst nádobu, zkontrolovat rozsah vah a odlišit hmotnost od síly.
+#Proč záleží na váze
+*4-0|Kuchyňská váha. Kde se opírá nádoba a kde při vážení čteš údaj?
+Hmotnost značíme m a její základní jednotkou je kilogram (kg). Čím větší hmotnost má naložený vozík, tím obtížnější je dosáhnout stejně rychlého rozjezdu. Kilogram peří má stejnou hmotnost jako kilogram oceli. Jen potřebuje větší krabici.
+Váhy postav na pevnou vodorovnou podložku. Před měřením zkontroluj nulu a jednotku. Zjisti maximální zatížení i nejmenší zobrazovanou změnu, které říkáme rozlišení. Kuchyňská váha s rozlišením 1 g nerozliší spolehlivě dvě jednotlivá zrnka rýže.
+!Na váhu s mezí 2 kg nepatří hrnec o hmotnosti 800 g s 1,5 kg vody. Dohromady je to 2,3 kg. Ani vynulování údaje s hrncem nezvýší dovolené zatížení.
+#Hmotnost samotné náplně
+*vahy|Prázdná miska a stejná miska s vodou. Oba údaje byly odečteny bez použití tlačítka TARA.
+Při vážení kapaliny nejprve zjisti hmotnost suché nádoby. Na schématu má miska 145 g a s vodou 395 g. Hmotnost vody získáš odečtením, 395 g − 145 g = 250 g. Hmotnost obalu se nazývá tára, hmotnost samotného obsahu netto a celek brutto.
+Můžeš postupovat také tak, že prázdnou misku postavíš na váhu a stiskneš TARA. Displej ukáže nulu. Po nalití vody přečteš rovnou 250 g. Hmotnost nádoby už podruhé neodečítej. Pevný kámen lze zvážit přímo na čisté misce po vynulování.
+?Zvážíš uzavřenou láhev s ledem. Změní se její hmotnost, až led uvnitř roztaje?|Pokud nic neunikne ani nepřibude, hmotnost celé láhve s obsahem zůstane stejná. Změní se skupenství i objem vody. Před vážením osušíš vnější povrch.
+#Od miligramu k tuně
+=1 t = 1 000 kg. Platí 1 kg = 1 000 g, 1 g = 1 000 mg a 1 dag = 10 g. Tedy 1 kg = 100 dag = 1 000 000 mg. V obchodě můžeš pro dekagram slyšet také slovo deka.
+Hmotnost jablka se dobře udává v gramech, žáka v kilogramech a nákladu kamene v tunách. Drobná součástka může mít hmotnost jen několik miligramů. Porovnáváš-li 85 dag a 0,9 kg, převeď obě hodnoty na gramy. Dostaneš 850 g a 900 g, větší je druhá hmotnost.
+Pro model školního záhonu v Nečíně vezmeš ze sáčku s 1,5 kg zeminy čtyři dávky po 220 g. Dohromady odebereš 880 g. Z 1 500 g zbude 620 g. U hmotnosti jedné dávky postup obrátíš. Jestliže deset stejných šroubků má celkem 35 g, jeden má průměrně 3,5 g.
+#Zůstane kilogram kilogramem i na Měsíci?
+*18-1|Rovnoramenné váhy. Na jedné misce může ležet těleso, na druhé známá závaží. Sleduj polohu ramen při vyrovnání.
+Hmotnost stejného batohu se při cestě ze Země na Měsíc nemění. Tíhová síla tam ale bude asi šestkrát menší. Sílu měříme siloměrem v newtonech (N), hmotnost váhami v kilogramech.
++Proč mají staré váhy dvě misky?|Při porovnávání na stejně dlouhých ramenech působí slabší gravitace na vzorek i na závaží. Rovnováha proto zůstane zachovaná. Pružinovou váhu se stupnicí v kilogramech nastavenou pro Zemi by bylo potřeba na Měsíci znovu seřídit.
+?Mezi 200 g a 300 g je pět stejných dílků. Co znamená třetí ryska za 200 g?|Jeden dílek je 100 : 5 = 20 g. Tři dílky přidají 60 g. Výsledek je 260 g.
+~Zvaž, zda je zvolená váha dost jemná a unese celý náklad. Při vážení náplně odstraň vliv nádoby právě jednou. Hmotnost a tíhová síla mají různé jednotky.
+@hustota
+Který z dvojice kamenů je z hustší látky? Z větší hmotnosti samotné to nepoznáš. Naučíš se porovnat stejně velké části látek a z měření odhadnout, z čeho může být vzorek.
+#Kolik váží stejný objem
+*13-1|Vzorek australské žuly Strathbogie. Všimni si různých zrn. Porovnej je se vzorkem nečínské žuly, pokud ho ve škole máte. Snímek nepochází z Nečína.
+Představ si tři stejně velké krychličky. Každá má objem 1 cm³. Krychlička hliníku má hmotnost asi 2,7 g, železa asi 7,9 g. Stejný objem vody má za běžných podmínek hmotnost přibližně 1 g. Rozdíl souvisí s hmotností částic i s jejich uspořádáním.
+=Hustota ρ = hmotnost m : objem V. Řecké písmeno ρ čteme ró. Hustota 2 g/cm³ říká, že každý krychlový centimetr stejnorodé látky má hmotnost 2 g. V soustavě SI používáme kg/m³.
+*hustoty|Orientační hustoty při pokojové teplotě. Délka pruhu ukazuje, kolik gramů připadá na 1 cm³. Srovnej hliník se železem.
+Při stejném objemu má větší hmotnost těleso s větší průměrnou hustotou. Při stejné hmotnosti je tomu s objemem obráceně. Kilogram hliníku potřebuje víc místa než kilogram železa. Rozdělením plné hliníkové tyčky se při stejné teplotě hustota hliníku nezmění. Menší díl má úměrně menší hmotnost i objem.
+#Pátrání po složení kamene
+Vrať se k pokusu s válcem. Kámen vytlačil 16 ml vody. Ještě suchý měl podle modelového vážení hmotnost 43,2 g. Chceme zjistit, jaká hmotnost připadá na 1 cm³. Proto dělíme 43,2 g : 16 cm³ = 2,7 g/cm³.
+V tabulce odpovídá tato hodnota také hliníku. Znamená to, že jsme našli kus kovu? Žula může mít podobnou hustotu. Prohlédni si proto povrch, barvu a jednotlivá zrna. Hustota je jedna stopa, sama často k určení materiálu nestačí.
+Pro kapalinu odměř třeba 50 ml. Prázdná nádoba má 80 g, plná po značku 125 g. Kapalina má 45 g a její hustota je 45 : 50 = 0,9 g/cm³. U plného kvádru můžeš místo ponořování vypočítat objem ze tří rozměrů.
+#Tři otázky, jeden vztah
+Jakou hmotnost má 20 cm³ hliníku? Každý cm³ má 2,7 g. Počítáš tedy m = ρ × V = 2,7 × 20 = 54 g. Obráceně, jaký objem má 81 g hliníku? Ptáš se, kolikrát se do 81 g vejde 2,7 g. V = m : ρ = 81 : 2,7 = 30 cm³.
+!Pohlídej jednotky. V jednom m³ je milion cm³. Při hustotě 1 g/cm³ má tedy celý m³ hmotnost milion gramů čili 1 000 kg. Proto 1 g/cm³ = 1 000 kg/m³. Z g/cm³ na kg/m³ násobíš tisícem, opačně dělíš.
+Tři litry oleje s hustotou 800 kg/m³ mají objem 0,003 m³. Hmotnost je 800 × 0,003 = 2,4 kg. Pro kontrolu si představ tři litry vody. Ty mají přibližně 3 kg, olej stejného objemu má být lehčí.
+#Proč se kovová loď nepotopí
+Uzavřená dutá krabička zabírá i prostor se vzduchem. Při výpočtu její průměrné hustoty proto použij celý vnější objem. Vyjde-li průměrná hustota menší než hustota vody, krabička může plavat. Led plave také, protože má menší hustotu než kapalná voda.
++Záleží i na teplotě|Pokud při zahřátí vzroste objem tělesa a hmotnost zůstane stejná, připadá na každý cm³ menší hmotnost. Hustota klesne. Proto u přesnějších tabulek najdeš také teplotu.
+?Kanystr obsahuje 6 kg kapaliny o hustotě 1 200 kg/m³. Kolik litrů kapaliny v něm je?|V = 6 : 1 200 = 0,005 m³. Jeden m³ má 1 000 l, takže jde o 5 l. Jeden litr má hmotnost 1,2 kg, pět litrů opravdu 6 kg.
+~Nejprve si ujasni, co hledáš. Pro hustotu děl hmotnost objemem, pro hmotnost násob hustotu objemem a pro objem děl hmotnost hustotou. Výsledek porovnej se známou látkou.
+@teplota
+Může mít kovová klika stejnou teplotu jako dřevěné dveře, i když působí chladněji? Zjistíš, proč věřit měřidlu víc než doteku, jak číst graf a proč most potřebuje prostor pro pohyb.
+#Kolik stupňů ukazuje teploměr
+*14-0|Teploměr se dvěma stupnicemi. Najdi značky K a °C. Stejná výška sloupce má na obou stupnicích jiné číslo.
+Kov obvykle odvádí teplo z teplejší ruky rychleji než dřevo. Proto ti klika může připadat studenější, i když mají oba předměty po dlouhém pobytu ve stejné místnosti stejnou teplotu. Teplota popisuje tepelný stav tělesa. S vyšší teplotou bývá spojen rychlejší neuspořádaný pohyb částic.
+=Teplotu měříme teploměrem. U nás běžně zapisujeme například t = 21 °C. Základní jednotkou termodynamické teploty je kelvin (K). Změna o 1 °C je stejně velká jako změna o 1 K, nuly stupnic jsou ale jinde. Teplota 0 °C odpovídá 273,15 K.
+Za běžného atmosférického tlaku taje čistý led přibližně při 0 °C a čistá voda vře zhruba při 100 °C. Pro měření vody vyber vhodný rozsah a teploměr určený k ponoření. Čidlo má být ve vodě, nemá se dotýkat stěny ani dna. Počkej, až se údaj ustálí. Pro školní pokus stačí vlažná voda.
+#Od měření ke grafu
+U školy v Nečíně vyber větrané místo ve stínu, dál od vyhřáté zdi. Teploměr na přímém slunci se může zahřát mnohem víc než okolní vzduch. Měř na stejném místě ve stejné výšce. Zapisuj i čas. Následující hodnoty jsou vymyšlené pro nácvik.
+*graf|Tabulka a graf stejných měření. Přilož prst k bodu pro 10 hodin. Jakou teplotu najdeš na svislé ose?
+Vodorovná osa ukazuje čas a svislá teplotu. V 8 hodin bylo −2 °C, v 10 hodin 4 °C, ve 12 hodin 8 °C a ve 14 hodin 6 °C. Stoupající úsek spojuje měření s vyšší konečnou teplotou. Vodorovný by znamenal stejné hodnoty na obou koncích. Mezi měřeními nevíme přesně, co se dělo. Rozpětí údajů je rozdíl nejvyšší a nejnižší hodnoty, tedy 8 − (−2) = 10 °C.
+=Změnu vypočítej jako konečnou teplotu minus počáteční. Od 8 do 10 hodin vyjde 4 − (−2) = 6 °C. Od 12 do 14 hodin vyjde 6 − 8 = −2 °C. Když se ptáme, o kolik se ochladilo, řekneme o 2 °C.
+#Průměr a ztracené měření
+Čtyři hodnoty z grafu sečti i se znaménky. Součet −2 + 4 + 8 + 6 je 16. Dělením čtyřmi získáš aritmetický průměr 4 °C. Je to průměr našich čtyř měření. Pro odhad celého dne nám chybí například chladná noc.
+?Průměr čtyř teplot je 5 °C. V zápisníku zůstaly hodnoty −1 °C, 6 °C a 8 °C. Jaký údaj se ztratil?|Součet musí být 4 × 5 = 20. Známé hodnoty dávají 13. Chybí tedy 7 °C. Průměr leží mezi nejnižší a nejvyšší hodnotou, což je užitečná kontrola.
+!Nepleť si teplotu, její změnu a celkový pokles. Vzorek chladl z 18 °C přes 12 °C na 9 °C. První pokles byl 6 °C, druhý 3 °C. Celkový pokles je 9 °C. Prostřední teplotu do rozdílu krajních údajů nepřičítej.
+#Proč most mění délku
+*most|Silniční most v Kamýku nad Vltavou. Sleduj délku mostovky mezi břehy. Umístění konkrétní spáry z tohoto pohledu určit nelze.
+Když se dlouhý kovový díl ohřívá, jeho částice obvykle kmitají výrazněji a jejich průměrné vzdálenosti se nepatrně zvětší. Změny podél celého dílu se sčítají. Most proto potřebuje možnost se prodloužit a při ochlazení zkrátit. Pomáhají posuvná uložení a dilatační spáry. Bez možnosti pohybu by vznikalo velké napětí.
+Většina kapalin při zahřátí zvětšuje objem. V kapalinovém teploměru se náplň rozpíná víc než skleněná nádobka a stoupá úzkou trubičkou. Zkus předpovědět, kterým směrem se sloupec pohne po přenesení z pokoje do chladnější chodby.
++Výjimka v zimním rybníku|Při ohřívání čisté vody z 0 °C přibližně na 4 °C se její objem zmenšuje. Při 4 °C je voda nejhustší. Chladnější voda může zůstat u hladiny a led na ní plave. Hlubší voda tak může zůstat kapalná i pod ledem. Pozorování dělej ze břehu.
+?Ráno je −3 °C, večer −8 °C. Oteplilo se, nebo ochladilo?|Na stupnici jdeš o pět dílků dolů. Změna je −8 − (−3) = −5 °C. Ochladilo se o 5 °C.
+~Při měření nech čidlo ustálit. V grafu vždy čti obě osy. Rozdíl dvou hodnot vyjadřuje změnu, průměr shrnuje více měření. Při zahřátí se většina těles rozpíná.
+@cas
+Na hodinách je 7.45 a cesta ke škole trvá čtvrt hodiny. Proč výsledek není 7.60? Naučíš se počítat s hodinami, desetinnými údaji i časem přes půlnoc a odhadnout vliv vlastní reakce na měření.
+#Okamžik a doba trvání
+*12-1|Nástěnné hodiny s kyvadlem. Vyhledej ciferník a pod ním část, která se pravidelně pohybuje.
+Údaj 7.45 označuje okamžik. Mezi 7.45 a 8.00 uplyne časový interval 15 minut. Dobu trvání často označujeme t. Základní jednotkou je sekunda (s). Začátek vyučování najdeš na hodinách, dobu krátkého běhu změříš lépe stopkami.
+Hodiny využívají děj, který se pravidelně opakuje. U kyvadlových hodin se počítají kmity, v elektronických hodinkách může kmitat krystal křemene. Analogový ciferník ukazuje čas ručičkami, digitální displej číslicemi. Přesýpací hodiny odměřují určitý interval přesypáním písku mezi nádobkami.
+#Šedesát, nebo sto?
+=1 min = 60 s. Jedna hodina má 60 min = 3 600 s. Běžný den má 24 h. Jedna sekunda má 1 000 milisekund (ms). Předpona mili má stejný význam jako u milimetru.
+*hodina|Tři stejně dlouhé řádky představují hodinu. Barevná část ukazuje, kolik minut už uplynulo. Porovnej tři desetiny a polovinu hodiny.
+Zápis 1,30 h čti jako jednu celou a třicet setin hodiny. Vypočítej 0,30 × 60 = 18 minut. Výsledek je 1 h 18 min. Naopak hodina a 30 minut je 1 + 30 : 60 = 1,5 h. Čárka odděluje desetinná místa, dvojtečka v časovém údaji odděluje hodiny a minuty.
+?Co trvá déle, 1,1 h, nebo 1 h 10 min?|Desetina hodiny je 6 minut. První doba trvá 66 minut a druhá 70 minut. Druhá je o 4 minuty delší.
+#Výprava přes celou hodinu
+Modelová vycházka od školy v Nečíně začne v 8.48 a skončí v 10.12. Do devíti uplyne 12 minut, do deseti dalších 60 minut a do návratu ještě 12 minut. Celkem je to 84 minut čili 1 h 24 min. V hodinách vyjde 84 : 60 = 1,4 h.
+Stejně postupuj přes půlnoc. Od 23.40 do půlnoci je 20 minut, od půlnoci do 0.15 ještě 15 minut. Celkem 35 minut. Když znáš začátek i dobu trvání, postupuj dopředu. Od 9.50 přidej 25 minut. Deset minut tě dovede k 10.00 a zbývajících patnáct k 10.15.
+!Někdy se převádí opačně, než čekáš. Z 90 sekund dostaneš 90 : 60 = 1,5 minuty. Z 2 500 ms dostaneš 2,5 s dělením tisícem. Ujasni si, kolik menších jednotek tvoří jednu větší.
+#Závod s vlastní reakcí
+*7-1|Digitální stopky. Displej může ukazovat i setiny sekundy. Dokážeš ve správnou chvíli stejně rychle stisknout tlačítko?
+Ve dvojici si předem určete okamžik startu a cíle. Oba spusťte stopky při stejném viditelném signálu a zastavte je při druhém. Údaje se mohou lišit, protože každý potřebuje chvíli na reakci. Jemné číslice na displeji nezaručují stejně přesné ruční měření.
++Změř dobu jednoho kmitu|Zavěs na provázek lehkou gumu, mírně ji vychyl a bez postrčení pusť. Když je v levé krajní poloze, spusť stopky a řekni nula. Při každém návratu doleva přičti jeden kmit. Cesta na opačnou stranu je jen polovina kmitu. Změř deset kmitů najednou, aby se chyba startu a zastavení rozložila.
+?Deset kmitů trvalo 16 s. Jak dlouho trvá jeden kmit a jak dlouho by trvalo 25 stejných kmitů?|Jeden kmit trvá 16 : 10 = 1,6 s. Za stejných podmínek odhadneš dobu 25 kmitů jako 25 × 1,6 = 40 s. Ověř odhad dalším měřením.
+~Rozlišuj okamžik a časový interval. Mezi sekundami, minutami a hodinami převáděj po šedesáti. Desetinnou část hodiny vynásob šedesáti a získáš minuty.

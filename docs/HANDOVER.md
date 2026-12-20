@@ -2,6 +2,7 @@
 
 ## Aktuální stav pro pokračování
 
+- Fyzika 6 • content/fyz6 z 84655ac. [Pokrytí a kontroly](../content/fyz6/README.md). Osm kapitol v2, 500 vazeb a 21 obrázků. Ověřen import v JVM a kontrola proti Releases, bez testu telefonu. Další vydání porovnat s Fyzika-6-v2.zip.
 Dne 20. 12. 2026 byla z pracovní dokumentace na commitu `f7a254b0fc4b14c03dcae3a2a2b9efa5c91d323e` převzata dokumentace a schválená pravidla do main. Jde o sjednocení dokumentace a její ochrany, nikoli sloučení zdrojů aplikace nebo potvrzení všech historických výsledků. `main` má novou ochranu publikace ZIP z commitu `d528325`; nejnovější zdroj APK je zatím ve vývojových větvích. Před prací vždy ověř aktuální stav větví a vydání. Odkazy na zdroje, které v main nejsou, hledej ve zdrojovém commitu nebo příslušné vývojové větvi; nepoužívej staré workflow bez kontroly účelu.
 
 
