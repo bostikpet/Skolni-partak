@@ -1,0 +1,27 @@
+name: FERS release verification
+on:
+  workflow_call:
+  workflow_dispatch:
+  push:
+    branches: [main, 'dev/**', 'content/**', 'release/**', 'apk/**', 'books/**', 'ci/**', 'fix/**', 'test/**']
+permissions:
+  contents: read
+  pull-requests: read
+  actions: read
+jobs:
+  release:
+    name: fers-release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Require current trusted controls and reviewed tree
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git diff --exit-code origin/main HEAD -- fers/check.py fers/test.py docs/FERS.md .github/workflows/fers.yml .github/workflows/fers-release.yml fers/apk.json
+          git show origin/main:.github/scripts/check_project_rules.py > "$RUNNER_TEMP/rules.py"
+          python3 -I "$RUNNER_TEMP/rules.py" compare origin/main HEAD
+          python3 -I fers/check.py release

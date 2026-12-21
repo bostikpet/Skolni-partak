@@ -1,0 +1,62 @@
+name: FERS 1.0
+on:
+  pull_request:
+    branches: [main, 'dev/**', 'content/**', 'release/**', 'apk/**', 'books/**', 'ci/**', 'fix/**', 'test/**']
+permissions:
+  contents: read
+  actions: read
+  pull-requests: read
+  issues: read
+env:
+  BASE: ${{ github.event.pull_request.base.sha }}
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Approved rules and committed evidence
+        run: |
+          git show origin/main:.github/scripts/check_project_rules.py > "$RUNNER_TEMP/rules.py"
+          python3 -I "$RUNNER_TEMP/rules.py" compare "$BASE" HEAD
+          if [[ "$BASE" != 84655ac8b0bef115409fb568188456a29d86e45b || "$GITHUB_BASE_REF" != main ]]; then
+            git diff --exit-code origin/main HEAD -- fers/check.py fers/test.py docs/FERS.md .github/workflows/fers.yml .github/workflows/fers-release.yml
+            git diff --exit-code origin/main "$BASE" -- fers/check.py fers/test.py docs/FERS.md .github/workflows/fers.yml .github/workflows/fers-release.yml
+            python3 -I "$RUNNER_TEMP/rules.py" compare origin/main HEAD
+            git show origin/main:fers/check.py > "$RUNNER_TEMP/trusted.py"
+            python3 -I "$RUNNER_TEMP/trusted.py" check "$BASE"
+          else
+            python3 -I fers/check.py check "$BASE"
+          fi
+      - run: python3 -I fers/test.py -v
+      - run: python3 media/test_publication.py
+  gate:
+    name: fers-gate
+    needs: checks
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Reject failed or skipped checks
+        env:
+          RESULT: ${{ needs.checks.result }}
+        run: test "$RESULT" = success
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Independent review and owner approval
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FERS_PR: ${{ github.event.number }}
+          FERS_APPROVAL: ${{ vars.FERS_APPROVAL }}
+        run: |
+          if [[ "$BASE" == 84655ac8b0bef115409fb568188456a29d86e45b && "$GITHUB_BASE_REF" == main ]]; then
+            python3 -I fers/check.py gate "$BASE"
+          else
+            git show origin/main:fers/check.py > "$RUNNER_TEMP/trusted.py"
+            python3 -I "$RUNNER_TEMP/trusted.py" gate "$BASE"
+          fi
