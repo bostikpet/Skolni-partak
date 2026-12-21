@@ -9,12 +9,12 @@ import urllib.request
 
 REPO = "bostikpet/Skolni-partak"
 BASE = "84655ac8b0bef115409fb568188456a29d86e45b"
-TAG = "test-v0894-50552300829"
-APK = "7093927bfea456f1f7ac1c97ab38ca6d98005964c93d6b13f645e351868cd2cc"
+APK = "fers/apk.json"
+FIRST = "688a76aa1eeaa61d86d1c10efbcd4805163ab9de4cc8e917b0ce90ba10e71ca5"
 ROAD = "docs/ROADMAP.md"
 HISTORY = "media/released.json"
 LOCK = ".github/project-rules.sha256"
-CORE = {"fers/check.py", "fers/test.py", "docs/FERS.md", ".github/workflows/fers.yml"}
+CORE = {".github/workflows/fers-release.yml", "fers/check.py", "fers/test.py", "docs/FERS.md", ".github/workflows/fers.yml"}
 POINTS = {f"S{i:02}" for i in range(1, 9)}
 DOMAINS = {
     "apk": {"APK", "DATA", "MIGRATION", "ANDROID", "SIGNATURE"},
@@ -68,10 +68,50 @@ def history(old, new):
     require(all(new.get(k) == v for k, v in old.items()), "lost release")
 
 
+def regression(path):
+    name = path.split("/")[-1]
+    return bool(re.fullmatch(r"(?:[A-Za-z0-9_]*(?:Test|Tests|TestCase)|Test[A-Z]\w*)[.]java"
+                             r"|(?:test(?:[._-]\w+)*|[\w.-]+[_-]tests?)[.](?:py|sh)"
+                             r"|(?:check|run-tests)(?:[-_]\w+)*[.]sh", name))
+
+
+def controls(base, paths, read=blob):
+    if base == BASE:
+        require(paths == CORE | {APK, "fers/tasks/FERS-1.json"}, "bootstrap boundary")
+        require(sha(read("HEAD", APK)) == FIRST, "initial APK")
+    else:
+        require(not paths & CORE, "protected FERS control")
+        for path in CORE:
+            require(read(base, path) == read("HEAD", path), "FERS integrity")
+    require(all(p in CORE or p == APK or p.startswith("fers/tasks/")
+                for p in paths if p.startswith("fers/")), "unknown FERS control")
+
+
+def versions(old, new):
+    require(isinstance(new, list) and new and new[:len(old)] == old
+            and len(new) <= len(old)+1, "APK history")
+    last = ()
+    for row in new:
+        require(set(row) == {"version","sha256","commit","tag","asset"}
+                and re.fullmatch(r"(?:0|[1-9]\d*)(?:[.](?:0|[1-9]\d*)){3}", row["version"])
+                and re.fullmatch("[a-f0-9]{64}", row["sha256"])
+                and re.fullmatch("[a-f0-9]{40}", row["commit"])
+                and re.fullmatch("[A-Za-z0-9][A-Za-z0-9._-]*", row["tag"])
+                and type(row["asset"]) is int and row["asset"] > 0, "APK identity")
+        current = tuple(map(int, row["version"].split(".")))
+        require(current > last, "APK rollback")
+        last = current
+    for field in ("tag","asset","sha256"):
+        require(len({r[field] for r in new}) == len(new), "APK reuse")
+    return new[-1]
+
+
 def scope(paths):
     kinds = set()
     for path in paths:
-        if path in CORE or path.startswith("fers/"):
+        if path == APK:
+            kinds.add("apk")
+        elif path in CORE or path.startswith("fers/"):
             continue
         if path in ("docs/HANDOVER.md", ROAD):
             kinds.add("records")
@@ -86,35 +126,38 @@ def scope(paths):
 
 
 def validate(t, base, paths, before, after):
-    kind = scope(paths)
+    kind = "controls" if base == BASE else scope(paths)
     require(t["base"] == base and t["kind"] == kind, "stage base or scope")
     require(t["owner"].strip() and t["request"].strip(), "missing assignment")
     require(len(paths) == len(t["paths"]) and set(t["paths"]) == paths, "changed paths")
     require(before.keys() <= after.keys(), "removed requirement")
     changed = {k for k in after if after[k] != before.get(k)}
+    require(base == BASE or not any(p.startswith("fers/") and p != APK
+            and not p.startswith("fers/tasks/") for p in paths), "FERS guard")
     require(isinstance(t["fixes"], dict), "regressions")
     for key, path in t["fixes"].items():
         require(key in t["points"] and path in t["points"][key]["evidence"]
-                and path in paths and re.search(r"(^|/)test[^/]*[.]py$", path), "missing regression")
+                and path in paths and regression(path), "missing regression")
     required = POINTS | DOMAINS[kind] | changed
     require(required <= t["points"].keys() <= required | after.keys(), "incomplete points")
     for key, row in t["points"].items():
         require(row["acceptance"].strip() and isinstance(row["evidence"], dict)
                 and row["evidence"], "no evidence " + key)
-    if t.get("routine") is not None:
+    if "routine" in t:
         require(t["routine"] == {"risk":False,"significant":False,"discrepancy":False}
                 and all(v is False for v in t["routine"].values()) and not t["fixes"]
                 and paths == {"docs/HANDOVER.md", "fers/tasks/" + t["id"] + ".json"}
                 and "docs/HANDOVER.md" in t["points"]["S07"]["evidence"], "not routine")
     if base == BASE:
         require(t["id"] == "FERS-1" and kind == "controls"
-                and paths == CORE | {"fers/tasks/FERS-1.json"}, "bootstrap boundary")
+                and paths == CORE | {APK, "fers/tasks/FERS-1.json"}, "bootstrap boundary")
 
 
 def stage(base):
     require(re.fullmatch("[a-f0-9]{40}", base), "base")
     git("merge-base", "--is-ancestor", base, "HEAD")
     paths = set(git("diff", "--no-renames", "--name-only", "-z", base, "HEAD").decode().split("\0")[:-1])
+    controls(base, paths)
     tasks = [p for p in paths if p.startswith("fers/tasks/")]
     require(len(tasks) == 1 and not git("ls-tree", base, "--", tasks[0]), "one new task")
     t = parse(blob("HEAD", tasks[0]))
@@ -129,14 +172,22 @@ def stage(base):
         for k in POINTS:
             require(previous["points"][k]["acceptance"] == t["points"][k]["acceptance"], "lost standard")
     history(*(parse(blob(r, HISTORY)) for r in (base, "HEAD")))
-    require(APK.encode() in blob("HEAD", "docs/HANDOVER.md"), "APK baseline")
+    old_refs = [] if base == BASE else parse(blob(base, APK))
+    refs = parse(blob("HEAD", APK))
+    ref = versions(old_refs, refs)
+    if APK in paths:
+        require(len(refs) == len(old_refs)+1 and ref["sha256"].encode() in blob("HEAD", "docs/HANDOVER.md"),
+                "APK handover")
+        if base != BASE:
+            require("docs/HANDOVER.md" in paths and APK in t["points"]["APK"]["evidence"],
+                    "APK evidence")
     proofs = {}
     for row in t["points"].values():
         for path, digest in row["evidence"].items():
             if path not in proofs:
                 proofs[path] = sha(blob("HEAD", path))
             require(proofs[path] == digest, "stale evidence " + path)
-    require(CORE | {LOCK, ROAD, HISTORY} <= proofs.keys(), "missing control evidence")
+    require(CORE | {LOCK, ROAD, HISTORY, APK} <= proofs.keys(), "missing control evidence")
     tree = git("rev-parse", "HEAD^{tree}").decode().strip()
     print(json.dumps(dict(stage=t["id"], base=base, tree=tree, points=list(t["points"]),
                           evidence=proofs, registry=list(new)), sort_keys=True), flush=True)
@@ -163,13 +214,19 @@ def approval(t, tree, pr, comment):
     return f"{tree}:{pr}:{comment['id']}:" + sha(body.encode())
 
 
-def verify(t, tree, pr, pin, get):
+def target(branch):
+    require(re.fullmatch(r"main|(?:dev|content|release|apk|books|ci|fix|test)/[\w./-]+", branch),
+            "unsupported release branch")
+    return branch
+
+
+def verify(t, tree, pr, pin, get, branch="main"):
     require(re.fullmatch(tree + ":" + str(pr) + r":[1-9][0-9]*:[a-f0-9]{64}", pin),
             "missing or stale owner FERS_APPROVAL")
     p = get("pulls/" + str(pr))
-    require(p["base"]["ref"] == "main" and p["base"]["sha"] == t["base"]
+    require(p["base"]["ref"] == target(branch) and p["base"]["sha"] == t["base"]
             and p["head"]["sha"] == git("rev-parse", "HEAD").decode().strip()
-            and get("git/ref/heads/main")["object"]["sha"] == t["base"], "stale PR")
+            and get("git/ref/heads/" + branch)["object"]["sha"] == t["base"], "stale PR")
     comment = get("issues/comments/" + pin.split(":")[2])
     require(pin == approval(t, tree, pr, comment), "owner pin")
     for number in set(parse(comment["body"]).get("runs", {}).values()):
@@ -179,14 +236,46 @@ def verify(t, tree, pr, pin, get):
                 and run["conclusion"] == "success", "failed or stale run")
 
 
-def baseline(get):
-    assets = get("releases/tags/" + TAG)["assets"]
-    require([a["digest"] for a in assets if a["name"] == "Skolni-partak-0.8.9.4.apk"]
-            == ["sha256:" + APK], "release baseline")
-    print("PASS APK baseline metadata", TAG, APK)
+def baseline(get, row):
+    release = get("releases/tags/" + row["tag"])
+    require(release["tag_name"] == row["tag"] and not release["draft"]
+            and release["target_commitish"] == row["commit"]
+            and get("git/ref/tags/" + row["tag"])["object"]["sha"] == row["commit"],
+            "release source")
+    assets = [a for a in release["assets"] if a["name"] == "Skolni-partak-"+row["version"]+".apk"]
+    require(len(assets) == 1 and assets[0]["id"] == row["asset"]
+            and assets[0]["digest"] == "sha256:" + row["sha256"], "release baseline")
+    print("PASS APK baseline metadata", row["tag"], row["sha256"])
+
+
+def distribution(get, branch, head, tree):
+    require(get("git/ref/heads/" + target(branch))["object"]["sha"] == head, "stale release")
+    prs = [p for p in get("commits/" + head + "/pulls") if p["merge_commit_sha"] == head
+           and p["merged_at"] and p["base"]["ref"] == branch]
+    require(len(prs) == 1, "release requires merged PR")
+    pr = prs[0]
+    source = pr["head"]["sha"]
+    require(get("git/commits/" + source)["tree"]["sha"] == tree, "unreviewed release tree")
+    runs = get("actions/workflows/fers.yml/runs?event=pull_request&head_sha=" + source)["workflow_runs"]
+    matches = [r for r in runs if r["head_sha"] == source and any(
+        p["number"] == pr["number"] and p["base"]["sha"] == pr["base"]["sha"]
+        for p in r["pull_requests"])]
+    require(matches and matches[0]["conclusion"] == "success", "no approved FERS run")
+    jobs = get("actions/runs/" + str(matches[0]["id"]) + "/jobs")["jobs"]
+    for name in ("checks", "fers-gate"):
+        require([j["conclusion"] for j in jobs if j["name"] == name] == ["success"],
+                "missing or skipped " + name)
+    baseline(get, parse(blob("HEAD", APK))[-1])
+    print("PASS release commit", head)
 
 
 if __name__ == "__main__":
+    if sys.argv[1:] == ["release"]:
+        require(os.environ["GITHUB_REPOSITORY"] == REPO and os.environ["GITHUB_REF_TYPE"] == "branch"
+                and os.environ["GITHUB_SHA"] == git("rev-parse","HEAD").decode().strip(), "release context")
+        distribution(api, os.environ["GITHUB_REF_NAME"], os.environ["GITHUB_SHA"],
+                     git("rev-parse","HEAD^{tree}").decode().strip())
+        sys.exit(0)
     mode, base, *args = sys.argv[1:]
     task, tree = stage(base)
     if mode == "proposal":
@@ -195,9 +284,11 @@ if __name__ == "__main__":
     elif mode == "gate":
         require(os.environ["GITHUB_EVENT_NAME"] == "pull_request"
                 and os.environ["GITHUB_REPOSITORY"] == REPO, "CI only")
-        baseline(api)
+        branch = target(os.environ["GITHUB_BASE_REF"])
+        require(api("git/ref/heads/" + branch)["object"]["sha"] == base, "base moved")
+        baseline(api, parse(blob("HEAD", APK))[-1])
         if "routine" not in task:
-            verify(task, tree, int(os.environ["FERS_PR"]), os.environ.get("FERS_APPROVAL", ""), api)
+            verify(task, tree, int(os.environ["FERS_PR"]), os.environ.get("FERS_APPROVAL", ""), api, branch)
         print("HOTOVO — pouze předslučovací kontrola", tree)
     else:
         require(mode == "check", "unknown mode")

@@ -5,7 +5,7 @@ import unittest
 
 f = runpy.run_path("fers/check.py")
 base = f["BASE"]
-paths = f["CORE"] | {"fers/tasks/FERS-1.json"}
+paths = f["CORE"] | {f["APK"], "fers/tasks/FERS-1.json"}
 tree = "a"*40
 
 
@@ -75,8 +75,77 @@ class Regression(unittest.TestCase):
         t["kind"] = "apk"
         self.assertRaises(ValueError, f["approval"], t, tree, 7, self.comment)
 
+    def test_control_integrity(self):
+        for path in f["CORE"]:
+            self.assertRaises(ValueError, f["controls"], tree, {path})
+        self.assertRaises(ValueError, f["controls"], tree, set(), lambda r,p:r)
+        self.assertRaises(ValueError, f["controls"], base, paths, lambda r,p:b"forged")
+        t = dict(self.t, routine=None)
+        self.assertRaises(ValueError, f["validate"], t, base, paths, self.rows, self.rows)
+
+    def test_java_python_shell(self):
+        for path in ("app/tests/BaselineTest.java", "ci/links_tests.py", "tools/test_guard.py",
+                     "weekly/check.sh", "tests/test_reset.sh", "tools/check-source.sh"):
+            t = copy.deepcopy(self.t)
+            t.update(base=tree, kind="apk", paths=[path], fixes={"S04":path})
+            for k in f["DOMAINS"]["apk"]:
+                t["points"][k] = t["points"]["S04"]
+            t["points"]["S04"]["evidence"][path] = "x"
+            f["validate"](t, tree, {path}, self.rows, self.rows)
+            t["paths"] = []
+            self.assertRaises(ValueError, f["validate"], t, tree, set(), self.rows, self.rows)
+        for path in ("Main.java", "build.sh", "tests/readme.md", "test.py.bak", "latest.py"):
+            self.assertFalse(f["regression"](path))
+
+    def test_apk_chain(self):
+        old = f["parse"](f["blob"]("HEAD", f["APK"]))
+        last = old[-1]
+        new = dict(last, version="99.0.0.0", sha256="d"*64, asset=123, tag="next")
+        check = f["versions"]
+        self.assertEqual(check(old, old+[new]), new)
+        for invalid in ([], [new], old+[last], old+[new,new]):
+            self.assertRaises(ValueError, check, old, invalid)
+        for mutation in (dict(version="0.0.0.1"), dict(sha256=last["sha256"]),
+                         dict(asset=last["asset"]), dict(tag="../tag"), dict(commit="x")):
+            self.assertRaises(ValueError, check, old, old+[dict(new, **mutation)])
+
     def test_release(self):
-        self.assertRaises(ValueError, f["baseline"], lambda _:dict(assets=[]))
+        row = f["parse"](f["blob"]("HEAD", f["APK"]))[-1]
+        asset = dict(id=row["asset"], name="Skolni-partak-"+row["version"]+".apk",
+                     digest="sha256:"+row["sha256"])
+        rel = dict(tag_name=row["tag"], draft=False, assets=[asset], target_commitish=row["commit"])
+        get = lambda p: rel if p.startswith("releases/") else dict(object=dict(sha=row["commit"]))
+        f["baseline"](get, row)
+        for change in (dict(draft=True), dict(assets=[]), dict(assets=[asset,asset]),
+                       dict(assets=[dict(asset,digest="wrong")]), dict(target_commitish="main")):
+            self.assertRaises(ValueError, f["baseline"],
+                              lambda p: dict(rel, **change) if p.startswith("releases/") else get(p), row)
+
+    def test_distribution(self):
+        head = "b"*40
+        pr = dict(number=4, merged_at="date", merge_commit_sha=head, base=dict(ref="main",sha=base),
+                  head=dict(sha=tree))
+        run = dict(id=14, head_sha=tree, pull_requests=[pr], conclusion="success")
+        jobs = [dict(name=n, conclusion="success") for n in ("checks", "fers-gate")]
+        replies = {"git/ref/heads/main":dict(object=dict(sha=head)),
+                   f"commits/{head}/pulls":[pr], f"git/commits/{tree}":dict(tree=dict(sha=tree)),
+                   "actions/workflows/fers.yml/runs?event=pull_request&head_sha="+tree:dict(workflow_runs=[run]),
+                   "actions/runs/14/jobs":dict(jobs=jobs)}
+        for branch in ("dev/reset-0894", "content/fyz6", "release/apk", "ci/book-publication-main"):
+            self.assertEqual(f["target"](branch), branch)
+        self.assertRaises(ValueError, f["target"], "untrusted")
+        for state in ("skipped", "failure", "cancelled"):
+            jobs[-1]["conclusion"] = state
+            self.assertRaisesRegex(ValueError, "fers-gate", f["distribution"],
+                                   replies.__getitem__, "main", head, tree)
+        self.assertRaisesRegex(ValueError, "unreviewed", f["distribution"],
+                               replies.__getitem__, "main", head, base)
+        run["conclusion"] = "failure"
+        self.assertRaisesRegex(ValueError, "no approved", f["distribution"],
+                               replies.__getitem__, "main", head, tree)
+        pr["merged_at"] = None
+        self.assertRaisesRegex(ValueError, "merged PR", f["distribution"],
+                               replies.__getitem__, "main", head, tree)
 
 
 if __name__ == "__main__":
