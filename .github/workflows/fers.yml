@@ -1,0 +1,43 @@
+name: FERS 1.0
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+  actions: read
+  pull-requests: read
+  issues: read
+env:
+  BASE: ${{ github.event.pull_request.base.sha }}
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Approved rules and committed evidence
+        run: |
+          git show "$BASE:.github/scripts/check_project_rules.py" > "$RUNNER_TEMP/rules.py"
+          python3 -I "$RUNNER_TEMP/rules.py" compare "$BASE" HEAD
+          python3 -I fers/check.py check "$BASE"
+      - run: python3 -I fers/test.py -v
+      - run: python3 media/test_publication.py
+  gate:
+    name: fers-gate
+    needs: checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Independent review and owner approval
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FERS_PR: ${{ github.event.number }}
+          FERS_APPROVAL: ${{ vars.FERS_APPROVAL }}
+        run: python3 -I fers/check.py gate "$BASE"
