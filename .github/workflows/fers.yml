@@ -9,7 +9,35 @@ permissions:
   issues: read
 env:
   BASE: ${{ github.event.pull_request.base.sha }}
+  FERS_PR: ${{ github.event.number }}
 jobs:
+  preview:
+    name: fers-preflight
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Test original and proposed controls without approval
+        run: |
+          set -euo pipefail
+          if git diff --quiet "$BASE" HEAD -- fers/check.py fers/test.py docs/FERS.md .github/workflows/fers.yml .github/workflows/fers-release.yml; then
+            echo "No FERS maintenance"
+            exit 0
+          fi
+          test "$GITHUB_BASE_REF" = main
+          test "$(git rev-parse origin/main)" = "$BASE"
+          git show "$BASE:.github/scripts/check_project_rules.py" > "$RUNNER_TEMP/rules.py"
+          python3 -I "$RUNNER_TEMP/rules.py" compare "$BASE" HEAD
+          git worktree add --detach "$RUNNER_TEMP/original" "$BASE"
+          (cd "$RUNNER_TEMP/original" && python3 -I fers/test.py)
+          python3 -I fers/check.py preflight "$BASE"
+          python3 -I fers/test.py -v
+          python3 media/test_publication.py
   checks:
     runs-on: ubuntu-latest
     steps:
@@ -22,27 +50,29 @@ jobs:
         run: |
           git show origin/main:.github/scripts/check_project_rules.py > "$RUNNER_TEMP/rules.py"
           python3 -I "$RUNNER_TEMP/rules.py" compare "$BASE" HEAD
-          if [[ "$BASE" != 84655ac8b0bef115409fb568188456a29d86e45b || "$GITHUB_BASE_REF" != main ]]; then
-            git diff --exit-code origin/main HEAD -- fers/check.py fers/test.py docs/FERS.md .github/workflows/fers.yml .github/workflows/fers-release.yml
-            git diff --exit-code origin/main "$BASE" -- fers/check.py fers/test.py docs/FERS.md .github/workflows/fers.yml .github/workflows/fers-release.yml
-            python3 -I "$RUNNER_TEMP/rules.py" compare origin/main HEAD
-            git show origin/main:fers/check.py > "$RUNNER_TEMP/trusted.py"
+          git diff --exit-code origin/main "$BASE" -- fers/check.py fers/test.py docs/FERS.md .github/workflows/fers.yml .github/workflows/fers-release.yml
+          python3 -I "$RUNNER_TEMP/rules.py" compare origin/main HEAD
+          git show origin/main:fers/check.py > "$RUNNER_TEMP/trusted.py"
+          if git diff --quiet origin/main HEAD -- fers/check.py fers/test.py docs/FERS.md .github/workflows/fers.yml .github/workflows/fers-release.yml; then
             python3 -I "$RUNNER_TEMP/trusted.py" check "$BASE"
+            python3 -I fers/test.py -v
+            python3 media/test_publication.py
           else
-            python3 -I fers/check.py check "$BASE"
+            test "$GITHUB_BASE_REF" = main
+            test "$(git rev-parse origin/main)" = "$BASE"
+            python3 -I "$RUNNER_TEMP/trusted.py" preflight "$BASE"
           fi
-      - run: python3 -I fers/test.py -v
-      - run: python3 media/test_publication.py
   gate:
     name: fers-gate
-    needs: checks
+    needs: [checks, preview]
     if: always()
     runs-on: ubuntu-latest
     steps:
       - name: Reject failed or skipped checks
         env:
+          PREVIEW: ${{ needs.preview.result }}
           RESULT: ${{ needs.checks.result }}
-        run: test "$RESULT" = success
+        run: test "$RESULT" = success && test "$PREVIEW" = success
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.head.sha }}
@@ -51,12 +81,7 @@ jobs:
       - name: Independent review and owner approval
         env:
           GH_TOKEN: ${{ github.token }}
-          FERS_PR: ${{ github.event.number }}
           FERS_APPROVAL: ${{ vars.FERS_APPROVAL }}
         run: |
-          if [[ "$BASE" == 84655ac8b0bef115409fb568188456a29d86e45b && "$GITHUB_BASE_REF" == main ]]; then
-            python3 -I fers/check.py gate "$BASE"
-          else
-            git show origin/main:fers/check.py > "$RUNNER_TEMP/trusted.py"
-            python3 -I "$RUNNER_TEMP/trusted.py" gate "$BASE"
-          fi
+          git show origin/main:fers/check.py > "$RUNNER_TEMP/trusted.py"
+          python3 -I "$RUNNER_TEMP/trusted.py" gate "$BASE"

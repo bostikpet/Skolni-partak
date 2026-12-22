@@ -29,3 +29,42 @@ Před vynucením vlastník ověří práva k proměnné a přidá fers-gate mezi
 PR do main, dev/**, content/**, release/**, apk/**, books/**, ci/**, fix/** a test/** vyžadují aktuální základ. Po push ověřuje fers-release přesný sloučený strom, stav větve, PR a úspěšné jobs checks i fers-gate. Pro skutečnou distribuci připoj ve vydávacím workflow samostatný job s uses: ./.github/workflows/fers-release.yml a čtením contents, actions a pull-requests. Každý podpis, upload či publikace musí mít tento job v needs a vyžadovat úspěch společně se všemi původními kontrolami. Žádné always() u distribuce. Push kontrola sama nezastaví paralelní workflow. Staré větve bez těchto kontrol a původní samostatné distribuční postupy nepoužívej. Zapojení do chráněného book-upgrades.yml vyžaduje samostatné schválení vlastníkem. Před aktivací nevydávej přes nechráněné cesty.
 
 Po ověřeném vydání přidej v samostatném APK úkolu právě jeden řádek do fers/apk.json a důkaz do HANDOVER. Ponech starší záznamy. Vlož vyšší čtyřdílnou verzi, nový tag ukazující přímo na zdrojový commit, jeho úplný SHA, nové číselné ID assetu a jeho SHA-256. Do bodu APK přidej otisk registru. Kontrola ověří zveřejněnou verzi, přesné jméno souboru, shodu tagu, commitu, ID a digestu s GitHubem. Při nedostupnosti zdroje, přesunu značky či nesouladu zastav. Vyžaduj samostatné důkazy pro vyšší versionCode, podpis a aktualizaci s daty podle AGENTS. Odkaz na nejnovější stabilní vydání může ukazovat na jinou verzi.
+
+## Návrh opravy ověření po squash merge
+
+Při úspěchu gate uloží do anotace vlastní úlohy jediný záznam FERS-v1. Ověření čte GitHub Checks pouze pro ID úlohy z konkrétního pokusu. Záznam obsahuje repozitář, PR, cílovou větev, základ, zdroj, strom, běh, pokus a odkaz na audit s jeho SHA-256 (u povolené rutiny označení routine). Oprávnění checks: read a issues: read musí předat také volající workflow. Bez dostupných důkazů se distribuce zastaví. Uchovej výsledky v době platnosti záznamů Actions. Prázdné pole pull_requests je přípustné pouze při úplné shodě nezávisle ověřovaných údajů. Rozpor se nikdy neignoruje. Starší úspěch nenahrazuje novější selhání.
+
+### Historický doklad PR 4
+
+[Schválený pokus 50925026627/2](https://github.com/bostikpet/Skolni-partak/actions/runs/50925026627/attempts/2) proběhl před zavedením anotací. [checks](https://github.com/bostikpet/Skolni-partak/actions/runs/50925026627/job/157213600987) i [fers-gate](https://github.com/bostikpet/Skolni-partak/actions/runs/50925026627/job/157213598556) uspěly. V původním logu gate se shodují BASE, FERS_PR, strom v HOTOVO i otisk [komentáře Ferdy](https://github.com/bostikpet/Skolni-partak/pull/4#issuecomment-7930624366) s přepočtem SHA-256 přesného UTF-8 těla bez přidaného konce řádku.
+
+| Údaj | Ověřená hodnota |
+|---|---|
+| Základ a rodič squash commitu | 84655ac8b0bef115409fb568188456a29d86e45b |
+| Zdroj | 9d08f044587eace006c2b755b823c01389e6cdb8 |
+| Squash | fe2f45816d6ab70a20b70aaf4a786aa1fd6fc641 |
+| Společný strom | b5e6ea54396fa9f9b4c103409ac6937ad92e8237 |
+| SHA-256 komentáře | 268b87c8f4f11a33c28686b529fad2aa1b81c2318d97eb9aa5a034cc490e9fdf |
+
+Tento doklad nezakládá výjimku pro publikaci. [Původní běh po sloučení](https://github.com/bostikpet/Skolni-partak/actions/runs/50929202064) zůstává neúspěšný. Test Squash používá historická metadata a simulovaný nový záznam. Spusť python3 -I fers/test.py -v. Pro end-to-end ověření je po schválení údržby nutný nový auditovaný PR, kontrola skutečné anotace a squash se shodným stromem bez publikace.
+
+### Údržba
+
+Tento návrh ponechává zákaz změn CORE i srovnání s origin/main. Běžný PR proto očekávaně narazí na ochranu. Vlastník musí nejprve samostatně schválit a zajistit důvěryhodný postup údržby mimo měněnou větev s pevnou množinou cest, kontrolou původních pravidel, testy staré i navržené verze, auditem Ferdou a vlastním souhlasem vázaným na přesný strom. Při změně stromu audit zopakuj. Do té doby neslučovat a neuvolňovat ochrany.
+
+## Řízená údržba FERS – návrh v PR 5
+
+Předchozí doklad PR 4 neopravňuje k údržbě. Návrh nerozšiřuje oprávnění běžných úkolů ani rutiny. Původní main na fe2f458 údržbu nepodporuje a nadále odmítne změny CORE. Instalaci musí samostatně vyřešit vlastník podle PROJECT_RULES_PROTECTION s nezávislou kontrolou mimo měněný strom. Neaktivuj žádnou výjimku podle názvu větve či čísla PR. Nepředpokládej, že navržený workflow v PR je sám důvěryhodný. Před aktivací vyžaduj externě chráněný workflow nebo vynucenou nezávislou ochranu změn workflow, project-rules-guard i fers-gate a omezení zápisu proměnných na vlastníka. Bez těchto předpokladů neslučuj.
+
+1. Pouze do main ze stejného repozitáře. Úkol s kind controls a maintenance true vyjmenuje v paths přesně seřazené cesty změn. Přípustné jsou výhradně existující běžné soubory CORE z důvěryhodného základu a jediný nový záznam fers/tasks/ID.json. Žádné mazání, změny režimu, historie, APK, učiva, pravidel projektu ani routine.
+2. Samostatný job fers-preflight s oprávněním číst obsah ověřuje původní pravidla, původní testy, návrh, regresní testy a ochranu publikace. Nežádá souhlas, nemá přístup k zápisu a nevydává HOTOVO. Předává JSON s repository, branch, pr, base, tree a paths. Prověř nezávisle diff a výstup proti git rev-parse 'HEAD^{tree}' a git diff --no-renames --name-only BASE HEAD. Návrh může vykonat předběžné testy, nikdy nesmí sám autorizovat změnu.
+3. Ferda nezávisle posoudí zadání, diff, testy a všechny body. Úplný JSON s polem auditor nastaveným na Ferda musí obsahovat i přesný objekt maintenance z předchozího kroku. Účet bostikpet vloží nezměněný výstup do Conversation jako nový komentář. Needituj jej. GitHub dokládá účet vkladatele. Nezávislost a pravost posudku ověří vlastník porovnáním s originálem od Ferdy mimo GitHub.
+4. Vlastník po vlastním přezkoumání použije důvěryhodný skript z origin/main a postup proposal popsaný výše. Výhradně vlastník mimo agenta nastaví FERS_APPROVAL. Tento samostatný krok váže strom, PR, ID a SHA-256 celého komentáře včetně seznamu cest a základu. Samotné vložení komentáře žádný souhlas neuděluje. Změna stromu, základu, rozsahu nebo posudku vyžaduje nový audit i souhlas.
+5. Spusť znovu všechny úlohy. Brána znovu ověří aktuální základ, revizi PR a obě úspěšné kontroly. Po použití vlastník odstraní jednorázovou hodnotu. Po sloučení ověř i fers-release. Nejde o povolení k vydání.
+
+### Jednorázová instalace – návrh pro vlastníka
+
+- Na fe2f458 původní kontrola zakazuje změnu CORE ještě před čtením souhlasu. Běžné proposal ani opakování běhu na tomto základu instalaci neumožní. Nepřidávej výjimku podle čísla PR ani nenahrazuj neúspěšný stav zeleným.
+- Vlastník nejprve ověří původní project-rules-guard, fers-preflight, diff a otisky. Ferda zvlášť posoudí i kód, který má kontrolovat instalaci. Vlastník mimo návrh připne ověřenou kopii kontrolního skriptu podle SHA-256. Nad čistým checkoutem přesné revize bez práv zápisu ověří původní i nové testy a porovná původní audit s komentářem. Pro jednorázové proposal použije tuto samostatně prověřenou kopii. Souhlas nastaví až po ověření celé vazby.
+- Před instalací musí důvěryhodná kontrola spravovaná vlastníkem mimo PR ověřit stejnou vazbu včetně samostatného souhlasu a aktuálního HEAD. Zachovej všechny dosavadní požadované kontroly, pravidla větve, revize a otisky. Pokud instalaci nelze provést při jejich splnění, zastav. Tento postup sám neodstraňuje blokaci původního skriptu. Žádné vypínání, přeskakování ani slučování proti pravidlům.
+- Po případné schválené instalaci porovnej výsledný strom a rodiče, ověř fers-release a zamítnutí údržby bez souhlasu. Zruš jednorázový souhlas. Další kontroly musí používat již schválený main.
