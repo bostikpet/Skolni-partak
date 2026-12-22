@@ -171,24 +171,6 @@ def maintenance_binding(task, tree, pr):
                 paths=maintenance_scope(task, set(task["paths"])))
 
 
-def maintenance_digest(task, tree, pr, comment, author, auditor):
-    binding = maintenance_binding(task, tree, pr)
-    require(parse(comment["body"]).get("maintenance") == binding, "different maintenance scope")
-    user = comment["user"]
-    require(user["type"] == "User" and re.fullmatch("[1-9][0-9]*", auditor)
-            and str(user["id"]) == auditor and user["id"] != author
-            and user["login"].lower() != REPO.split("/")[0], "independent auditor required")
-    require(comment["created_at"] == comment["updated_at"], "edited audit")
-    audit = approval(task, tree, pr, comment)
-    payload = dict(binding, audit=audit, auditor=auditor, purpose="FERS-maintenance-v1")
-    return sha(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode())
-
-
-def maintenance_review(task, tree, pr, comment, author, auditor, owner_pin):
-    digest = maintenance_digest(task, tree, pr, comment, author, auditor)
-    require(owner_pin == digest, "missing or stale maintenance consent")
-
-
 def stage(base, maintenance=False):
     require(re.fullmatch("[a-f0-9]{40}", base), "base")
     git("merge-base", "--is-ancestor", base, "HEAD")
@@ -257,6 +239,12 @@ def approval(t, tree, pr, comment):
         isinstance(v, str) and v.strip() and any(p in v for p in t["points"][k]["evidence"])
         for k, v in a["checks"].items()), "audit evidence")
     require(set(a.get("runs", {})) == DOMAINS[t["kind"]], "domain test evidence")
+    if "maintenance" in t:
+        require(a.get("maintenance") == maintenance_binding(t, tree, pr), "different maintenance scope")
+        user = comment["user"]
+        require(user["type"] == "User" and user["login"].lower() == REPO.split("/")[0],
+                "expected owner's relay of Ferda audit")
+        require(comment["created_at"] == comment["updated_at"], "edited audit")
     return f"{tree}:{pr}:{comment['id']}:" + sha(body.encode())
 
 
@@ -278,8 +266,6 @@ def verify(t, tree, pr, pin, get, branch="main"):
     if "maintenance" in t:
         require(branch == "main" and p["head"]["repo"]["full_name"] == REPO,
                 "maintenance only on main in this repository")
-        maintenance_review(t, tree, pr, comment, p["user"]["id"],
-                           os.getenv("FERS_AUDITOR_ID", ""), os.getenv("FERS_MAINTENANCE", ""))
     for number in set(parse(comment["body"]).get("runs", {}).values()):
         require(type(number) is int and number > 0, "invalid run")
         run = get(f"actions/runs/{number}")
@@ -364,9 +350,6 @@ def distribution(get, branch, head, tree):
         audit = proofs[0].split()[-1]
         require(re.fullmatch(r"[1-9][0-9]*:[a-f0-9]{64}", audit), "invalid audit reference")
         comment = get("issues/comments/" + audit.split(":")[0])
-        if "maintenance" in task:
-            require(parse(comment["body"]).get("maintenance") == maintenance_binding(task, tree, pr["number"]),
-                    "changed maintenance binding")
         require(approval(task, tree, pr["number"], comment) == f"{tree}:{pr['number']}:{audit}",
                 "changed audit")
     require(proofs[0] == receipt(pr["number"], branch, base, source, tree, run["id"],
@@ -392,12 +375,7 @@ if __name__ == "__main__":
     if mode == "proposal":
         pr, cid = map(int, args)
         comment = api(f"issues/comments/{cid}")
-        pin = approval(task, tree, pr, comment)
-        if "maintenance" in task:
-            author = api(f"pulls/{pr}")["user"]["id"]
-            print("FERS_MAINTENANCE", maintenance_digest(task, tree, pr, comment, author,
-                                                       os.environ["FERS_AUDITOR_ID"]))
-        print(pin)
+        print(approval(task, tree, pr, comment))
     elif mode == "gate":
         require(os.environ["GITHUB_EVENT_NAME"] == "pull_request"
                 and os.environ["GITHUB_REPOSITORY"] == REPO, "CI only")

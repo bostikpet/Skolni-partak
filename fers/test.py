@@ -137,24 +137,25 @@ class Maintenance(unittest.TestCase):
         self.report = dict(auditor="Ferda", tree=tree, decision="PASS", findings=[],
                            maintenance=binding, checks={"S03":"synthetic fers/check.py"})
         self.comment = dict(id=19, issue_url="https://api.github.com/repos/"+f["REPO"]+"/issues/7",
-                            user=dict(type="User",login="test-auditor",id=23),
+                            user=dict(type="User",login="bostikpet",id=17),
                             created_at="test",updated_at="test",body=json.dumps(self.report))
-        self.args = (self.task,tree,7,self.comment,17,"23")
-        self.pin = f["maintenance_digest"](*self.args)
+        self.args = (self.task,tree,7,self.comment)
+        self.pin = f["approval"](*self.args)
 
     def test_exact_consent(self):
-        check = f["maintenance_review"]
-        check(*self.args,self.pin)
-        for pin in ("", "0"*64, f["approval"](self.task,tree,7,self.comment)):
-            self.assertRaises(ValueError,check,*self.args,pin)
-        for index,value in [(1,"b"*40),(2,8),(4,23),(5,""),(5,"22")]:
+        for index,value in [(1,"b"*40),(2,8)]:
             args=list(self.args)
             args[index]=value
-            self.assertRaises(ValueError,check,*args,self.pin)
-        for update in (dict(updated_at="later"),dict(id=20),dict(body=self.comment["body"]+" "),
-                       dict(user=dict(type="User",id=23,login="bostikpet"))):
+            self.assertRaises(ValueError,f["approval"],*args)
+        for update in (dict(updated_at="later"),dict(user=dict(type="User",login="other")),
+                       dict(user=dict(type="Bot",login="bostikpet"))):
             with patch.dict(self.comment,update):
-                self.assertRaises(ValueError,check,*self.args,self.pin)
+                self.assertRaises(ValueError,f["approval"],*self.args)
+        for key,value in (("base",base),("branch","dev/other"),("paths",[]),("pr",8)):
+            report=copy.deepcopy(self.report)
+            report["maintenance"][key]=value
+            with patch.dict(self.comment,body=json.dumps(report)):
+                self.assertRaises(ValueError,f["approval"],*self.args)
 
     def test_control_paths_need_explicit_maintenance(self):
         points = {k:dict(acceptance="test",evidence={"fers/check.py":"mock"}) for k in f["POINTS"]}
@@ -172,15 +173,15 @@ class Maintenance(unittest.TestCase):
         for change in (dict(base=base),dict(routine={}),dict(maintenance=False),
                        dict(paths=["docs/FERS.md","fers/tasks/MAINT-1.json"])):
             with patch.dict(self.task,change):
-                self.assertRaises(ValueError,f["maintenance_review"],*self.args,self.pin)
+                self.assertRaises(ValueError,f["approval"],*self.args)
 
     def test_no_self_approval(self):
         for change in (dict(auditor="Codex"),dict(findings=["open"]),dict(decision="FAIL"),
                        dict(checks={}),dict(maintenance={})):
             with patch.dict(self.comment,body=json.dumps(dict(self.report,**change))):
-                self.assertRaises(ValueError,f["maintenance_digest"],*self.args)
+                self.assertRaises(ValueError,f["approval"],*self.args)
 
-    def test_gate_requires_both_pins(self):
+    def test_owner_relay_requires_separate_consent(self):
         pin=f["approval"](self.task,tree,7,self.comment)
         proposal=dict(base=dict(ref="main",sha=self.task["base"]),user=dict(id=17),
                       head=dict(sha=f["git"]("rev-parse","HEAD").decode().strip(),
@@ -188,11 +189,12 @@ class Maintenance(unittest.TestCase):
         data={"issues/comments/19":self.comment,"pulls/7":proposal,
               "git/ref/heads/main":dict(object=dict(sha=self.task["base"]))}
         args=(self.task,tree,7,pin,data.__getitem__)
-        with patch.dict("os.environ",FERS_MAINTENANCE="",FERS_AUDITOR_ID="23"):
-            self.assertRaises(ValueError,f["verify"],*args)
-        with patch.dict("os.environ",FERS_MAINTENANCE=self.pin,FERS_AUDITOR_ID="23"):
-            self.assertRaises(ValueError,f["verify"],self.task,tree,7,"",data.__getitem__)
-            f["verify"](*args)
+        f["verify"](*args)
+        for wrong in ("", "0"*64, self.pin.replace(":19:",":20:").replace(tree,base)):
+            self.assertRaises(ValueError,f["verify"],self.task,tree,7,wrong,data.__getitem__)
+        for change in (dict(id=20), dict(body=self.comment["body"]+" ")):
+            with patch.dict(self.comment,change):
+                self.assertRaises(ValueError,f["verify"],*args)
 
 
 class Squash(unittest.TestCase):

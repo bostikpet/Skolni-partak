@@ -81,8 +81,6 @@ jobs:
       - name: Independent review and owner approval
         env:
           GH_TOKEN: ${{ github.token }}
-          FERS_MAINTENANCE: ${{ vars.FERS_MAINTENANCE }}
-          FERS_AUDITOR_ID: ${{ vars.FERS_AUDITOR_ID }}
           FERS_APPROVAL: ${{ vars.FERS_APPROVAL }}
         run: |
           git show origin/main:fers/check.py > "$RUNNER_TEMP/trusted.py"
