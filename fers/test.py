@@ -128,6 +128,73 @@ class Regression(unittest.TestCase):
         self.assertRaises(ValueError, f["target"], "untrusted")
 
 
+class Maintenance(unittest.TestCase):
+    def setUp(self):
+        self.task = dict(id="MAINT-1", base="c"*40, maintenance=True, kind="controls",
+                         paths=["fers/check.py","fers/tasks/MAINT-1.json"],
+                         points={"S03":dict(evidence={"fers/check.py":"mock"})})
+        binding = f["maintenance_binding"](self.task,tree,7)
+        self.report = dict(auditor="Ferda", tree=tree, decision="PASS", findings=[],
+                           maintenance=binding, checks={"S03":"synthetic fers/check.py"})
+        self.comment = dict(id=19, issue_url="https://api.github.com/repos/"+f["REPO"]+"/issues/7",
+                            user=dict(type="User",login="test-auditor",id=23),
+                            created_at="test",updated_at="test",body=json.dumps(self.report))
+        self.args = (self.task,tree,7,self.comment,17,"23")
+        self.pin = f["maintenance_digest"](*self.args)
+
+    def test_exact_consent(self):
+        check = f["maintenance_review"]
+        check(*self.args,self.pin)
+        for pin in ("", "0"*64, f["approval"](self.task,tree,7,self.comment)):
+            self.assertRaises(ValueError,check,*self.args,pin)
+        for index,value in [(1,"b"*40),(2,8),(4,23),(5,""),(5,"22")]:
+            args=list(self.args)
+            args[index]=value
+            self.assertRaises(ValueError,check,*args,self.pin)
+        for update in (dict(updated_at="later"),dict(id=20),dict(body=self.comment["body"]+" "),
+                       dict(user=dict(type="User",id=23,login="bostikpet"))):
+            with patch.dict(self.comment,update):
+                self.assertRaises(ValueError,check,*self.args,self.pin)
+
+    def test_control_paths_need_explicit_maintenance(self):
+        points = {k:dict(acceptance="test",evidence={"fers/check.py":"mock"}) for k in f["POINTS"]}
+        task = dict(self.task, owner="test", request="test", fixes={}, points=points)
+        paths = set(task["paths"])
+        f["validate"](task, task["base"], paths, {}, {})
+        del task["maintenance"]
+        self.assertRaises(ValueError,f["validate"],task,task["base"],paths,{},{})
+
+    def test_invalid_scope(self):
+        for path in ["AGENTS.md","media/released.json","fers/apk.json","student/Reset.inc",
+                     "fers/tasks/FERS-1.json",".github/workflows/book-upgrades.yml"]:
+            paths = set(self.task["paths"]) | {path}
+            self.assertRaises(ValueError,f["maintenance_scope"],dict(self.task,paths=sorted(paths)),paths)
+        for change in (dict(base=base),dict(routine={}),dict(maintenance=False),
+                       dict(paths=["docs/FERS.md","fers/tasks/MAINT-1.json"])):
+            with patch.dict(self.task,change):
+                self.assertRaises(ValueError,f["maintenance_review"],*self.args,self.pin)
+
+    def test_no_self_approval(self):
+        for change in (dict(auditor="Codex"),dict(findings=["open"]),dict(decision="FAIL"),
+                       dict(checks={}),dict(maintenance={})):
+            with patch.dict(self.comment,body=json.dumps(dict(self.report,**change))):
+                self.assertRaises(ValueError,f["maintenance_digest"],*self.args)
+
+    def test_gate_requires_both_pins(self):
+        pin=f["approval"](self.task,tree,7,self.comment)
+        proposal=dict(base=dict(ref="main",sha=self.task["base"]),user=dict(id=17),
+                      head=dict(sha=f["git"]("rev-parse","HEAD").decode().strip(),
+                                repo=dict(full_name=f["REPO"])))
+        data={"issues/comments/19":self.comment,"pulls/7":proposal,
+              "git/ref/heads/main":dict(object=dict(sha=self.task["base"]))}
+        args=(self.task,tree,7,pin,data.__getitem__)
+        with patch.dict("os.environ",FERS_MAINTENANCE="",FERS_AUDITOR_ID="23"):
+            self.assertRaises(ValueError,f["verify"],*args)
+        with patch.dict("os.environ",FERS_MAINTENANCE=self.pin,FERS_AUDITOR_ID="23"):
+            self.assertRaises(ValueError,f["verify"],self.task,tree,7,"",data.__getitem__)
+            f["verify"](*args)
+
+
 class Squash(unittest.TestCase):
     # Public metadata from PR 4. Only the new receipt is simulated.
     head = "fe2f45816d6ab70a20b70aaf4a786aa1fd6fc641"

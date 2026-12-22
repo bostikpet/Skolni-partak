@@ -132,8 +132,11 @@ def validate(t, base, paths, before, after):
     require(len(paths) == len(t["paths"]) and set(t["paths"]) == paths, "changed paths")
     require(before.keys() <= after.keys(), "removed requirement")
     changed = {k for k in after if after[k] != before.get(k)}
-    require(base == BASE or not any(p.startswith("fers/") and p != APK
-            and not p.startswith("fers/tasks/") for p in paths), "FERS guard")
+    if "maintenance" in t:
+        maintenance_scope(t, paths)
+    else:
+        require(base == BASE or not any(p.startswith("fers/") and p != APK
+                and not p.startswith("fers/tasks/") for p in paths), "FERS guard")
     require(isinstance(t["fixes"], dict), "regressions")
     for key, path in t["fixes"].items():
         require(key in t["points"] and path in t["points"][key]["evidence"]
@@ -153,15 +156,58 @@ def validate(t, base, paths, before, after):
                 and paths == CORE | {APK, "fers/tasks/FERS-1.json"}, "bootstrap boundary")
 
 
-def stage(base):
+def maintenance_scope(task, paths):
+    record = "fers/tasks/" + task["id"] + ".json"
+    require(task["kind"] == "controls" and task.get("maintenance") is True
+            and "routine" not in task and task["base"] != BASE
+            and re.fullmatch(r"[A-Z][A-Z0-9-]+", task["id"]), "invalid maintenance")
+    require(record in paths and paths & CORE and paths <= CORE | {record}
+            and task["paths"] == sorted(paths), "maintenance scope")
+    return sorted(paths)
+
+
+def maintenance_binding(task, tree, pr):
+    return dict(repository=REPO, branch="main", pr=pr, base=task["base"], tree=tree,
+                paths=maintenance_scope(task, set(task["paths"])))
+
+
+def maintenance_digest(task, tree, pr, comment, author, auditor):
+    binding = maintenance_binding(task, tree, pr)
+    require(parse(comment["body"]).get("maintenance") == binding, "different maintenance scope")
+    user = comment["user"]
+    require(user["type"] == "User" and re.fullmatch("[1-9][0-9]*", auditor)
+            and str(user["id"]) == auditor and user["id"] != author
+            and user["login"].lower() != REPO.split("/")[0], "independent auditor required")
+    require(comment["created_at"] == comment["updated_at"], "edited audit")
+    audit = approval(task, tree, pr, comment)
+    payload = dict(binding, audit=audit, auditor=auditor, purpose="FERS-maintenance-v1")
+    return sha(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode())
+
+
+def maintenance_review(task, tree, pr, comment, author, auditor, owner_pin):
+    digest = maintenance_digest(task, tree, pr, comment, author, auditor)
+    require(owner_pin == digest, "missing or stale maintenance consent")
+
+
+def stage(base, maintenance=False):
     require(re.fullmatch("[a-f0-9]{40}", base), "base")
     git("merge-base", "--is-ancestor", base, "HEAD")
     paths = set(git("diff", "--no-renames", "--name-only", "-z", base, "HEAD").decode().split("\0")[:-1])
-    controls(base, paths)
     tasks = [p for p in paths if p.startswith("fers/tasks/")]
     require(len(tasks) == 1 and not git("ls-tree", base, "--", tasks[0]), "one new task")
     t = parse(blob("HEAD", tasks[0]))
     require(tasks[0] == "fers/tasks/" + t["id"] + ".json", "task identity")
+    if maintenance and "maintenance" in t:
+        maintenance_scope(t, paths)
+        for path in paths:
+            require(git("ls-tree", "HEAD", "--", path).startswith(b"100644 blob "),
+                    "maintenance requires regular files")
+            if path in CORE:
+                require(git("ls-tree", base, "--", path).startswith(b"100644 blob "),
+                        "missing trusted control")
+    else:
+        controls(base, paths)
+        require("maintenance" not in t, "maintenance not enabled")
     old, new = [register(blob(r, ROAD)) for r in (base, "HEAD")]
     validate(t, base, paths, old, new)
     if "routine" in t:
@@ -229,6 +275,11 @@ def verify(t, tree, pr, pin, get, branch="main"):
             and get("git/ref/heads/" + branch)["object"]["sha"] == t["base"], "stale PR")
     comment = get("issues/comments/" + pin.split(":")[2])
     require(pin == approval(t, tree, pr, comment), "owner pin")
+    if "maintenance" in t:
+        require(branch == "main" and p["head"]["repo"]["full_name"] == REPO,
+                "maintenance only on main in this repository")
+        maintenance_review(t, tree, pr, comment, p["user"]["id"],
+                           os.getenv("FERS_AUDITOR_ID", ""), os.getenv("FERS_MAINTENANCE", ""))
     for number in set(parse(comment["body"]).get("runs", {}).values()):
         require(type(number) is int and number > 0, "invalid run")
         run = get(f"actions/runs/{number}")
@@ -279,7 +330,10 @@ def reviewed_run(get, branch, head, tree):
     jobs = result["jobs"]
     require(len(jobs) == result["total_count"], "incomplete jobs")
     checked = {}
-    for name in ("checks", "fers-gate"):
+    names = ["checks", "fers-gate"]
+    if any(j["name"] == "fers-preflight" for j in jobs):
+        names.append("fers-preflight")
+    for name in names:
         matches = [j for j in jobs if j["name"] == name]
         require(len(matches) == 1, "missing or duplicate " + name)
         job = matches[0]
@@ -302,11 +356,17 @@ def distribution(get, branch, head, tree):
     require(len(tasks) == 1, "ambiguous task")
     task = parse(blob(head, tasks[0]))
     require(task["base"] == base, "wrong task base")
+    if "maintenance" in task:
+        require("fers-preflight" in jobs and branch == "main" and "routine" not in task,
+                "missing maintenance preflight")
     audit = "routine"
     if "routine" not in task:
         audit = proofs[0].split()[-1]
         require(re.fullmatch(r"[1-9][0-9]*:[a-f0-9]{64}", audit), "invalid audit reference")
         comment = get("issues/comments/" + audit.split(":")[0])
+        if "maintenance" in task:
+            require(parse(comment["body"]).get("maintenance") == maintenance_binding(task, tree, pr["number"]),
+                    "changed maintenance binding")
         require(approval(task, tree, pr["number"], comment) == f"{tree}:{pr['number']}:{audit}",
                 "changed audit")
     require(proofs[0] == receipt(pr["number"], branch, base, source, tree, run["id"],
@@ -323,10 +383,21 @@ if __name__ == "__main__":
                      git("rev-parse","HEAD^{tree}").decode().strip())
         sys.exit(0)
     mode, base, *args = sys.argv[1:]
-    task, tree = stage(base)
+    task, tree = stage(base, maintenance=mode in ("preflight", "gate", "proposal"))
+    if mode == "preflight":
+        if "maintenance" in task:
+            print(json.dumps(maintenance_binding(task, tree, int(os.environ["FERS_PR"])), sort_keys=True))
+        print("PREVIEW ONLY — no authority to merge")
+        sys.exit(0)
     if mode == "proposal":
         pr, cid = map(int, args)
-        print(approval(task, tree, pr, api(f"issues/comments/{cid}")))
+        comment = api(f"issues/comments/{cid}")
+        pin = approval(task, tree, pr, comment)
+        if "maintenance" in task:
+            author = api(f"pulls/{pr}")["user"]["id"]
+            print("FERS_MAINTENANCE", maintenance_digest(task, tree, pr, comment, author,
+                                                       os.environ["FERS_AUDITOR_ID"]))
+        print(pin)
     elif mode == "gate":
         require(os.environ["GITHUB_EVENT_NAME"] == "pull_request"
                 and os.environ["GITHUB_REPOSITORY"] == REPO, "CI only")
