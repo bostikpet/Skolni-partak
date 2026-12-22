@@ -69,3 +69,7 @@ Otevři tento adresář. Pokud už dokumentace byla začleněna, čti ji z aktu�
 Porovnej `git diff --name-status 6a483e2...origin/docs/handover-0882` a `git diff --check 6a483e2...origin/docs/handover-0882`. Očekávají se pouze markdownové dokumenty. Ověř tag a veřejný otisk z TESTING. Při předání další směně zaznamenej SHA práce, stav vzdálené větve, nevydané soubory, testované zařízení a přesné zbývající kroky. Nepotřebuješ původní chat ani přístup k osobnímu účtu vývojáře.
 
 Podkladem byla dostupná vývojová konverzace se snímky telefonu a výsledky auditů, strom projektu, historie Git, GitHub Actions a Releases. Další soukromé chaty, neuložené editory mimo pracovní kopii, jiné počítače a aktuální obsah telefonu nebyly dostupné. Dokumentace nemá nahrazovat originální soukromá data. Soubory z minulých chatů se do nového prostředí nepřenášejí automaticky.
+
+## Pilot FERS po opravě z PR #5
+
+[FERS-PILOT](../fers/tasks/FERS-PILOT.json) vyžaduje nezávislý audit Ferdou a samostatný souhlas vlastníka. Po schváleném squash merge ověř shodu stromu a výsledek `fers-release`. Pilot nic nevydává.
