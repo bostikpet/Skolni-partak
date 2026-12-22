@@ -248,23 +248,69 @@ def baseline(get, row):
     print("PASS APK baseline metadata", row["tag"], row["sha256"])
 
 
-def distribution(get, branch, head, tree):
-    require(get("git/ref/heads/" + target(branch))["object"]["sha"] == head, "stale release")
+def receipt(pr, branch, base, source, tree, run, attempt, audit):
+    return "FERS-v1 " + " ".join(map(str, (REPO, pr, branch, base, source, tree, run, attempt, audit)))
+
+
+def reviewed_run(get, branch, head, tree):
     prs = [p for p in get("commits/" + head + "/pulls") if p["merge_commit_sha"] == head
            and p["merged_at"] and p["base"]["ref"] == branch]
     require(len(prs) == 1, "release requires merged PR")
     pr = prs[0]
-    source = pr["head"]["sha"]
-    require(get("git/commits/" + source)["tree"]["sha"] == tree, "unreviewed release tree")
-    runs = get("actions/workflows/fers.yml/runs?event=pull_request&head_sha=" + source)["workflow_runs"]
-    matches = [r for r in runs if r["head_sha"] == source and any(
-        p["number"] == pr["number"] and p["base"]["sha"] == pr["base"]["sha"]
-        for p in r["pull_requests"])]
-    require(matches and matches[0]["conclusion"] == "success", "no approved FERS run")
-    jobs = get("actions/runs/" + str(matches[0]["id"]) + "/jobs")["jobs"]
+    source, base = pr["head"]["sha"], pr["base"]["sha"]
+    merged = get("git/commits/" + head)
+    require(merged["tree"]["sha"] == tree == get("git/commits/" + source)["tree"]["sha"],
+            "unreviewed release tree")
+    require(merged["parents"][0]["sha"] == base, "wrong merge base")
+    listing = get("actions/workflows/fers.yml/runs?event=pull_request&head_sha=" + source)
+    runs = listing["workflow_runs"]
+    require(len(runs) == listing["total_count"] and runs, "incomplete run history")
+    # Never select an older green run after a newer failure or an ambiguous association.
+    run = max(runs, key=lambda r: r["id"])
+    require(run["head_sha"] == source and run["head_branch"] == pr["head"]["ref"]
+            and run["repository"]["full_name"] == run["head_repository"]["full_name"] == REPO
+            and run["event"] == "pull_request" and run["path"] == ".github/workflows/fers.yml"
+            and run["status"] == "completed" and run["conclusion"] == "success"
+            and run["updated_at"] <= pr["merged_at"], "no approved FERS run")
+    links = run["pull_requests"]
+    require(links == [] or (len(links) == 1 and links[0]["number"] == pr["number"]
+            and links[0]["base"]["sha"] == base), "conflicting PR link")
+    result = get(f"actions/runs/{run['id']}/attempts/{run['run_attempt']}/jobs")
+    jobs = result["jobs"]
+    require(len(jobs) == result["total_count"], "incomplete jobs")
+    checked = {}
     for name in ("checks", "fers-gate"):
-        require([j["conclusion"] for j in jobs if j["name"] == name] == ["success"],
-                "missing or skipped " + name)
+        matches = [j for j in jobs if j["name"] == name]
+        require(len(matches) == 1, "missing or duplicate " + name)
+        job = matches[0]
+        require(job["run_id"] == run["id"] and job["run_attempt"] == run["run_attempt"]
+                and job["head_sha"] == source and job["status"] == "completed"
+                and job["conclusion"] == "success" and job["completed_at"] <= pr["merged_at"],
+                "invalid " + name)
+        checked[name] = job["id"]
+    return pr, run, checked
+
+
+def distribution(get, branch, head, tree):
+    require(get("git/ref/heads/" + target(branch))["object"]["sha"] == head, "stale release")
+    pr, run, jobs = reviewed_run(get, branch, head, tree)
+    notes = get(f"check-runs/{jobs['fers-gate']}/annotations?per_page=100")
+    proofs = [n["message"] for n in notes if n["message"].startswith("FERS-v1 ")]
+    require(len(notes) < 100 and len(proofs) == 1, "missing or ambiguous gate receipt")
+    base, source = pr["base"]["sha"], pr["head"]["sha"]
+    tasks = git("diff", "--name-only", base, head, "--", "fers/tasks").decode().splitlines()
+    require(len(tasks) == 1, "ambiguous task")
+    task = parse(blob(head, tasks[0]))
+    require(task["base"] == base, "wrong task base")
+    audit = "routine"
+    if "routine" not in task:
+        audit = proofs[0].split()[-1]
+        require(re.fullmatch(r"[1-9][0-9]*:[a-f0-9]{64}", audit), "invalid audit reference")
+        comment = get("issues/comments/" + audit.split(":")[0])
+        require(approval(task, tree, pr["number"], comment) == f"{tree}:{pr['number']}:{audit}",
+                "changed audit")
+    require(proofs[0] == receipt(pr["number"], branch, base, source, tree, run["id"],
+                                 run["run_attempt"], audit), "wrong gate receipt")
     baseline(get, parse(blob("HEAD", APK))[-1])
     print("PASS release commit", head)
 
@@ -289,6 +335,10 @@ if __name__ == "__main__":
         baseline(api, parse(blob("HEAD", APK))[-1])
         if "routine" not in task:
             verify(task, tree, int(os.environ["FERS_PR"]), os.environ.get("FERS_APPROVAL", ""), api, branch)
+        audit = "routine" if "routine" in task else os.environ["FERS_APPROVAL"].split(":", 2)[2]
+        print("::notice::" + receipt(os.environ["FERS_PR"], branch, base,
+              git("rev-parse", "HEAD").decode().strip(), tree, os.environ["GITHUB_RUN_ID"],
+              os.environ["GITHUB_RUN_ATTEMPT"], audit))
         print("HOTOVO — pouze předslučovací kontrola", tree)
     else:
         require(mode == "check", "unknown mode")

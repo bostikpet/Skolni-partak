@@ -29,3 +29,25 @@ Před vynucením vlastník ověří práva k proměnné a přidá fers-gate mezi
 PR do main, dev/**, content/**, release/**, apk/**, books/**, ci/**, fix/** a test/** vyžadují aktuální základ. Po push ověřuje fers-release přesný sloučený strom, stav větve, PR a úspěšné jobs checks i fers-gate. Pro skutečnou distribuci připoj ve vydávacím workflow samostatný job s uses: ./.github/workflows/fers-release.yml a čtením contents, actions a pull-requests. Každý podpis, upload či publikace musí mít tento job v needs a vyžadovat úspěch společně se všemi původními kontrolami. Žádné always() u distribuce. Push kontrola sama nezastaví paralelní workflow. Staré větve bez těchto kontrol a původní samostatné distribuční postupy nepoužívej. Zapojení do chráněného book-upgrades.yml vyžaduje samostatné schválení vlastníkem. Před aktivací nevydávej přes nechráněné cesty.
 
 Po ověřeném vydání přidej v samostatném APK úkolu právě jeden řádek do fers/apk.json a důkaz do HANDOVER. Ponech starší záznamy. Vlož vyšší čtyřdílnou verzi, nový tag ukazující přímo na zdrojový commit, jeho úplný SHA, nové číselné ID assetu a jeho SHA-256. Do bodu APK přidej otisk registru. Kontrola ověří zveřejněnou verzi, přesné jméno souboru, shodu tagu, commitu, ID a digestu s GitHubem. Při nedostupnosti zdroje, přesunu značky či nesouladu zastav. Vyžaduj samostatné důkazy pro vyšší versionCode, podpis a aktualizaci s daty podle AGENTS. Odkaz na nejnovější stabilní vydání může ukazovat na jinou verzi.
+
+## Návrh opravy ověření po squash merge
+
+Při úspěchu gate uloží do anotace vlastní úlohy jediný záznam FERS-v1. Ověření čte GitHub Checks pouze pro ID úlohy z konkrétního pokusu. Záznam obsahuje repozitář, PR, cílovou větev, základ, zdroj, strom, běh, pokus a odkaz na audit s jeho SHA-256 (u povolené rutiny označení routine). Oprávnění checks: read a issues: read musí předat také volající workflow. Bez dostupných důkazů se distribuce zastaví. Uchovej výsledky v době platnosti záznamů Actions. Prázdné pole pull_requests je přípustné pouze při úplné shodě nezávisle ověřovaných údajů. Rozpor se nikdy neignoruje. Starší úspěch nenahrazuje novější selhání.
+
+### Historický doklad PR 4
+
+[Schválený pokus 50925026627/2](https://github.com/bostikpet/Skolni-partak/actions/runs/50925026627/attempts/2) proběhl před zavedením anotací. [checks](https://github.com/bostikpet/Skolni-partak/actions/runs/50925026627/job/157213600987) i [fers-gate](https://github.com/bostikpet/Skolni-partak/actions/runs/50925026627/job/157213598556) uspěly. V původním logu gate se shodují BASE, FERS_PR, strom v HOTOVO i otisk [komentáře Ferdy](https://github.com/bostikpet/Skolni-partak/pull/4#issuecomment-7930624366) s přepočtem SHA-256 přesného UTF-8 těla bez přidaného konce řádku.
+
+| Údaj | Ověřená hodnota |
+|---|---|
+| Základ a rodič squash commitu | 84655ac8b0bef115409fb568188456a29d86e45b |
+| Zdroj | 9d08f044587eace006c2b755b823c01389e6cdb8 |
+| Squash | fe2f45816d6ab70a20b70aaf4a786aa1fd6fc641 |
+| Společný strom | b5e6ea54396fa9f9b4c103409ac6937ad92e8237 |
+| SHA-256 komentáře | 268b87c8f4f11a33c28686b529fad2aa1b81c2318d97eb9aa5a034cc490e9fdf |
+
+Tento doklad nezakládá výjimku pro publikaci. [Původní běh po sloučení](https://github.com/bostikpet/Skolni-partak/actions/runs/50929202064) zůstává neúspěšný. Test Squash používá historická metadata a simulovaný nový záznam. Spusť python3 -I fers/test.py -v. Pro end-to-end ověření je po schválení údržby nutný nový auditovaný PR, kontrola skutečné anotace a squash se shodným stromem bez publikace.
+
+### Údržba
+
+Tento návrh ponechává zákaz změn CORE i srovnání s origin/main. Běžný PR proto očekávaně narazí na ochranu. Vlastník musí nejprve samostatně schválit a zajistit důvěryhodný postup údržby mimo měněnou větev s pevnou množinou cest, kontrolou původních pravidel, testy staré i navržené verze, auditem Ferdou a vlastním souhlasem vázaným na přesný strom. Při změně stromu audit zopakuj. Do té doby neslučovat a neuvolňovat ochrany.
