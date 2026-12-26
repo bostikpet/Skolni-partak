@@ -1,0 +1,260 @@
+{
+  "id": "FERS-11",
+  "base": "27dc17aa9f7103463bd35ec67c7f83794b751ed0",
+  "owner": "Codex / fers-11-security",
+  "kind": "controls",
+  "request": "FERS 1.1 SECURITY. Audit SEC-01–09 in security with S03/S08. No distribution. Independent review required.",
+  "paths": [
+    ".github/workflows/fers-release.yml",
+    ".github/workflows/fers.yml",
+    "docs/FERS.md",
+    "fers/check.py",
+    "fers/tasks/FERS-11.json",
+    "fers/test.py"
+  ],
+  "points": {
+    "S01": {
+      "acceptance": "Přímo z ROADMAP ověřit původní APP-001 až APP-006, historii a úplnost bodů.",
+      "evidence": {
+        "docs/ROADMAP.md": "9ea20f7e536920b92ebc0a7015f7449cc809e5381548efd30aa10bd8a7c1bd4f",
+        "fers/check.py": "fb11dc8e4d442e1918117b7f2b67fca3663eaa9210a50fbd8af3a533d21b190f"
+      }
+    },
+    "S02": {
+      "acceptance": "Odmítnout neúplné a zastaralé důkazy. HOTOVO jen po úspěšném CI a nezávislé kontrole významné etapy.",
+      "evidence": {
+        ".github/workflows/fers.yml": "6552822cf8dbcfe0623ac9dd4d7f5b762549cbfa5ce5a5b091972b39777e571d",
+        "fers/check.py": "fb11dc8e4d442e1918117b7f2b67fca3663eaa9210a50fbd8af3a533d21b190f",
+        "fers/test.py": "0b6d65319807e95e3d8de5b7b24f842793f11dfd0e8e374d202fc8af5007541e"
+      }
+    },
+    "S03": {
+      "acceptance": "Zachovat chráněná pravidla a porovnat s důvěryhodným základem.",
+      "evidence": {
+        ".github/project-rules.sha256": "1963694239183620d1615ae51ed3739e2054b11083e8393c1969aa5e4273d3c7",
+        ".github/scripts/check_project_rules.py": "2bea365386176419aaa615cc6b936c208918b6b77b19dd2fca3ff0a16814fd9f",
+        ".github/workflows/project-rules-guard.yml": "94c049d1e7cddcb3a3b4279bd693d51cc8c0aad22d9570080c66226c9c010d15",
+        "AGENTS.md": "71030b9092c37bc4be7e2732f6a6beab37c4e01fc75d79bf803493cb5375c189",
+        ".github/workflows/fers-release.yml": "8e497e05a11b1a2f020d39da294fd371242c8e2004e4b1f9921f020d90ca8927",
+        "fers/test.py": "0b6d65319807e95e3d8de5b7b24f842793f11dfd0e8e374d202fc8af5007541e"
+      }
+    },
+    "S04": {
+      "acceptance": "Ověřit negativní scénáře, vazby oprav a regresní ochranu publikace.",
+      "evidence": {
+        "fers/test.py": "0b6d65319807e95e3d8de5b7b24f842793f11dfd0e8e374d202fc8af5007541e",
+        "media/test_publication.py": "a7c87f0d62e9ffb943c787afa3c0a1237ac5abcccfa557aa197923f93a16fded",
+        "media/test_release_guard.py": "84af6a014156b6d7bcba8b1d06a32bbc6a3d62f6547892b8ad31ffcb298cc116",
+        "media/released.json": "30531b78c819c32acfec1efab8313d1b24fb81a94afc6e16dd9d4195a36358b6"
+      }
+    },
+    "S05": {
+      "acceptance": "Vyloučit změny aplikace, podpisu, učiva a dat. Vyžadovat oborové důkazy podle typu další etapy.",
+      "evidence": {
+        "docs/TESTING.md": "faf5685b2b79c7df916177f8b8a6411110786f581653c3bfdcc6a1df971b89b1",
+        "docs/CONTENT_STANDARD.md": "07a38ca91b3772c3d0f43996cf63b6a38ce920d0a4bb6c2eb403ab7da23c2e8d",
+        "docs/PROJECT.md": "a2f5a15a77c958a6fa753628010075735a1d1acc77d266dba84cf27e0c5b2b13",
+        "docs/DECISIONS.md": "ac73645aa66550dde00a064a67d5a59b9dce3b08d8956dd7a3ae0c1e0e6ba886",
+        "fers/check.py": "fb11dc8e4d442e1918117b7f2b67fca3663eaa9210a50fbd8af3a533d21b190f",
+        "fers/apk.json": "688a76aa1eeaa61d86d1c10efbcd4805163ab9de4cc8e917b0ce90ba10e71ca5",
+        "fers/test.py": "0b6d65319807e95e3d8de5b7b24f842793f11dfd0e8e374d202fc8af5007541e"
+      }
+    },
+    "S06": {
+      "acceptance": "Sdílet otisky důkazů a povolit rutinu pouze pro bezpečný přípis.",
+      "evidence": {
+        "fers/check.py": "fb11dc8e4d442e1918117b7f2b67fca3663eaa9210a50fbd8af3a533d21b190f",
+        "docs/HANDOVER.md": "c3fbda9da7b874eca930f61fc81c0e97e2b1d4cf86b75a3d84cb5b215c2bf29a"
+      }
+    },
+    "S07": {
+      "acceptance": "Zachovat zdroje pravidel, dokumentovat postup pro APK i učebnice a ŠVP.",
+      "evidence": {
+        "docs/FERS.md": "56bc0676c2fb36e8d7dc0cba6ea141750389479460f9a8547476947fb9bac602",
+        "docs/HANDOVER.md": "c3fbda9da7b874eca930f61fc81c0e97e2b1d4cf86b75a3d84cb5b215c2bf29a"
+      }
+    },
+    "S08": {
+      "acceptance": "Vázat audit Ferdy na strom a komentář, souhlas vlastníka držet mimo PR.",
+      "evidence": {
+        "fers/check.py": "fb11dc8e4d442e1918117b7f2b67fca3663eaa9210a50fbd8af3a533d21b190f",
+        ".github/workflows/fers.yml": "6552822cf8dbcfe0623ac9dd4d7f5b762549cbfa5ce5a5b091972b39777e571d",
+        "docs/FERS.md": "56bc0676c2fb36e8d7dc0cba6ea141750389479460f9a8547476947fb9bac602",
+        "fers/test.py": "0b6d65319807e95e3d8de5b7b24f842793f11dfd0e8e374d202fc8af5007541e"
+      }
+    }
+  },
+  "fixes": {
+    "S02": "fers/test.py",
+    "S03": "fers/test.py",
+    "S08": "fers/test.py"
+  },
+  "maintenance": true,
+  "security": {
+    "standard": "FERS 1.1 SECURITY",
+    "history": [
+      "2026-12-23 approved scope",
+      "2026-12-26 A static review",
+      "B proposed controls",
+      "C independent verification pending"
+    ],
+    "findings": [
+      {
+        "id": "A01",
+        "severity": "medium",
+        "location": "Settings/Actions",
+        "evidence": "Workflow permissions API 403, Dependabot disabled",
+        "recommendation": "Owner review on Android, enable alerts after consent",
+        "status": "unverified"
+      },
+      {
+        "id": "A02",
+        "severity": "medium",
+        "location": "GitHub-hosted runner",
+        "evidence": "No Gradle wrapper tracked. Hosted SDK, OS tools and transitive content not independently verified",
+        "recommendation": "Review runner image, dependency verification and SBOM before approval",
+        "status": "risk"
+      },
+      {
+        "id": "A03",
+        "severity": "critical",
+        "location": ".github/workflows/skolni-content-builder-v1.yml:2539, skolni-v0861-kontrola-obrazku*.yml:1276/1285",
+        "evidence": "Pillow 11.3.0 and 12.3.0 affected by GHSA-5x8w-8jj5-q52h. No evidence of exploitation.",
+        "recommendation": "Suspend image jobs. Review fixed >=13.0.0 and hashes before separate change.",
+        "status": "confirmed"
+      },
+      {
+        "id": "A04",
+        "severity": "high",
+        "location": ".github/workflows/skolni-v0861-kontrola-obrazku-r2.yml:1285",
+        "evidence": "CairoSVG 2.8.2 GHSA-c3jg-qh8m-j3h2",
+        "recommendation": "Suspend and validate patched dependencies.",
+        "status": "confirmed"
+      },
+      {
+        "id": "A05",
+        "severity": "high",
+        "location": ".github/workflows/release-0882.yml:5-24",
+        "evidence": "Dispatch with write and release create outside fers-release. 34 workflows declare contents write.",
+        "recommendation": "Owner disable legacy publishing, separate migration to mandatory gate.",
+        "status": "confirmed"
+      },
+      {
+        "id": "A06",
+        "severity": "high",
+        "location": ".github/CODEOWNERS and main rules",
+        "evidence": "project-rules-guard and fers-gate required, code owner review false. CORE not covered.",
+        "recommendation": "Owner protect workflow and controls externally before relying on them.",
+        "status": "confirmed"
+      },
+      {
+        "id": "A07",
+        "severity": "medium",
+        "location": ".github/workflows",
+        "evidence": "78 mutable references before patch. Only four CORE references in approved maintenance scope.",
+        "recommendation": "Pin remaining actions in separate authorized stages.",
+        "status": "confirmed"
+      },
+      {
+        "id": "A08",
+        "severity": "medium",
+        "location": "f820bf5 plans/patch.py:12-16 and embedded manifests",
+        "evidence": "Network, notifications, boot, BIND_JOB_SERVICE, exported launcher and backup false in templates. Final merged manifest, storage and traffic unverified.",
+        "recommendation": "Review exact APK independently before release.",
+        "status": "unverified"
+      }
+    ],
+    "historyBlobs": 371,
+    "secretMatches": 0,
+    "next": "Ferda review, owner isolation and approvals. Resolve quarantine before release.",
+    "requirements": {
+      "SEC-01": {
+        "acceptance": "Zakázat samočinné externí skills a pluginy. Odmítnout fixture SKILL.md.",
+        "status": "pending independent review",
+        "evidence": [
+          "fers/check.py",
+          "fers/test.py",
+          "docs/FERS.md"
+        ]
+      },
+      "SEC-02": {
+        "acceptance": "Prověřit původ, verzi a obsah. Odmítnout neznámý vstup nebo změnu SHA-256.",
+        "status": "pending independent review",
+        "evidence": [
+          "fers/check.py",
+          "fers/test.py",
+          "docs/FERS.md"
+        ]
+      },
+      "SEC-03": {
+        "acceptance": "Zakázat neprověřené instalace. Odmítnout přímý přenos curl do shellu.",
+        "status": "pending independent review",
+        "evidence": [
+          "fers/check.py",
+          "fers/test.py",
+          "docs/FERS.md"
+        ]
+      },
+      "SEC-04": {
+        "acceptance": "Minimální práva. Odmítnout write-all a změněný rozsah oprávnění.",
+        "status": "pending independent review",
+        "evidence": [
+          "fers/check.py",
+          "fers/test.py",
+          "docs/FERS.md"
+        ]
+      },
+      "SEC-05": {
+        "acceptance": "Kontrolovat spouštěče, externí actions, tajemství a vstupy. Odmítnout pohyblivý tag.",
+        "status": "pending independent review",
+        "evidence": [
+          "fers/check.py",
+          "fers/test.py",
+          "docs/FERS.md"
+        ]
+      },
+      "SEC-06": {
+        "acceptance": "Chránit tokeny, hesla a podpisy. Odmítnout syntetický token bez výpisu hodnot.",
+        "status": "pending independent review",
+        "evidence": [
+          "fers/check.py",
+          "fers/test.py",
+          "docs/FERS.md"
+        ]
+      },
+      "SEC-07": {
+        "acceptance": "Evidovat verzi, původ, účel, práva a souhlas. Před vydáním vyžadovat doložené schválení.",
+        "status": "pending independent review",
+        "evidence": [
+          "fers/check.py",
+          "fers/test.py",
+          "docs/FERS.md"
+        ]
+      },
+      "SEC-08": {
+        "acceptance": "Blokovat vydání při selhání bezpečnosti nebo bez nezávislého ověření a zachovat FERS 1.0.",
+        "status": "pending independent review",
+        "evidence": [
+          "fers/check.py",
+          "fers/test.py",
+          "docs/FERS.md"
+        ]
+      },
+      "SEC-09": {
+        "acceptance": "Při incidentu izolovat, doložit rozsah, informovat vlastníka a obnovit až po kontrole podle docs/FERS.md.",
+        "status": "pending independent review",
+        "evidence": [
+          "fers/check.py",
+          "fers/test.py",
+          "docs/FERS.md"
+        ]
+      }
+    }
+  },
+  "toolReview": {
+    "sha256": "b1359fd06449c4023dcaafadf1f40ee39185de2f80ed6e15e649e9af6f0fd843",
+    "decision": "proposal only until reviewed and merged into protected main",
+    "scope": "Active entries only. Never authorize blocked tools or APK publication.",
+    "tests": "13 synthetic cases, including advisory vs active risk and changed inventory. Independent review outstanding."
+  }
+}
