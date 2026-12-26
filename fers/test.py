@@ -11,6 +11,11 @@ tree = "a"*40
 
 
 class Regression(unittest.TestCase):
+    def test_security(self):
+        f["security_tests"]()
+        with self.assertRaisesRegex(ValueError,"SEC-07"):
+            f["security"](dict(f["SECURITY"],tools=[{"status":"pending"}]),True)
+
     def setUp(self):
         self.rows = f["register"](f["blob"](base, f["ROAD"]))
         self.t = dict(id="FERS-1", base=base, kind="controls", owner="test", fixes={}, request="test",
