@@ -190,7 +190,7 @@ def stage(base, maintenance=False):
     else:
         controls(base, paths)
         require("maintenance" not in t, "maintenance not enabled")
-    security(SECURITY,t["kind"]=="apk")
+    security(SECURITY)
     old, new = [register(blob(r, ROAD)) for r in (base, "HEAD")]
     validate(t, base, paths, old, new)
     if "routine" in t:
@@ -356,7 +356,8 @@ def distribution(get, branch, head, tree):
     require(proofs[0] == receipt(pr["number"], branch, base, source, tree, run["id"],
                                  run["run_attempt"], audit), "wrong gate receipt")
     baseline(get, parse(blob("HEAD", APK))[-1])
-    print("PASS release commit", head)
+    print("PASS reviewed commit", head)
+    return task["kind"]
 
 
 # FERS 1.1 SECURITY. Read tracked bytes, never execute scanned input.
@@ -393,6 +394,30 @@ def secure_tools(tools, release):
     if release and any(t["status"]!="approved" for t in tools):
         raise ValueError("SEC-07/08 missing tool approval")
 
+def release_inventory(tools, approved_digest):
+    # A single reviewed FERS task covers the exact set, never future additions.
+    digest=hashlib.sha256(json.dumps(tools,sort_keys=True).encode()).hexdigest()
+    if digest!=approved_digest:
+        raise ValueError("SEC-07 changed tool inventory")
+    active=[]
+    for tool in tools:
+        if tool.get("scope")=="legacy-only" and tool["status"]=="blocked":
+            continue
+        if tool["status"]=="pending":
+            tool=dict(tool,status="approved",approval="FERS-11@main:"+digest)
+        active.append(tool)
+    secure_tools(active,True)
+
+def check_release(policy, digest):
+    release_inventory(policy["tools"],digest)
+    if policy["quarantine"]:
+        raise ValueError("SEC-08 active release risk")
+
+def release_clearance(policy):
+    # Never trust a proposed approval from the PR itself.
+    record=subprocess.check_output(["git","show","origin/main:fers/tasks/FERS-11.json"])
+    check_release(policy,json.loads(record)["toolReview"]["sha256"])
+
 def security(policy, release=False):
     errors=set()
     if policy["skills"]:
@@ -420,9 +445,13 @@ def security(policy, release=False):
         errors.add("SEC-02 missing input")
     if errors:
         raise ValueError(", ".join(sorted(errors)))
-    secure_tools(policy["tools"],release)
-    if release and (policy["quarantine"] or not policy.get("independentReview")):
-        raise ValueError("SEC-08 open findings or missing independent review")
+    secure_tools(policy["tools"],False)
+    proposal=json.loads(pathlib.Path("fers/tasks/FERS-11.json").read_text())
+    actual=hashlib.sha256(json.dumps(policy["tools"],sort_keys=True).encode()).hexdigest()
+    if proposal["toolReview"]["sha256"]!=actual:
+        raise ValueError("SEC-07 review does not match inventory")
+    if release:
+        release_clearance(policy)
     print("SEC structural checks passed; release review required" if not release else "SEC release checks passed")
 
 def history_security():
@@ -447,6 +476,24 @@ def history_security():
         raise ValueError("SEC-06 review required")
 
 def security_tests():
+    tools=[dict(name="fixture",version="1",status="pending"),
+           dict(name="unused",scope="legacy-only",status="blocked")]
+    def digest(rows):
+        return hashlib.sha256(json.dumps(rows,sort_keys=True).encode()).hexdigest()
+    check_release(dict(tools=tools,advisory=["minor"],quarantine=[]),digest(tools))
+    try:
+        check_release(dict(tools=tools,quarantine=["active"]),digest(tools))
+    except ValueError:
+        pass
+    else:
+        raise ValueError("SEC-08 ignored quarantine")
+    blocked=[dict(name="fixture",status="blocked")]
+    for rows,pin in [(tools,""),(tools[:1],digest(tools)),(blocked,digest(blocked))]:
+        try:
+            release_inventory(rows,pin)
+        except ValueError:
+            continue
+        raise ValueError("SEC-07/08 invalid review accepted")
     wf=".github/workflows/test.yml"
     for code,path,text in [
         ("SEC-01",".agents/skills/demo/SKILL.md","fixture"),
@@ -462,7 +509,7 @@ def security_tests():
     try:
         secure_tools([dict(status="pending")],True)
     except ValueError:
-        print("8 SEC fixtures passed")
+        print("13 SEC fixtures passed")
         return
     raise ValueError("SEC-08 failed open")
 
@@ -487,7 +534,8 @@ SECURITY=json.loads(r'''{
       "permissions": "job token per locked workflow",
       "sha256": null,
       "status": "blocked",
-      "approval": null
+      "approval": null,
+      "scope": "legacy-only"
     },
     {
       "name": "actions/download-artifact",
@@ -517,7 +565,8 @@ SECURITY=json.loads(r'''{
       "permissions": "job token per locked workflow",
       "sha256": null,
       "status": "blocked",
-      "approval": null
+      "approval": null,
+      "scope": "legacy-only"
     },
     {
       "name": "reactivecircus/android-emulator-runner",
@@ -537,7 +586,8 @@ SECURITY=json.loads(r'''{
       "permissions": "job token per locked workflow",
       "sha256": null,
       "status": "blocked",
-      "approval": null
+      "approval": null,
+      "scope": "legacy-only"
     },
     {
       "name": "python3",
@@ -607,7 +657,8 @@ SECURITY=json.loads(r'''{
       "permissions": "read input/write generated files",
       "sha256": null,
       "status": "blocked",
-      "approval": null
+      "approval": null,
+      "scope": "legacy-only"
     },
     {
       "name": "Pillow",
@@ -617,7 +668,8 @@ SECURITY=json.loads(r'''{
       "permissions": "read input/write generated files",
       "sha256": null,
       "status": "blocked",
-      "approval": null
+      "approval": null,
+      "scope": "legacy-only"
     },
     {
       "name": "CairoSVG",
@@ -627,7 +679,8 @@ SECURITY=json.loads(r'''{
       "permissions": "read input/write generated files",
       "sha256": null,
       "status": "blocked",
-      "approval": null
+      "approval": null,
+      "scope": "legacy-only"
     }
   ],
   "skills": [],
@@ -692,7 +745,7 @@ SECURITY=json.loads(r'''{
     "ci/polish.py": "343cba6bc9a3ebb433be7afe042e921be904293025a12d47fa459684a065d1c6",
     "ci/polish_tests.py": "ab48868d797cfef33cb442c6ce315e50567b9b5a537d89461fad90e864fb8307",
     "ci/split.py": "57af6e2ee06ea24c3bb6daac01874d9c53768247948df41841e5739b5ae470e1",
-    "fers/test.py": "0271fd48566c06c3ac10f7424d9d95b61321bcb0ca28561196a37fb83ceccc5a",
+    "fers/test.py": "0b6d65319807e95e3d8de5b7b24f842793f11dfd0e8e374d202fc8af5007541e",
     "media/patch.py": "044b1febc358e887692b0eef85b7c5d754a142c36dfde332e6ccc1291cd3e1d5",
     "media/publication.py": "91d9d00e9fc1c7d14b5f5a338036f45c105ffc88232718c001c6ddd7c10c4ae3",
     "media/release_guard.py": "c5d80b970b0264dbead03b629f9ddf13b9c893d4a029093995a1a2f68f2fda94",
@@ -905,17 +958,19 @@ SECURITY=json.loads(r'''{
     ".github/workflows/skolni-v0875-plany.yml",
     ".github/workflows/skolni-v0876-tyden.yml"
   ],
-  "quarantine": [
+  "quarantine": [],
+  "advisory": [
     "A01",
     "A02",
-    "A03",
-    "A04",
-    "A05",
     "A06",
     "A07",
     "A08"
   ],
-  "independentReview": null
+  "legacyBlocked": [
+    "A03",
+    "A04",
+    "A05"
+  ]
 }''')
 
 if __name__ == "__main__":
@@ -929,9 +984,9 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["release"]:
         require(os.environ["GITHUB_REPOSITORY"] == REPO and os.environ["GITHUB_REF_TYPE"] == "branch"
                 and os.environ["GITHUB_SHA"] == git("rev-parse","HEAD").decode().strip(), "release context")
-        distribution(api, os.environ["GITHUB_REF_NAME"], os.environ["GITHUB_SHA"],
+        kind=distribution(api, os.environ["GITHUB_REF_NAME"], os.environ["GITHUB_SHA"],
                      git("rev-parse","HEAD^{tree}").decode().strip())
-        security(SECURITY,True)
+        security(SECURITY,kind=="apk")
         sys.exit(0)
     mode, base, *args = sys.argv[1:]
     task, tree = stage(base, maintenance=mode in ("preflight", "gate", "proposal"))

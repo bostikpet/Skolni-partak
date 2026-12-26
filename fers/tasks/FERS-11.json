@@ -17,15 +17,15 @@
       "acceptance": "Přímo z ROADMAP ověřit původní APP-001 až APP-006, historii a úplnost bodů.",
       "evidence": {
         "docs/ROADMAP.md": "9ea20f7e536920b92ebc0a7015f7449cc809e5381548efd30aa10bd8a7c1bd4f",
-        "fers/check.py": "3d517f91a5b9f60e240873616bb4930ef12a46a57a7561cc9e1cb2993168a777"
+        "fers/check.py": "fb11dc8e4d442e1918117b7f2b67fca3663eaa9210a50fbd8af3a533d21b190f"
       }
     },
     "S02": {
       "acceptance": "Odmítnout neúplné a zastaralé důkazy. HOTOVO jen po úspěšném CI a nezávislé kontrole významné etapy.",
       "evidence": {
         ".github/workflows/fers.yml": "6552822cf8dbcfe0623ac9dd4d7f5b762549cbfa5ce5a5b091972b39777e571d",
-        "fers/check.py": "3d517f91a5b9f60e240873616bb4930ef12a46a57a7561cc9e1cb2993168a777",
-        "fers/test.py": "0271fd48566c06c3ac10f7424d9d95b61321bcb0ca28561196a37fb83ceccc5a"
+        "fers/check.py": "fb11dc8e4d442e1918117b7f2b67fca3663eaa9210a50fbd8af3a533d21b190f",
+        "fers/test.py": "0b6d65319807e95e3d8de5b7b24f842793f11dfd0e8e374d202fc8af5007541e"
       }
     },
     "S03": {
@@ -36,13 +36,13 @@
         ".github/workflows/project-rules-guard.yml": "94c049d1e7cddcb3a3b4279bd693d51cc8c0aad22d9570080c66226c9c010d15",
         "AGENTS.md": "71030b9092c37bc4be7e2732f6a6beab37c4e01fc75d79bf803493cb5375c189",
         ".github/workflows/fers-release.yml": "8e497e05a11b1a2f020d39da294fd371242c8e2004e4b1f9921f020d90ca8927",
-        "fers/test.py": "0271fd48566c06c3ac10f7424d9d95b61321bcb0ca28561196a37fb83ceccc5a"
+        "fers/test.py": "0b6d65319807e95e3d8de5b7b24f842793f11dfd0e8e374d202fc8af5007541e"
       }
     },
     "S04": {
       "acceptance": "Ověřit negativní scénáře, vazby oprav a regresní ochranu publikace.",
       "evidence": {
-        "fers/test.py": "0271fd48566c06c3ac10f7424d9d95b61321bcb0ca28561196a37fb83ceccc5a",
+        "fers/test.py": "0b6d65319807e95e3d8de5b7b24f842793f11dfd0e8e374d202fc8af5007541e",
         "media/test_publication.py": "a7c87f0d62e9ffb943c787afa3c0a1237ac5abcccfa557aa197923f93a16fded",
         "media/test_release_guard.py": "84af6a014156b6d7bcba8b1d06a32bbc6a3d62f6547892b8ad31ffcb298cc116",
         "media/released.json": "30531b78c819c32acfec1efab8313d1b24fb81a94afc6e16dd9d4195a36358b6"
@@ -55,32 +55,32 @@
         "docs/CONTENT_STANDARD.md": "07a38ca91b3772c3d0f43996cf63b6a38ce920d0a4bb6c2eb403ab7da23c2e8d",
         "docs/PROJECT.md": "a2f5a15a77c958a6fa753628010075735a1d1acc77d266dba84cf27e0c5b2b13",
         "docs/DECISIONS.md": "ac73645aa66550dde00a064a67d5a59b9dce3b08d8956dd7a3ae0c1e0e6ba886",
-        "fers/check.py": "3d517f91a5b9f60e240873616bb4930ef12a46a57a7561cc9e1cb2993168a777",
+        "fers/check.py": "fb11dc8e4d442e1918117b7f2b67fca3663eaa9210a50fbd8af3a533d21b190f",
         "fers/apk.json": "688a76aa1eeaa61d86d1c10efbcd4805163ab9de4cc8e917b0ce90ba10e71ca5",
-        "fers/test.py": "0271fd48566c06c3ac10f7424d9d95b61321bcb0ca28561196a37fb83ceccc5a"
+        "fers/test.py": "0b6d65319807e95e3d8de5b7b24f842793f11dfd0e8e374d202fc8af5007541e"
       }
     },
     "S06": {
       "acceptance": "Sdílet otisky důkazů a povolit rutinu pouze pro bezpečný přípis.",
       "evidence": {
-        "fers/check.py": "3d517f91a5b9f60e240873616bb4930ef12a46a57a7561cc9e1cb2993168a777",
+        "fers/check.py": "fb11dc8e4d442e1918117b7f2b67fca3663eaa9210a50fbd8af3a533d21b190f",
         "docs/HANDOVER.md": "c3fbda9da7b874eca930f61fc81c0e97e2b1d4cf86b75a3d84cb5b215c2bf29a"
       }
     },
     "S07": {
       "acceptance": "Zachovat zdroje pravidel, dokumentovat postup pro APK i učebnice a ŠVP.",
       "evidence": {
-        "docs/FERS.md": "9c415c4a96214c497f2fac10bdbc3ca78e0ab29c0619c0acb75728e654d0b65a",
+        "docs/FERS.md": "56bc0676c2fb36e8d7dc0cba6ea141750389479460f9a8547476947fb9bac602",
         "docs/HANDOVER.md": "c3fbda9da7b874eca930f61fc81c0e97e2b1d4cf86b75a3d84cb5b215c2bf29a"
       }
     },
     "S08": {
       "acceptance": "Vázat audit Ferdy na strom a komentář, souhlas vlastníka držet mimo PR.",
       "evidence": {
-        "fers/check.py": "3d517f91a5b9f60e240873616bb4930ef12a46a57a7561cc9e1cb2993168a777",
+        "fers/check.py": "fb11dc8e4d442e1918117b7f2b67fca3663eaa9210a50fbd8af3a533d21b190f",
         ".github/workflows/fers.yml": "6552822cf8dbcfe0623ac9dd4d7f5b762549cbfa5ce5a5b091972b39777e571d",
-        "docs/FERS.md": "9c415c4a96214c497f2fac10bdbc3ca78e0ab29c0619c0acb75728e654d0b65a",
-        "fers/test.py": "0271fd48566c06c3ac10f7424d9d95b61321bcb0ca28561196a37fb83ceccc5a"
+        "docs/FERS.md": "56bc0676c2fb36e8d7dc0cba6ea141750389479460f9a8547476947fb9bac602",
+        "fers/test.py": "0b6d65319807e95e3d8de5b7b24f842793f11dfd0e8e374d202fc8af5007541e"
       }
     }
   },
@@ -250,5 +250,11 @@
         ]
       }
     }
+  },
+  "toolReview": {
+    "sha256": "b1359fd06449c4023dcaafadf1f40ee39185de2f80ed6e15e649e9af6f0fd843",
+    "decision": "proposal only until reviewed and merged into protected main",
+    "scope": "Active entries only. Never authorize blocked tools or APK publication.",
+    "tests": "13 synthetic cases, including advisory vs active risk and changed inventory. Independent review outstanding."
   }
 }
