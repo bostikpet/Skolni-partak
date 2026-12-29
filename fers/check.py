@@ -87,18 +87,24 @@ def controls(base, paths, read=blob):
                 for p in paths if p.startswith("fers/")), "unknown FERS control")
 
 
+def version_key(version):
+    require(isinstance(version,str) and re.fullmatch(r"(?:0|[1-9][0-9]*)(?:[.](?:0|[1-9][0-9]*)){1,3}", version),
+            "APK version")
+    parts = tuple(map(int,version.split(".")))
+    return parts + (0,) * (4-len(parts))
+
+
 def versions(old, new):
     require(isinstance(new, list) and new and new[:len(old)] == old
             and len(new) <= len(old)+1, "APK history")
     last = ()
     for row in new:
         require(set(row) == {"version","sha256","commit","tag","asset"}
-                and re.fullmatch(r"(?:0|[1-9]\d*)(?:[.](?:0|[1-9]\d*)){3}", row["version"])
                 and re.fullmatch("[a-f0-9]{64}", row["sha256"])
                 and re.fullmatch("[a-f0-9]{40}", row["commit"])
                 and re.fullmatch("[A-Za-z0-9][A-Za-z0-9._-]*", row["tag"])
                 and type(row["asset"]) is int and row["asset"] > 0, "APK identity")
-        current = tuple(map(int, row["version"].split(".")))
+        current = version_key(row["version"])
         require(current > last, "APK rollback")
         last = current
     for field in ("tag","asset","sha256"):
@@ -190,7 +196,6 @@ def stage(base, maintenance=False):
     else:
         controls(base, paths)
         require("maintenance" not in t, "maintenance not enabled")
-    security(SECURITY)
     old, new = [register(blob(r, ROAD)) for r in (base, "HEAD")]
     validate(t, base, paths, old, new)
     if "routine" in t:
@@ -200,6 +205,7 @@ def stage(base, maintenance=False):
         previous = parse(blob(base, "fers/tasks/FERS-1.json"))
         for k in POINTS:
             require(previous["points"][k]["acceptance"] == t["points"][k]["acceptance"], "lost standard")
+    security(SECURITY, t)
     history(*(parse(blob(r, HISTORY)) for r in (base, "HEAD")))
     old_refs = [] if base == BASE else parse(blob(base, APK))
     refs = parse(blob("HEAD", APK))
@@ -357,7 +363,7 @@ def distribution(get, branch, head, tree):
                                  run["run_attempt"], audit), "wrong gate receipt")
     baseline(get, parse(blob("HEAD", APK))[-1])
     print("PASS reviewed commit", head)
-    return task["kind"]
+    return task
 
 
 # FERS 1.1 SECURITY. Read tracked bytes, never execute scanned input.
@@ -387,72 +393,169 @@ def risks(path, raw):
                 issues.add("SEC-05")
     return issues
 
-def secure_tools(tools, release):
-    if not tools or any(t["status"] not in ("pending","blocked","approved")
-                        or (t["status"]=="approved" and not t.get("approval")) for t in tools):
-        raise ValueError("SEC-07 invalid inventory")
-    if release and any(t["status"]!="approved" for t in tools):
-        raise ValueError("SEC-07/08 missing tool approval")
+def tool_digest(tools):
+    return sha(json.dumps(tools, sort_keys=True).encode())
+
+
+def secure_tools(tools, release=False):
+    seen = set()
+    require(bool(tools), "SEC-07 empty inventory")
+    for t in tools:
+        for key in ("name", "version", "purpose", "source", "permissions"):
+            require(isinstance(t.get(key), str) and t[key].strip(), "SEC-07 missing " + key)
+        name, version = t["name"], t["version"]
+        identity = (name, version)
+        require(identity not in seen and t["source"].startswith("https://"), "SEC-07 duplicate or source")
+        seen.add(identity)
+        status = t.get("status")
+        require(status in ("approved", "pending", "blocked") and
+                (status != "approved" or t.get("approval")), "SEC-07 status")
+        if t.get("scope") == "legacy-only":
+            require(status == "blocked", "SEC-07 historical tool")
+            continue
+        require(not t.get("scope"), "SEC-07 unknown scope")
+        if "/" in name:
+            require(t["source"] == "https://github.com/" + name and re.fullmatch("[a-f0-9]{40}", version),
+                    "SEC-07 action source or pin")
+        if release:
+            require(status == "approved" and "unresolved" not in version.lower(),
+                    "SEC-08 unapproved or unresolved tool " + name)
+    return seen
+
 
 def release_inventory(tools, approved_digest):
-    # A single reviewed FERS task covers the exact set, never future additions.
-    digest=hashlib.sha256(json.dumps(tools,sort_keys=True).encode()).hexdigest()
-    if digest!=approved_digest:
-        raise ValueError("SEC-07 changed tool inventory")
-    active=[]
-    for tool in tools:
-        if tool.get("scope")=="legacy-only" and tool["status"]=="blocked":
-            continue
-        if tool["status"]=="pending":
-            tool=dict(tool,status="approved",approval="FERS-11@main:"+digest)
-        active.append(tool)
-    secure_tools(active,True)
+    require(tool_digest(tools) == approved_digest, "SEC-07 changed tool inventory")
+    secure_tools(tools, True)
+
 
 def check_release(policy, digest):
-    release_inventory(policy["tools"],digest)
-    if policy["quarantine"]:
-        raise ValueError("SEC-08 active release risk")
+    require(not policy["quarantine"], "SEC-08 active release risk")
+    release_inventory(policy["tools"], digest)
+
 
 def release_clearance(policy):
-    # Never trust a proposed approval from the PR itself.
-    record=subprocess.check_output(["git","show","origin/main:fers/tasks/FERS-11.json"])
-    check_release(policy,json.loads(record)["toolReview"]["sha256"])
+    record = parse(blob("origin/main", "fers/tasks/FERS-11.json"))
+    check_release(policy, record["toolReview"]["sha256"])
 
-def security(policy, release=False):
-    errors=set()
-    if policy["skills"]:
-        raise ValueError("SEC-01 external skills require separate review")
-    paths=subprocess.check_output(["git","ls-files","-z"]).decode().split("\0")[:-1]
-    expected=policy["files"]
-    for path in paths:
-        p=pathlib.Path(path)
-        if p.is_symlink() or not p.is_file():
-            errors.add("SEC-02")
-            continue
-        raw=p.read_bytes()
-        if path in expected or path.startswith(".github/") or p.suffix.lower() in (
-                ".sh",".py",".ps1",".bat",".cmd",".kts",".gradle",".jar",".toml",".lock",
-                ".yml",".yaml",".js",".mjs",".cjs",".exe",".so") or p.name in (
-                "package.json","gradlew","Dockerfile","Makefile","requirements.txt","gradle-wrapper.properties") or raw.startswith(b"#!"):
-            if path not in policy["self"] and expected.get(path)!=hashlib.sha256(raw).hexdigest():
-                errors.add("SEC-02/07 unreviewed input "+path)
-        found=risks(path,raw)
-        # Exact pre-existing legacy files are quarantined for preflight only.
-        if expected.get(path)==hashlib.sha256(raw).hexdigest():
-            found-=set(policy["exceptions"].get(path,[])) & {"SEC-04","SEC-05"}
+
+def tracked_inputs():
+    # Read the commit once. Avoid a subprocess per blob and ignore checkout filters.
+    import io
+    records = git("ls-tree", "-rz", "HEAD").split(b"\0")[:-1]
+    objects = []
+    for entry in records:
+        meta, path = entry.split(b"\t", 1)
+        mode, kind, oid = meta.split()
+        require(kind == b"blob" and mode in (b"100644", b"100755"), "SEC-02 indirect input")
+        objects.append((oid, path.decode()))
+    stream = io.BytesIO(subprocess.check_output(["git","cat-file","--batch"],
+                        input=b"".join(oid+b"\n" for oid,_ in objects)))
+    for oid, path in objects:
+        actual, kind, size = stream.readline().split()
+        raw = stream.read(int(size))
+        require(actual == oid and kind == b"blob" and stream.read(1) == b"\n", "SEC-02 corrupt blob")
+        yield path, raw
+
+
+def input_guard(path, raw, expected, reviewed, maintenance):
+    digest = sha(raw)
+    if path in CORE:
+        require(path in maintenance or raw == blob("origin/main", path), "SEC-02 changed control " + path)
+    elif path.startswith(".github/"):
+        require(expected.get(path) == digest, "SEC-02 unreviewed automation " + path)
+    elif (path in expected or pathlib.Path(path).suffix.lower() in (
+            ".sh",".py",".ps1",".bat",".cmd",".kts",".gradle",".jar",".toml",".lock",
+            ".yml",".yaml",".js",".mjs",".cjs",".exe",".so") or pathlib.Path(path).name in (
+            "package.json","gradlew","Dockerfile","Makefile","requirements.txt","gradle-wrapper.properties")
+            or raw.startswith(b"#!")):
+        require(expected.get(path) == digest or reviewed.get(path) == digest,
+                "SEC-02/07 missing task evidence " + path)
+
+
+def security(policy, task, release=False):
+    require(not policy["skills"], "SEC-01 external skills require separate review")
+    tools = secure_tools(policy["tools"])
+    blocked = {(t["name"],t["version"]) for t in policy["tools"] if t["status"] == "blocked"}
+    expected = policy["files"]
+    require(not set(expected) & CORE and not policy.get("self"), "SEC-02 ambiguous control inventory")
+    changed = set(git("diff","--no-renames","--name-only","-z",task["base"],"HEAD").decode().split("\0")[:-1])
+    require(changed == set(task["paths"]), "SEC-02 unrecorded change")
+    if "maintenance" in task:
+        maintenance_scope(task, changed)
+    maintenance = set(task.get("paths", [])) & CORE if task.get("maintenance") is True else set()
+    reviewed = {p: d for row in task.get("points", {}).values() for p,d in row["evidence"].items()}
+    errors, paths, actions = set(), set(), set()
+    dependencies = set()
+    for path, raw in tracked_inputs():
+        paths.add(path)
+        if path in changed or path.startswith(".github/") or path in CORE:
+            try:
+                input_guard(path, raw, expected, reviewed, maintenance)
+            except ValueError as exc:
+                errors.add(str(exc))
+        found = risks(path, raw)
+        if expected.get(path) == sha(raw):
+            found -= set(policy["exceptions"].get(path, [])) & {"SEC-04", "SEC-05"}
         errors.update(found)
-    if expected.keys()-set(paths):
-        errors.add("SEC-02 missing input")
-    if errors:
-        raise ValueError(", ".join(sorted(errors)))
-    secure_tools(policy["tools"],False)
-    proposal=json.loads(pathlib.Path("fers/tasks/FERS-11.json").read_text())
-    actual=hashlib.sha256(json.dumps(policy["tools"],sort_keys=True).encode()).hexdigest()
-    if proposal["toolReview"]["sha256"]!=actual:
-        raise ValueError("SEC-07 review does not match inventory")
+        if path.startswith(".github/workflows/") and path.endswith((".yml",".yaml")):
+            for package in re.findall(r"([A-Za-z0-9._-]+)==([0-9]+[.][0-9]+[.][0-9]+)", raw.decode()):
+                dependencies.add(package)
+                require(package not in blocked or expected.get(path) == sha(raw), "SEC-07 blocked install")
+            for action in re.findall(r"\buses:\s*['\"]?([^\s#'\"]+)", raw.decode()):
+                identity = tuple(action.split("@"))
+                actions.add(identity)
+                if identity not in tools or (identity in blocked and path in CORE):
+                    errors.add("SEC-07 missing action " + path)
+    require(dependencies <= tools, "SEC-07 unlisted dependency")
+    require(actions == {key for key in tools if "/" in key[0]}, "SEC-07 action inventory drift")
+    require(not (set(expected)-paths), "SEC-02 missing input")
+    require(not errors, ", ".join(sorted(errors)))
+    proposal = parse(blob("HEAD", "fers/tasks/FERS-11.json"))
+    require(proposal["toolReview"]["sha256"] == tool_digest(policy["tools"]), "SEC-07 inventory drift")
     if release:
         release_clearance(policy)
-    print("SEC structural checks passed; release review required" if not release else "SEC release checks passed")
+    print("SEC structural checks passed; no publication permission")
+
+
+def check_route(kind, purpose, caller, branch, approved):
+    require(branch == "main" and purpose in ("apk","book") and kind == purpose,
+            "SEC-08 wrong release purpose or branch")
+    require(caller in approved and approved[caller] == purpose, "SEC-08 unapproved distributor")
+
+
+def isolated_routes(get, policy):
+    listing = get("actions/workflows?per_page=100")
+    require(listing["total_count"] == len(listing["workflows"]), "SEC-08 incomplete workflow inventory")
+    allowed = {p for p in CORE if p.endswith(".yml")} | {".github/workflows/project-rules-guard.yml"}
+    for workflow in listing["workflows"]:
+        path = workflow["path"]
+        if workflow["state"] == "active" and path not in allowed:
+            ref = REPO + "/" + path + "@refs/heads/main"
+            require(ref in policy["distributors"] and path in policy["files"],
+                    "SEC-08 unisolated workflow " + path)
+
+
+def final_apk(candidate, previous, tested, version, reference, inspect):
+    # The runner supplies a digest from the completed migration tests, never from this file.
+    require(sha(previous.read_bytes()) == reference["sha256"], "wrong previous APK")
+    require(sha(candidate.read_bytes()) == tested, "untested APK")
+    prior_name, prior_code = inspect(previous)
+    name, code = inspect(candidate)
+    require(prior_name == reference["version"] and name == version and code > prior_code
+            and version_key(name) > version_key(prior_name), "APK rollback")
+    require(sha(candidate.read_bytes()) == tested and sha(previous.read_bytes()) == reference["sha256"],
+            "changed APK")
+
+
+def inspect_apk(path):
+    report = subprocess.check_output(["apksigner","verify","--print-certs",str(path)], text=True)
+    require(re.findall(r"^Signer #\d+ certificate SHA-256 digest: (\w+)$",report,re.M)
+            == ["50698721fa7eebaa599eef87c8f2c44714047d435b333292d3e2a9eb53c80038"], "APK certificate")
+    line = subprocess.check_output(["aapt","dump","badging",str(path)],text=True).splitlines()[0]
+    pkg = re.match(r"package: name='cz\.skolnipartak\.prototyp' versionCode='([0-9]+)' versionName='([^']+)'",line)
+    require(pkg, "APK identity")
+    return pkg[2], int(pkg[1])
+
 
 def history_security():
     objects={}
@@ -476,8 +579,9 @@ def history_security():
         raise ValueError("SEC-06 review required")
 
 def security_tests():
-    tools=[dict(name="fixture",version="1",status="pending"),
-           dict(name="unused",scope="legacy-only",status="blocked")]
+    fixture = dict(name="fixture",version="1",status="approved",approval="test",purpose="test",
+                   permissions="read",source="https://example.invalid/")
+    tools=[fixture,dict(fixture,name="unused",scope="legacy-only",status="blocked")]
     def digest(rows):
         return hashlib.sha256(json.dumps(rows,sort_keys=True).encode()).hexdigest()
     check_release(dict(tools=tools,advisory=["minor"],quarantine=[]),digest(tools))
@@ -505,15 +609,15 @@ def security_tests():
             raise ValueError("negative test "+code)
     if risks(wf,("uses: test/action@"+"a"*40).encode()):
         raise ValueError("SEC-05 false positive")
-    secure_tools([dict(status="approved",approval="synthetic")],True)
+    secure_tools([fixture],True)
     try:
-        secure_tools([dict(status="pending")],True)
+        secure_tools([dict(fixture,status="pending")],True)
     except ValueError:
         print("13 SEC fixtures passed")
         return
     raise ValueError("SEC-08 failed open")
 
-SECURITY=json.loads(r'''{
+SECURITY=parse(r'''{
   "base": "27dc17aa9f7103463bd35ec67c7f83794b751ed0",
   "tools": [
     {
@@ -681,6 +785,129 @@ SECURITY=json.loads(r'''{
       "status": "blocked",
       "approval": null,
       "scope": "legacy-only"
+    },
+    {
+      "name": "aapt",
+      "version": "runner image (unresolved)",
+      "status": "pending",
+      "source": "https://github.com/actions/runner-images",
+      "purpose": "Final APK manifest check",
+      "permissions": "runner"
+    },
+    {
+      "name": "adb",
+      "version": "runner image (unresolved)",
+      "status": "pending",
+      "source": "https://github.com/actions/runner-images",
+      "purpose": "CI",
+      "permissions": "runner"
+    },
+    {
+      "name": "bash",
+      "version": "runner image (unresolved)",
+      "status": "pending",
+      "source": "https://github.com/actions/runner-images",
+      "purpose": "CI",
+      "permissions": "runner"
+    },
+    {
+      "name": "sha256sum",
+      "version": "runner image (unresolved)",
+      "status": "pending",
+      "source": "https://github.com/actions/runner-images",
+      "purpose": "CI",
+      "permissions": "runner"
+    },
+    {
+      "name": "curl",
+      "version": "runner image (unresolved)",
+      "status": "pending",
+      "source": "https://github.com/actions/runner-images",
+      "purpose": "CI",
+      "permissions": "runner"
+    },
+    {
+      "name": "unzip",
+      "version": "runner image (unresolved)",
+      "status": "pending",
+      "source": "https://github.com/actions/runner-images",
+      "purpose": "CI",
+      "permissions": "runner"
+    },
+    {
+      "name": "zip",
+      "version": "runner image (unresolved)",
+      "status": "pending",
+      "source": "https://github.com/actions/runner-images",
+      "purpose": "CI",
+      "permissions": "runner"
+    },
+    {
+      "name": "jq",
+      "version": "runner image (unresolved)",
+      "status": "pending",
+      "source": "https://github.com/actions/runner-images",
+      "purpose": "CI",
+      "permissions": "runner"
+    },
+    {
+      "name": "javac",
+      "version": "runner image (unresolved)",
+      "status": "pending",
+      "source": "https://github.com/actions/runner-images",
+      "purpose": "CI",
+      "permissions": "runner"
+    },
+    {
+      "name": "d8",
+      "version": "runner image (unresolved)",
+      "status": "pending",
+      "source": "https://github.com/actions/runner-images",
+      "purpose": "CI",
+      "permissions": "runner"
+    },
+    {
+      "name": "zipalign",
+      "version": "runner image (unresolved)",
+      "status": "pending",
+      "source": "https://github.com/actions/runner-images",
+      "purpose": "CI",
+      "permissions": "runner"
+    },
+    {
+      "name": "aapt2",
+      "version": "runner image (unresolved)",
+      "status": "pending",
+      "source": "https://github.com/actions/runner-images",
+      "purpose": "CI",
+      "permissions": "runner"
+    },
+    {
+      "name": "pip",
+      "version": "runner image (unresolved)",
+      "status": "blocked",
+      "source": "https://github.com/actions/runner-images",
+      "purpose": "CI",
+      "permissions": "runner",
+      "scope": "legacy-only"
+    },
+    {
+      "name": "pdftotext",
+      "version": "runner image (unresolved)",
+      "status": "blocked",
+      "source": "https://github.com/actions/runner-images",
+      "purpose": "CI",
+      "permissions": "runner",
+      "scope": "legacy-only"
+    },
+    {
+      "name": "poppler-utils",
+      "version": "runner image (unresolved)",
+      "status": "blocked",
+      "source": "https://github.com/actions/runner-images",
+      "purpose": "CI",
+      "permissions": "runner",
+      "scope": "legacy-only"
     }
   ],
   "skills": [],
@@ -691,8 +918,6 @@ SECURITY=json.loads(r'''{
     ".github/scripts/check_project_rules.py": "2bea365386176419aaa615cc6b936c208918b6b77b19dd2fca3ff0a16814fd9f",
     ".github/workflows/book-upgrades.yml": "45940f015cc25986280ad6bd3b85952116c933a346ca4880733b532df543ce3f",
     ".github/workflows/build.ymlbuild-old.txt": "bbb0b54373838376b37d423bee64f41adf75eed80a5a0395b1b160c705cc933c",
-    ".github/workflows/fers-release.yml": "8e497e05a11b1a2f020d39da294fd371242c8e2004e4b1f9921f020d90ca8927",
-    ".github/workflows/fers.yml": "6552822cf8dbcfe0623ac9dd4d7f5b762549cbfa5ce5a5b091972b39777e571d",
     ".github/workflows/pdf-probe.yml": "c675e086002b6aeaeb05b7fb1dce0ef4c0de1952310ba07a27d2447764e05b49",
     ".github/workflows/project-rules-guard.yml": "94c049d1e7cddcb3a3b4279bd693d51cc8c0aad22d9570080c66226c9c010d15",
     ".github/workflows/release-0877.yml": "1932495b24ee532bfa9fce371706ad8d61ebd29d1dcae88acf67f07f4d22906c",
@@ -733,45 +958,8 @@ SECURITY=json.loads(r'''{
     ".github/workflows/skolni-v0873-ctecka.yml": "9dfa15a912b9b860c9ecabe269aff4d05e09e8c106d755745405ca9cb2a81d23",
     ".github/workflows/skolni-v0874-media.yml": "d5814f33e9dd417ceba735dd5a9b1023dd6c9a6d02d0e8370bfabc648fb3d961",
     ".github/workflows/skolni-v0875-plany.yml": "aa149d51783e73530a1f9ad6240432967c4bfc4fd42826ba2bdf2804f7eba7eb",
-    ".github/workflows/skolni-v0876-tyden.yml": "0b2c9056607e6fbe2555c03d23f0f9f7284c41ffec330c44360f95e921f81c5e",
-    "ci/legacy.py": "27db2fc829a91dc5f25c892aa763ab0012c9a6edf5c3fc2c7dc692b06e9dc128",
-    "ci/legacy_tests.py": "b6002c9cfc45e98defae59f6ca82d0d213fdf7e725e1837eac1717fc14aaf6f1",
-    "ci/links.py": "edb6492cf4d0d2016f87d90872e969f852b0378af2e74ef8f554ff85b7793a39",
-    "ci/links_tests.py": "f4a0562b688f794092e5eaf5ffd9de9a118fa09e6f2388adb031af0b19e39ef9",
-    "ci/pdf-probe/points.py": "3a05dfb42cd22aa72f03651a61852389b00219bdcaf1bb8a03326bd4ea68edc6",
-    "ci/pdf-probe/run.sh": "b3d6facfb58525c665f1f65c47e19fae78b999e7bc5cbffd2f56aff1cc02ee5c",
-    "ci/pdf.py": "c9a3502bf1deebe5864d55d6b966bdc0fe929537f150cd15fbd71d196646b543",
-    "ci/pdf_tests.py": "fcb282f181c24ce6bdf7bcd2981367f0455b08ab40454dadb3de5a450c5d648b",
-    "ci/polish.py": "343cba6bc9a3ebb433be7afe042e921be904293025a12d47fa459684a065d1c6",
-    "ci/polish_tests.py": "ab48868d797cfef33cb442c6ce315e50567b9b5a537d89461fad90e864fb8307",
-    "ci/split.py": "57af6e2ee06ea24c3bb6daac01874d9c53768247948df41841e5739b5ae470e1",
-    "fers/test.py": "0b6d65319807e95e3d8de5b7b24f842793f11dfd0e8e374d202fc8af5007541e",
-    "media/patch.py": "044b1febc358e887692b0eef85b7c5d754a142c36dfde332e6ccc1291cd3e1d5",
-    "media/publication.py": "91d9d00e9fc1c7d14b5f5a338036f45c105ffc88232718c001c6ddd7c10c4ae3",
-    "media/release_guard.py": "c5d80b970b0264dbead03b629f9ddf13b9c893d4a029093995a1a2f68f2fda94",
-    "media/test_media.py": "a070de5d66afa3c97e5b68b3fcc0fe6c02e59c8f02785ab61ca97f639ec35e28",
-    "media/test_publication.py": "a7c87f0d62e9ffb943c787afa3c0a1237ac5abcccfa557aa197923f93a16fded",
-    "media/test_release_guard.py": "84af6a014156b6d7bcba8b1d06a32bbc6a3d62f6547892b8ad31ffcb298cc116",
-    "media/tests.py": "6c64c0f8325cc104e0fe053a5517a4e3403a8ff9bfd1620f6b51a9bea8f89fd1",
-    "navigation/patch.py": "ba758ea4d94e6c5c2771519a9e4108c19ea98c3dbb7caa96d2da429efd1213a3",
-    "navigation/prepare_tests.py": "ec3885bc91cb2cdef69722d580c923d3e70bdfe112a195383956274e132fef38",
-    "navigation/test_navigation.py": "330686d2996a53324d2193b33f8721ae97d074072adca6afc78922a889a00a0e",
-    "plans/patch.py": "3cca92114686ce19602d42d7c373c313406c61de79a73d27fca8c4b49b27b268",
-    "plans/test_school.py": "a1d4e26b10361a6190512841c5f7ecf24349297f093eee389f14aa7562d7bcb2",
-    "plans/tests.py": "6b14ab21f997633c24e65ef21346c2c26ad5b5a9eb716c66b6a19f7540151f26",
-    "reader/patch.py": "f8d1323ddbd5a664b4cfa17e1c4288cfd4990e926c7b81831f7feca70edb6624",
-    "reader/tests.py": "52767a473e177993dd18344d37b657fa1fa429d75506f3586fb44fd063f35ec4",
-    "student/extract.py": "8b9b36abc4de4c2f74a275ff4c03d3c94e22b816a8ab6cf31c49cb13913d82f2",
-    "student/patch.py": "c83073d7435ecc9c5a4e26bded0967ca42d0343eb3bcdbfa3ab072a2db6bf7f1",
-    "student/test_student.py": "dbb99948e669e7f28de90547b2da6bb71a6d9511fff061a6982a7207edb884d7",
-    "student/tests.py": "7ef00371905b6bf87efd3051cce87ee33f2bdae7f3e4482ab2cbe8e80c2bd002",
-    "weekly/check.sh": "6938417d6f66c1ba64103e95a50d3b6ef05c7b1a212995ce61aa3a73ffd2fa78",
-    "weekly/patch.py": "b09437177f595da3c71a95711e5b2fb7567a1408c102b9b066f63190fb8558e4",
-    "weekly/tests.py": "76e2432cfc4728f83e67acc645a937fafe9c44787706943f0b11e7c23ac73d5b"
+    ".github/workflows/skolni-v0876-tyden.yml": "0b2c9056607e6fbe2555c03d23f0f9f7284c41ffec330c44360f95e921f81c5e"
   },
-  "self": [
-    "fers/check.py"
-  ],
   "exceptions": {
     ".github/workflows/book-upgrades.yml": [
       "SEC-04",
@@ -970,23 +1158,43 @@ SECURITY=json.loads(r'''{
     "A03",
     "A04",
     "A05"
-  ]
+  ],
+  "distributors": {}
 }''')
 
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["verify-apk"]:
+        _, _, candidate, previous, tested, version = sys.argv
+        final_apk(pathlib.Path(candidate), pathlib.Path(previous), tested, version,
+                  parse(blob("origin/main", APK))[-1], inspect_apk)
+        print("PASS candidate identity and tested bytes only")
+        sys.exit(0)
     if sys.argv[1:] == ["history"]:
         history_security()
         sys.exit(0)
     if sys.argv[1:] == ["security"]:
         security_tests()
-        security(SECURITY)
+        records = git("diff","--name-only","HEAD^","HEAD","--","fers/tasks").decode().splitlines()
+        require(len(records)==1, "Use preflight BASE for a multi-commit PR")
+        security(SECURITY, parse(blob("HEAD", records[0])))
         sys.exit(0)
     if sys.argv[1:] == ["release"]:
         require(os.environ["GITHUB_REPOSITORY"] == REPO and os.environ["GITHUB_REF_TYPE"] == "branch"
                 and os.environ["GITHUB_SHA"] == git("rev-parse","HEAD").decode().strip(), "release context")
-        kind=distribution(api, os.environ["GITHUB_REF_NAME"], os.environ["GITHUB_SHA"],
+        task=distribution(api, os.environ["GITHUB_REF_NAME"], os.environ["GITHUB_SHA"],
                      git("rev-parse","HEAD^{tree}").decode().strip())
-        security(SECURITY,kind=="apk")
+        caller = os.environ["GITHUB_WORKFLOW_REF"]
+        own = REPO + "/.github/workflows/fers-release.yml@refs/heads/" + os.environ["GITHUB_REF_NAME"]
+        if caller == own and not os.getenv("FERS_PURPOSE"):
+            security(SECURITY, task)
+            print("Post-merge verification only")
+        else:
+            check_route(task["kind"], os.getenv("FERS_PURPOSE"), caller, os.environ["GITHUB_REF_NAME"],
+                        SECURITY["distributors"])
+            isolated_routes(api, SECURITY)
+            security(SECURITY, task, release=True)
+            with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+                print("cleared=" + task["kind"], file=out)
         sys.exit(0)
     mode, base, *args = sys.argv[1:]
     task, tree = stage(base, maintenance=mode in ("preflight", "gate", "proposal"))

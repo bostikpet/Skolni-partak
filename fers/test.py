@@ -10,6 +10,82 @@ paths = f["CORE"] | {f["APK"], "fers/tasks/FERS-1.json"}
 tree = "a"*40
 
 
+class Security11(unittest.TestCase):
+    def test_numeric_versions(self):
+        old = f["parse"](f["blob"]("HEAD", f["APK"]))
+        new = dict(old[-1],version="1.0",asset=999,tag="one",sha256="e"*64)
+        self.assertEqual(f["versions"](old, old+[new]), new)
+        self.assertGreater(f["version_key"]("1.10"),f["version_key"]("1.9.9"))
+        for bad in ["1.0.0","1.0.0.0","0.99.9","1","1.0rc1","1.00","1.0.0.0.1"]:
+            row = dict(new,version=bad,asset=1000,tag="next",sha256="f"*64)
+            self.assertRaises(ValueError,f["versions"],old+[new],old+[new,row])
+
+    def test_changed_script_needs_current_proof(self):
+        path = "ci/pdf.py"
+        raw = b"print(42)"
+        guard = f["input_guard"]
+        guard(path,raw,{}, {path:f["sha"](raw)},set())
+        self.assertRaises(ValueError,guard,path,raw,{}, {path:"old"},set())
+        self.assertRaises(ValueError,guard,".github/workflows/new.yml",raw,{}, {},set())
+        self.assertIn("SEC-03",f["risks"](path,b"curl fixture | "+b"sh"))
+        for control in f["CORE"]:
+            self.assertRaises(ValueError,guard,control,raw,{}, {control:f["sha"](raw)},set())
+
+    def test_inventory(self):
+        tool = dict(name="test",version="1.0",source="https://example.invalid",purpose="check",
+                    permissions="read",status="approved",approval="test")
+        f["secure_tools"]([tool],True)
+        for rows in ([tool,tool],[dict(tool,status="pending")],[dict(tool,status="blocked")],
+                     [dict(tool,version="runner image (unresolved)")],[dict(tool,source="")],
+                     [dict(tool,approval=None)],[dict(tool,scope="legacy-only")]):
+            self.assertRaises(ValueError,f["release_inventory"],rows,f["tool_digest"](rows))
+        self.assertRaises(ValueError,f["check_release"],f["SECURITY"],f["tool_digest"](f["SECURITY"]["tools"]))
+
+    def test_release_route(self):
+        approve = f["check_route"]
+        allow = {"fixture":"apk"}
+        approve("apk","apk","fixture","main",allow)
+        for kind,purpose,caller,branch in [
+                ("controls","apk","fixture","main"), ("records","apk","fixture","main"),
+                ("book","apk","fixture","main"), ("apk","book","fixture","main"),
+                ("apk","apk","unknown","main"), ("apk","apk","fixture","dev/old")]:
+            self.assertRaises(ValueError,approve,kind,purpose,caller,branch,allow)
+        self.assertRaises(ValueError,approve,"apk","apk","fixture","main",f["SECURITY"]["distributors"])
+
+    def test_active_legacy_workflow(self):
+        legacy = dict(state="active",path=".github/workflows/release-0882.yml")
+        get = lambda _:dict(total_count=1,workflows=[legacy])
+        self.assertRaises(ValueError,f["isolated_routes"],get,f["SECURITY"])
+        legacy["state"]="disabled_manually"
+        f["isolated_routes"](get,f["SECURITY"])
+        self.assertRaises(ValueError,f["isolated_routes"],lambda _:dict(total_count=2,workflows=[]),f["SECURITY"])
+
+    def test_final_bytes_and_version(self):
+        previous, candidate = unittest.mock.Mock(), unittest.mock.Mock()
+        previous.read_bytes.return_value=b"previous"
+        candidate.read_bytes.return_value=b"tested"
+        ref=dict(version="0.8.9.4",sha256=f["sha"](b"previous"))
+        args=(candidate,previous,f["sha"](b"tested"),"1.0",ref)
+        verify = f["final_apk"]
+        inspect = lambda p: ("1.0",2) if p is candidate else (ref["version"],1)
+        verify(*args,inspect)
+        for meta in [("1.0",1),("1.0",0),("1.1",2)]:
+            self.assertRaises(ValueError,verify,*args,lambda p: meta if p is candidate else inspect(p))
+        candidate.read_bytes.side_effect=[b"tested",b"other"]
+        self.assertRaisesRegex(ValueError,"changed APK",verify,*args,inspect)
+        candidate.read_bytes.side_effect=[b"other"]
+        self.assertRaisesRegex(ValueError,"untested APK",verify,*args,inspect)
+
+    def test_signer_and_package(self):
+        signer="Signer #1 certificate SHA-256 digest: 50698721fa7eebaa599eef87c8f2c44714047d435b333292d3e2a9eb53c80038"
+        pkg="package: name='cz.skolnipartak.prototyp' versionCode='42' versionName='1.0'"
+        with patch("subprocess.check_output",side_effect=[signer,pkg]):
+            self.assertEqual(f["inspect_apk"]("fixture"),("1.0",42))
+        for output in ([signer+"0"],[signer+"\n"+signer],[signer,pkg.replace("prototyp","other")]):
+            with patch("subprocess.check_output",side_effect=output):
+                self.assertRaises(ValueError,f["inspect_apk"],"fixture")
+
+
 class Regression(unittest.TestCase):
     def test_security(self):
         f["security_tests"]()
