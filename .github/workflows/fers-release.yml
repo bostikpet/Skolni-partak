@@ -1,6 +1,14 @@
 name: FERS release verification
 on:
   workflow_call:
+    outputs:
+      cleared:
+        description: Explicit clearance for an approved caller only
+        value: ${{ jobs.release.outputs.cleared }}
+    inputs:
+      purpose:
+        required: true
+        type: string
   workflow_dispatch:
   push:
     branches: [main, 'dev/**', 'content/**', 'release/**', 'apk/**', 'books/**', 'ci/**', 'fix/**', 'test/**']
@@ -13,15 +21,19 @@ permissions:
 jobs:
   release:
     name: fers-release
+    outputs:
+      cleared: ${{ steps.review.outputs.cleared }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Require current trusted controls and reviewed tree
+      - id: review
+        name: Require current trusted controls and reviewed tree
         env:
           GH_TOKEN: ${{ github.token }}
+          FERS_PURPOSE: ${{ inputs.purpose }}
         run: |
           git diff --exit-code origin/main HEAD -- fers/check.py fers/test.py docs/FERS.md .github/workflows/fers.yml .github/workflows/fers-release.yml fers/apk.json
           git show origin/main:.github/scripts/check_project_rules.py > "$RUNNER_TEMP/rules.py"
