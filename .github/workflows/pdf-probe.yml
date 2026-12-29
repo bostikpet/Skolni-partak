@@ -7,7 +7,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 18
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
       - name: Compile isolated Android probe
@@ -20,7 +20,7 @@ jobs:
       - name: Check public plans
         run: |
           set -euo pipefail
-          command -v pdftotext || (sudo apt-get update -qq && sudo apt-get install -y poppler-utils)
+          command -v pdftotext
           while read -r hash url; do
             f=$(basename "$url")
             curl -fsS --retry 2 --max-time 25 "$url" -o "$f"

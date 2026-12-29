@@ -346,5 +346,95 @@ class Squash(unittest.TestCase):
             self.assertRaises(ValueError,self.check)
 
 
+class Distribution11(unittest.TestCase):
+    def test_exact_gate_and_receipt(self):
+        from pathlib import Path
+        policy = f["SECURITY"]
+        self.assertEqual(len(policy["distributors"]), 3)
+        for caller, kind in policy["distributors"].items():
+            path = caller.removeprefix(f["REPO"] + "/").removesuffix("@refs/heads/main")
+            raw = Path(path).read_bytes()
+            self.assertEqual(f["sha"](raw), policy["files"][path])
+            text = raw.decode()
+            self.assertIn("uses: ./.github/workflows/fers-release.yml\n    with:\n      purpose: " +
+                          kind + "\n      digest: ${{ inputs.sha256 }}", text)
+            if kind == "book":
+                self.assertIn("concurrency: textbook-publication", text)
+                self.assertIn("python3 media/publication.py", text)
+            else:
+                self.assertIn('verify-apk Skolni-partak.apk previous.apk "$TESTED"', text)
+                self.assertIn("needs.migration.result == 'success' && needs.migration.outputs.tested == inputs.sha256", text)
+            gate = ("if: success() && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'"
+                    " && needs.clearance.result == 'success' && needs.clearance.outputs.cleared == '" + kind + "'")
+            job = text.split("  publish" if "contents: write" in text else "  content:\n")[-1]
+            self.assertIn("needs: [clearance", job)
+            self.assertIn(gate, job)
+            self.assertNotIn("always()", job.split("  verify-block:")[0])
+            digest = "b"*64
+            task = dict(distribution=dict(caller=caller,sha256=digest))
+            def simulate(route=caller, purpose=kind, result="success", output=kind,
+                         tested=digest, migration="success", signature=True):
+                uploads = []
+                try:
+                    f["check_route"](kind,purpose,route,"main",policy["distributors"])
+                    f["approved_bytes"](task,route,tested)
+                    if result == "success" and output == kind and migration == "success" and signature:
+                        uploads.append(tested)
+                except ValueError:
+                    pass
+                return uploads
+            self.assertEqual(simulate(), [digest])
+            for bad in [dict(route="foreign"),dict(output=""),dict(result="skipped"),
+                        dict(result="failure"),dict(purpose="other"),dict(tested="a"*64),
+                        dict(output="other"),dict(migration="failure"),dict(signature=False)]:
+                self.assertEqual(simulate(**bad), [])
+            for invalid in [{}, dict(task,routine={})]:
+                self.assertRaises(ValueError,f["approved_bytes"],invalid,caller,digest)
+
+    def test_required_main(self):
+        checks = [dict(context=n,integration_id=15368) for n in ("project-rules-guard","fers-gate")]
+        params = dict(strict_required_status_checks_policy=True,required_status_checks=checks)
+        get = lambda _: [dict(type="required_status_checks",parameters=params)]
+        f["required_checks"](get)
+        checks.pop()
+        self.assertRaises(ValueError,f["required_checks"],get)
+
+    def test_draft_round_trip(self):
+        import subprocess, tempfile, pathlib
+        script = pathlib.Path(".github/scripts/distribute.sh").resolve()
+        with tempfile.TemporaryDirectory() as work:
+            root = pathlib.Path(work)
+            gh = root / "gh"
+            gh.write_text("""#!/bin/bash
+set -eu
+echo "$1 $2" >> log
+case "$1 $2" in
+  "api "*) echo main ;;
+  "release create") cp "$4" staged ;;
+  "release edit") touch published ;;
+  "release download")
+    cp staged "${!#}/candidate"
+    if [[ $BAD == draft || ( $BAD == public && -f published ) ]]; then
+      echo altered >> "${!#}/candidate"
+    fi ;;
+  *) exit 99 ;;
+esac
+""")
+            gh.chmod(0o700)
+            for bad in ("local","draft","public","none"):
+                folder = root/bad
+                folder.mkdir()
+                (folder/"candidate").write_bytes(b"fixture")
+                result = subprocess.run(["bash",script,"book","candidate",
+                                         f["sha"](b"wrong" if bad=="local" else b"fixture")],
+                    cwd=folder,capture_output=True,env=dict(PATH=work+":/usr/bin:/bin",BAD=bad,
+                    GITHUB_REF="refs/heads/main",GITHUB_EVENT_NAME="workflow_dispatch",
+                    GITHUB_RUN_ID="1",GITHUB_RUN_ATTEMPT="1",GITHUB_REPOSITORY="fixture",
+                    GITHUB_SHA="main",TMPDIR=str(folder)))
+                self.assertEqual(result.returncode == 0,bad=="none",result.stderr)
+                self.assertEqual((folder/"staged").exists(),bad!="local")
+                self.assertEqual((folder/"published").exists(),bad in ("public","none"))
+
+
 if __name__ == "__main__":
     unittest.main()

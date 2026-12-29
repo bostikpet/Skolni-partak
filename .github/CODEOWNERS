@@ -14,3 +14,8 @@
 /.github/project-rules.sha256 @bostikpet
 **/AGENTS.md @bostikpet
 **/AGENTS.override.md @bostikpet
+/.github/workflows/** @bostikpet
+/.github/scripts/** @bostikpet
+/.github/legacy/** @bostikpet
+/fers/** @bostikpet
+/docs/FERS.md @bostikpet

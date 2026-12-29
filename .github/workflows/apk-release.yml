@@ -1,0 +1,132 @@
+name: Ověření a distribuce podepsaného APK
+on:
+  workflow_dispatch:
+    inputs:
+      artifact:
+        description: ID artefaktu obsahujícího pouze Skolni-partak.apk
+        required: true
+        type: string
+      sha256:
+        description: Schválený SHA-256 APK
+        required: true
+        type: string
+      version:
+        description: Schválená verze
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+  checks: read
+  pull-requests: read
+  issues: read
+concurrency: apk-publication
+env:
+  TEST_VERSION: ${{ inputs.version }}
+  EXPECTED: ${{ inputs.sha256 }}
+jobs:
+  clearance:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/fers-release.yml
+    with:
+      purpose: apk
+      digest: ${{ inputs.sha256 }}
+    permissions:
+      contents: read
+      actions: read
+      checks: read
+      pull-requests: read
+      issues: read
+  migration:
+    needs: [clearance]
+    if: success() && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && needs.clearance.result == 'success' && needs.clearance.outputs.cleared == 'apk'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      tested: ${{ steps.result.outputs.tested }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Fetch approved bytes without executing artifact code
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT: ${{ inputs.artifact }}
+        run: |
+          set -euo pipefail
+          [[ $ARTIFACT =~ ^[1-9][0-9]*$ && $EXPECTED =~ ^[0-9a-f]{64}$ ]]
+          [[ $TEST_VERSION =~ ^[0-9]+([.][0-9]+){1,3}$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT/zip" > "$RUNNER_TEMP/input.zip"
+          [[ $(unzip -Z1 "$RUNNER_TEMP/input.zip") == Skolni-partak.apk ]]
+          unzip -p "$RUNNER_TEMP/input.zip" Skolni-partak.apk > Skolni-partak.apk
+          printf '%s  Skolni-partak.apk\n' "$EXPECTED" | sha256sum -c -
+          asset=$(git show origin/main:fers/apk.json | jq -er '.[-1].asset')
+          gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/$asset" > previous.apk
+          echo "$ANDROID_HOME/build-tools/35.0.0:$PATH" >> "$GITHUB_PATH"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: f820bf5dd8339a031ec84f73e72816e91d1de76f
+          path: reference
+          sparse-checkout: ci
+          persist-credentials: false
+      - run: |
+          set -euo pipefail
+          python3 -I fers/check.py verify-apk Skolni-partak.apk previous.apk "$EXPECTED" "$TEST_VERSION"
+          sudo chmod a+rw /dev/kvm
+      - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_2
+          disable-animations: true
+          emulator-boot-timeout: 1200
+          script: python3 -u reference/ci/book_upgrade.py
+      - id: result
+        run: |
+          set -euo pipefail
+          actual=$(sha256sum Skolni-partak.apk | cut -d' ' -f1)
+          [[ $actual == "$EXPECTED" ]]
+          echo "tested=$actual" >> "$GITHUB_OUTPUT"
+  publish:
+    needs: [clearance, migration]
+    if: success() && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && needs.clearance.result == 'success' && needs.clearance.outputs.cleared == 'apk' && needs.migration.result == 'success' && needs.migration.outputs.tested == inputs.sha256
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Fetch approved bytes without executing artifact code
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT: ${{ inputs.artifact }}
+        run: |
+          set -euo pipefail
+          [[ $ARTIFACT =~ ^[1-9][0-9]*$ && $EXPECTED =~ ^[0-9a-f]{64}$ ]]
+          [[ $TEST_VERSION =~ ^[0-9]+([.][0-9]+){1,3}$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT/zip" > "$RUNNER_TEMP/input.zip"
+          [[ $(unzip -Z1 "$RUNNER_TEMP/input.zip") == Skolni-partak.apk ]]
+          unzip -p "$RUNNER_TEMP/input.zip" Skolni-partak.apk > Skolni-partak.apk
+          printf '%s  Skolni-partak.apk\n' "$EXPECTED" | sha256sum -c -
+          asset=$(git show origin/main:fers/apk.json | jq -er '.[-1].asset')
+          gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/$asset" > previous.apk
+          echo "$ANDROID_HOME/build-tools/35.0.0:$PATH" >> "$GITHUB_PATH"
+      - name: Compare migration digest and both signed APKs before draft
+        env:
+          TESTED: ${{ needs.migration.outputs.tested }}
+        run: |
+          set -euo pipefail
+          [[ $TESTED == "$EXPECTED" ]]
+          python3 -I fers/check.py verify-apk Skolni-partak.apk previous.apk "$TESTED" "$TEST_VERSION"
+          mv Skolni-partak.apk "Skolni-partak-$TEST_VERSION.apk"
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TESTED: ${{ needs.migration.outputs.tested }}
+        run: bash .github/scripts/distribute.sh apk "Skolni-partak-$TEST_VERSION.apk" "$TESTED"

@@ -6,6 +6,9 @@ on:
         description: Explicit clearance for an approved caller only
         value: ${{ jobs.release.outputs.cleared }}
     inputs:
+      digest:
+        required: true
+        type: string
       purpose:
         required: true
         type: string
@@ -33,6 +36,7 @@ jobs:
         name: Require current trusted controls and reviewed tree
         env:
           GH_TOKEN: ${{ github.token }}
+          FERS_DIGEST: ${{ inputs.digest }}
           FERS_PURPOSE: ${{ inputs.purpose }}
         run: |
           git diff --exit-code origin/main HEAD -- fers/check.py fers/test.py docs/FERS.md .github/workflows/fers.yml .github/workflows/fers-release.yml fers/apk.json

@@ -389,6 +389,8 @@ def risks(path, raw):
         if re.search(r"pull_request_target|continue-on-error:\s*true|\$\{\{\s*github\.event\.(?:issue|comment|pull_request)\.(?:body|title)",text):
             issues.add("SEC-05")
         for action in re.findall(r"\buses:\s*([^\s#]+)",text):
+            if action == "./.github/workflows/fers-release.yml":
+                continue
             if not re.fullmatch(r"[\w./-]+@[0-9a-f]{40}",action):
                 issues.add("SEC-05")
     return issues
@@ -434,7 +436,7 @@ def check_release(policy, digest):
 
 
 def release_clearance(policy):
-    record = parse(blob("origin/main", "fers/tasks/FERS-11.json"))
+    record = parse(blob("origin/main", "fers/tasks/FERS-11-DIST.json"))
     check_release(policy, record["toolReview"]["sha256"])
 
 
@@ -500,17 +502,21 @@ def security(policy, task, release=False):
         if path.startswith(".github/workflows/") and path.endswith((".yml",".yaml")):
             for package in re.findall(r"([A-Za-z0-9._-]+)==([0-9]+[.][0-9]+[.][0-9]+)", raw.decode()):
                 dependencies.add(package)
-                require(package not in blocked or expected.get(path) == sha(raw), "SEC-07 blocked install")
+                require(package not in blocked, "SEC-07 blocked install")
             for action in re.findall(r"\buses:\s*['\"]?([^\s#'\"]+)", raw.decode()):
+                if action == "./.github/workflows/fers-release.yml":
+                    require(REPO + "/" + path + "@refs/heads/main" in policy["distributors"],
+                            "SEC-08 foreign caller")
+                    continue
                 identity = tuple(action.split("@"))
                 actions.add(identity)
-                if identity not in tools or (identity in blocked and path in CORE):
+                if identity not in tools or identity in blocked:
                     errors.add("SEC-07 missing action " + path)
     require(dependencies <= tools, "SEC-07 unlisted dependency")
     require(actions == {key for key in tools if "/" in key[0]}, "SEC-07 action inventory drift")
     require(not (set(expected)-paths), "SEC-02 missing input")
     require(not errors, ", ".join(sorted(errors)))
-    proposal = parse(blob("HEAD", "fers/tasks/FERS-11.json"))
+    proposal = parse(blob("HEAD", "fers/tasks/FERS-11-DIST.json"))
     require(proposal["toolReview"]["sha256"] == tool_digest(policy["tools"]), "SEC-07 inventory drift")
     if release:
         release_clearance(policy)
@@ -523,10 +529,29 @@ def check_route(kind, purpose, caller, branch, approved):
     require(caller in approved and approved[caller] == purpose, "SEC-08 unapproved distributor")
 
 
+def approved_bytes(task, caller, digest):
+    require("routine" not in task and re.fullmatch("[a-f0-9]{64}", digest or "")
+            and task.get("distribution") == {"caller": caller, "sha256": digest},
+            "SEC-08 missing reviewed artifact")
+
+
+def required_checks(get):
+    rules = get("rules/branches/main?per_page=100")
+    for rule in rules:
+        if rule["type"] == "required_status_checks":
+            params = rule["parameters"]
+            names = {r["context"] for r in params["required_status_checks"]
+                     if r.get("integration_id") == 15368}
+            if params.get("strict_required_status_checks_policy") and {
+                    "project-rules-guard", "fers-gate"} <= names:
+                return
+    raise ValueError("SEC-08 required checks missing")
+
+
 def isolated_routes(get, policy):
     listing = get("actions/workflows?per_page=100")
     require(listing["total_count"] == len(listing["workflows"]), "SEC-08 incomplete workflow inventory")
-    allowed = {p for p in CORE if p.endswith(".yml")} | {".github/workflows/project-rules-guard.yml"}
+    allowed = {p for p in CORE if p.endswith(".yml")} | {".github/workflows/project-rules-guard.yml", ".github/workflows/pdf-probe.yml"}
     for workflow in listing["workflows"]:
         path = workflow["path"]
         if workflow["state"] == "active" and path not in allowed:
@@ -618,34 +643,13 @@ def security_tests():
     raise ValueError("SEC-08 failed open")
 
 SECURITY=parse(r'''{
-  "base": "27dc17aa9f7103463bd35ec67c7f83794b751ed0",
+  "base": "9f47a884d9ca361c1db222c8f6779c19b288b505",
   "tools": [
     {
       "name": "actions/checkout",
       "version": "11d5960a326750d5838078e36cf38b85af677262",
       "source": "https://github.com/actions/checkout",
       "purpose": "checkout",
-      "permissions": "job token per locked workflow",
-      "sha256": null,
-      "status": "pending",
-      "approval": null
-    },
-    {
-      "name": "actions/checkout",
-      "version": "v4",
-      "source": "https://github.com/actions/checkout",
-      "purpose": "checkout",
-      "permissions": "job token per locked workflow",
-      "sha256": null,
-      "status": "blocked",
-      "approval": null,
-      "scope": "legacy-only"
-    },
-    {
-      "name": "actions/download-artifact",
-      "version": "d3f86a106a0bac45b974a628896c90dbdf5c8093",
-      "source": "https://github.com/actions/download-artifact",
-      "purpose": "download-artifact",
       "permissions": "job token per locked workflow",
       "sha256": null,
       "status": "pending",
@@ -662,17 +666,6 @@ SECURITY=parse(r'''{
       "approval": null
     },
     {
-      "name": "actions/upload-artifact",
-      "version": "v4",
-      "source": "https://github.com/actions/upload-artifact",
-      "purpose": "upload-artifact",
-      "permissions": "job token per locked workflow",
-      "sha256": null,
-      "status": "blocked",
-      "approval": null,
-      "scope": "legacy-only"
-    },
-    {
       "name": "reactivecircus/android-emulator-runner",
       "version": "a421e43855164a8197daf9d8d40fe71c6996bb0d",
       "source": "https://github.com/reactivecircus/android-emulator-runner",
@@ -681,17 +674,6 @@ SECURITY=parse(r'''{
       "sha256": null,
       "status": "pending",
       "approval": null
-    },
-    {
-      "name": "reactivecircus/android-emulator-runner",
-      "version": "v2",
-      "source": "https://github.com/reactivecircus/android-emulator-runner",
-      "purpose": "android-emulator-runner",
-      "permissions": "job token per locked workflow",
-      "sha256": null,
-      "status": "blocked",
-      "approval": null,
-      "scope": "legacy-only"
     },
     {
       "name": "python3",
@@ -892,7 +874,7 @@ SECURITY=parse(r'''{
       "scope": "legacy-only"
     },
     {
-      "name": "pdftotext",
+      "name": "poppler-utils",
       "version": "runner image (unresolved)",
       "status": "blocked",
       "source": "https://github.com/actions/runner-images",
@@ -901,251 +883,87 @@ SECURITY=parse(r'''{
       "scope": "legacy-only"
     },
     {
-      "name": "poppler-utils",
+      "name": "Pillow",
+      "status": "pending",
       "version": "runner image (unresolved)",
-      "status": "blocked",
+      "permissions": "read",
       "source": "https://github.com/actions/runner-images",
-      "purpose": "CI",
-      "permissions": "runner",
-      "scope": "legacy-only"
+      "purpose": "Content Builder"
+    },
+    {
+      "name": "pdftotext",
+      "status": "pending",
+      "version": "runner image (unresolved)",
+      "permissions": "read",
+      "source": "https://github.com/actions/runner-images",
+      "purpose": "PDF"
     }
   ],
   "skills": [],
   "files": {
-    ".github/ build.yml": "131522e3602beac1d1ebfe40c4515b272fe8f1bbbde9c812df089c957993532f",
-    ".github/CODEOWNERS": "858306d7a4fae0295d762c60f332c19516450c3ed1768cb020631c877210f27b",
+    "student/extract.py": "3fde0ada2db9fd08617381ad472d1480fd5f9c9d68bb2b0e2db5f97e075def16",
     ".github/project-rules.sha256": "1963694239183620d1615ae51ed3739e2054b11083e8393c1969aa5e4273d3c7",
-    ".github/scripts/check_project_rules.py": "2bea365386176419aaa615cc6b936c208918b6b77b19dd2fca3ff0a16814fd9f",
-    ".github/workflows/book-upgrades.yml": "45940f015cc25986280ad6bd3b85952116c933a346ca4880733b532df543ce3f",
+    ".github/CODEOWNERS": "79b8d852d4e49c6f48953ff98d7bc22c89510d0541ac4c4ffb4150a1a551213f",
+    ".github/ build.yml": "131522e3602beac1d1ebfe40c4515b272fe8f1bbbde9c812df089c957993532f",
+    ".github/legacy/skolni-parallel.yml": "8c38d1792114d814b6f51e20774ada2cdda0050d96e3203e77fb1cd5301d7f86",
+    ".github/legacy/skolni-v083-obtiznost.yml": "f41284dd6911efc77bc8cc5953578d8a8fbd69258a106bce0869e92f40bb13cd",
+    ".github/legacy/skolni-v0861-kontrola-obrazku.yml": "7dc869839a9985c4f431ec65d0cde973af7bd3cf8a4ae2d377213ee08744ac17",
+    ".github/legacy/skolni-v0831-automaticke-testy-r2.yml": "77847f420af066591d35c09d166a23693dc469beb562f3e7217fd775cc237ad4",
+    ".github/legacy/skolni-v06-8-predmetu.yml": "06c85cc4309bbead0e474bef9201fd1ca4ac19ee4860f92e745f48453554dbe1",
+    ".github/legacy/skolni-v05-dejepis-pilot(1).yml": "6628ad30ad9050369a493506295f1274255b2c5a2ea7505ffc018d8beb80db2e",
+    ".github/legacy/release-0879.yml": "b64f557780089ddf89e6fcb861fcbf0adaf784926e98bb110cea50b9afb680ed",
+    ".github/legacy/skolni-v0874-media.yml": "d5814f33e9dd417ceba735dd5a9b1023dd6c9a6d02d0e8370bfabc648fb3d961",
+    ".github/legacy/skolni-v0863-stabilizace-r4.yml": "fcd9c9690819639143d4a574e366b55332a13f659e8d7b4ddd2a5c8f77da556a",
+    ".github/legacy/skolni-v04-pdf.yml": "4a7239b6b3be21e501cc7b7cfb26d83ced584a6cb6c988a83cdb21ac089e6608",
+    ".github/legacy/release-0882.yml": "983388dcee6c6ebe03dcdf3bc2cea734b90ca5ca0575c724eaca6e143789c950",
+    ".github/legacy/skolni-v07-univerzalni-ucivo.yml": "114031bcc63c7d041ebd08beef571e9a2e5330676dc7de33285e3ce8209c4472",
+    ".github/legacy/skolni-v0863-stabilizace-r1.yml": "6fe858690afb3c2792649d3f674d3c447f2ee2b1decfd2c87839ba8137ad6c4c",
+    ".github/legacy/skolni-v0862-univerzalni-import-r1.yml": "e1cd8495ce446de5a5adcb45c3956dc57ffab43742a8aa3f05fe46378f79b1af",
+    ".github/legacy/skolni-v04-pdf-r2(1).yml": "8453a6b4ab50c2670f9982e3729558831725b15babc52e0a7d8918664cee79bd",
+    ".github/legacy/skolni-v0863-stabilizace-r2.yml": "1bc80ef0b63122fd21799da1b0e8b0f41eb122970d312b3d6980866d7fac1fe4",
+    ".github/legacy/skolni-v0861-ucebnice-mekkysi-r2.yml": "607bc198eede993c744766d6958739b40b27c7cf6e782e25c5b3068ec74d29ad",
+    ".github/legacy/skolni-v0861-ucebnice-mekkysi.yml": "cafcea2094df33b4d67a116765e226b8e1737b310db2409fad685e9b45a9f156",
+    ".github/legacy/skolni-v0862-zverejneni-apk.yml": "e3097482ceb9f9d50ac92f482af90e67f3a7beb3befdfb52bef0acc5748d5562",
+    ".github/legacy/skolni-v0863-stabilizace-r3.yml": "5ca0740896a65fe125fb9fd97ff0dc6d5628edce3b16532ce4e877e1cf17dee8",
+    ".github/legacy/skolni-v086-interaktivni-ucebnice-r2.yml": "a8f4c71b581087f0d9765a1b5242e7a994ff18a96c41057a95a22f6e3162d95b",
+    ".github/legacy/skolni-v0873-ctecka.yml": "9dfa15a912b9b860c9ecabe269aff4d05e09e8c106d755745405ca9cb2a81d23",
+    ".github/legacy/skolni-v0871-navigace.yml": "9d2ed2b5814e7e16a31ea354fae341868fce2129ad601f940580201660a7578b",
+    ".github/legacy/skolni-v082-statistiky.yml": "294ca6249677efd925f61d00e73193098262489e970e86034892fc76bf49ffbd",
+    ".github/legacy/skolni-v0875-plany.yml": "aa149d51783e73530a1f9ad6240432967c4bfc4fd42826ba2bdf2804f7eba7eb",
+    ".github/legacy/skolni-v084-inteligentni-procvicovani.yml": "1e6c766dfa2bfdc50a9e70f098eaf686f5a6183279ba1e16653c49a3b1ccdd10",
+    ".github/legacy/release-0880.yml": "f64488474f7419d9d28e6c79f288a1676f6220f9a61373c5e3061df09c200afa",
+    ".github/legacy/release-0878.yml": "3629e3e07f9e214a5e10fffffb8563f63920d9a25b11f0b09fd0dace376ae8cd",
+    ".github/legacy/release-0881.yml": "308ae18da4d44f503c9faf2f4abba3df9009a166f8dbac5f58ea61546b124b88",
+    ".github/legacy/skolni-v0831-automaticke-testy.yml": "46930e565d4f4077e8264255fcdacf800a3d517d76d1f8a04ece8f87049ced6e",
+    ".github/legacy/skolni-v0872-student.yml": "c51db798d041916033d1cab1605b0b815db9682235c9ba95d67b0d026e6e6dd7",
+    ".github/legacy/skolni-v081-obnova.yml": "b1f20f7bc2514cb397469f9b69280e30b609e248816ecfffbd8a1fabbd4578ce",
+    ".github/legacy/skolni-v0861-kontrola-obrazku-r2.yml": "4ebdb2f2920ea98f880d29d0f03cf2ef6dec49bf5379b14d957f2e101ce79506",
+    ".github/legacy/skolni-v08-zalohy.yml": "b3e83a91316a6f34dc1aabb27d6da06c02aff89920c6f8d2a156d2dfdacdd4e3",
+    ".github/legacy/skolni-v086-interaktivni-ucebnice.yml": "efa3650094bfadea70451e093421170c8006e63d2380c7bc99fec2f8d4fc2fcc",
+    ".github/legacy/release-0877.yml": "1932495b24ee532bfa9fce371706ad8d61ebd29d1dcae88acf67f07f4d22906c",
+    ".github/legacy/skolni-v0876-tyden.yml": "0b2c9056607e6fbe2555c03d23f0f9f7284c41ffec330c44360f95e921f81c5e",
+    ".github/legacy/skolni-v085-obrazkovy-atlas.yml": "6a6f3b961fa25b0e9024beec3622aeb3961ade08aceff17e6b5b8fc7f955d6e7",
+    ".github/scripts/check_project_rules.py": "9ea9bb2f99153a387a42d7808591e6676fb2001ad03fa5dbe0a4ecdf4238df4e",
+    ".github/scripts/distribute.sh": "0eca910127708a75ce92c34443ee970bce58c24d49dac90319bb795c04b80272",
+    ".github/workflows/pdf-probe.yml": "befd097eb3268e02916ca7d07d0cfb35e1f83a9bbc9d6de180d321f88f40db5f",
     ".github/workflows/build.ymlbuild-old.txt": "bbb0b54373838376b37d423bee64f41adf75eed80a5a0395b1b160c705cc933c",
-    ".github/workflows/pdf-probe.yml": "c675e086002b6aeaeb05b7fb1dce0ef4c0de1952310ba07a27d2447764e05b49",
-    ".github/workflows/project-rules-guard.yml": "94c049d1e7cddcb3a3b4279bd693d51cc8c0aad22d9570080c66226c9c010d15",
-    ".github/workflows/release-0877.yml": "1932495b24ee532bfa9fce371706ad8d61ebd29d1dcae88acf67f07f4d22906c",
-    ".github/workflows/release-0878.yml": "3629e3e07f9e214a5e10fffffb8563f63920d9a25b11f0b09fd0dace376ae8cd",
-    ".github/workflows/release-0879.yml": "b64f557780089ddf89e6fcb861fcbf0adaf784926e98bb110cea50b9afb680ed",
-    ".github/workflows/release-0880.yml": "f64488474f7419d9d28e6c79f288a1676f6220f9a61373c5e3061df09c200afa",
-    ".github/workflows/release-0881.yml": "308ae18da4d44f503c9faf2f4abba3df9009a166f8dbac5f58ea61546b124b88",
-    ".github/workflows/release-0882.yml": "983388dcee6c6ebe03dcdf3bc2cea734b90ca5ca0575c724eaca6e143789c950",
-    ".github/workflows/skolni-content-builder-v1.yml": "b76b85c4144283c96b4b32ae34160546bbf8acf9dad80f9a0c6e7b5754aa4b16",
-    ".github/workflows/skolni-parallel.yml": "8c38d1792114d814b6f51e20774ada2cdda0050d96e3203e77fb1cd5301d7f86",
-    ".github/workflows/skolni-v04-pdf-r2(1).yml": "8453a6b4ab50c2670f9982e3729558831725b15babc52e0a7d8918664cee79bd",
-    ".github/workflows/skolni-v04-pdf.yml": "4a7239b6b3be21e501cc7b7cfb26d83ced584a6cb6c988a83cdb21ac089e6608",
-    ".github/workflows/skolni-v05-dejepis-pilot(1).yml": "6628ad30ad9050369a493506295f1274255b2c5a2ea7505ffc018d8beb80db2e",
-    ".github/workflows/skolni-v06-8-predmetu.yml": "06c85cc4309bbead0e474bef9201fd1ca4ac19ee4860f92e745f48453554dbe1",
-    ".github/workflows/skolni-v07-univerzalni-ucivo.yml": "114031bcc63c7d041ebd08beef571e9a2e5330676dc7de33285e3ce8209c4472",
-    ".github/workflows/skolni-v08-zalohy.yml": "b3e83a91316a6f34dc1aabb27d6da06c02aff89920c6f8d2a156d2dfdacdd4e3",
-    ".github/workflows/skolni-v081-obnova.yml": "b1f20f7bc2514cb397469f9b69280e30b609e248816ecfffbd8a1fabbd4578ce",
-    ".github/workflows/skolni-v082-statistiky.yml": "294ca6249677efd925f61d00e73193098262489e970e86034892fc76bf49ffbd",
-    ".github/workflows/skolni-v083-obtiznost.yml": "f41284dd6911efc77bc8cc5953578d8a8fbd69258a106bce0869e92f40bb13cd",
-    ".github/workflows/skolni-v0831-automaticke-testy-r2.yml": "77847f420af066591d35c09d166a23693dc469beb562f3e7217fd775cc237ad4",
-    ".github/workflows/skolni-v0831-automaticke-testy.yml": "46930e565d4f4077e8264255fcdacf800a3d517d76d1f8a04ece8f87049ced6e",
-    ".github/workflows/skolni-v084-inteligentni-procvicovani.yml": "1e6c766dfa2bfdc50a9e70f098eaf686f5a6183279ba1e16653c49a3b1ccdd10",
-    ".github/workflows/skolni-v085-obrazkovy-atlas.yml": "6a6f3b961fa25b0e9024beec3622aeb3961ade08aceff17e6b5b8fc7f955d6e7",
-    ".github/workflows/skolni-v086-interaktivni-ucebnice-r2.yml": "a8f4c71b581087f0d9765a1b5242e7a994ff18a96c41057a95a22f6e3162d95b",
-    ".github/workflows/skolni-v086-interaktivni-ucebnice.yml": "efa3650094bfadea70451e093421170c8006e63d2380c7bc99fec2f8d4fc2fcc",
-    ".github/workflows/skolni-v0861-kontrola-obrazku-r2.yml": "4ebdb2f2920ea98f880d29d0f03cf2ef6dec49bf5379b14d957f2e101ce79506",
-    ".github/workflows/skolni-v0861-kontrola-obrazku.yml": "7dc869839a9985c4f431ec65d0cde973af7bd3cf8a4ae2d377213ee08744ac17",
-    ".github/workflows/skolni-v0861-ucebnice-mekkysi-r2.yml": "607bc198eede993c744766d6958739b40b27c7cf6e782e25c5b3068ec74d29ad",
-    ".github/workflows/skolni-v0861-ucebnice-mekkysi.yml": "cafcea2094df33b4d67a116765e226b8e1737b310db2409fad685e9b45a9f156",
-    ".github/workflows/skolni-v0862-univerzalni-import-r1.yml": "e1cd8495ce446de5a5adcb45c3956dc57ffab43742a8aa3f05fe46378f79b1af",
-    ".github/workflows/skolni-v0862-zverejneni-apk.yml": "e3097482ceb9f9d50ac92f482af90e67f3a7beb3befdfb52bef0acc5748d5562",
-    ".github/workflows/skolni-v0863-stabilizace-r1.yml": "6fe858690afb3c2792649d3f674d3c447f2ee2b1decfd2c87839ba8137ad6c4c",
-    ".github/workflows/skolni-v0863-stabilizace-r2.yml": "1bc80ef0b63122fd21799da1b0e8b0f41eb122970d312b3d6980866d7fac1fe4",
-    ".github/workflows/skolni-v0863-stabilizace-r3.yml": "5ca0740896a65fe125fb9fd97ff0dc6d5628edce3b16532ce4e877e1cf17dee8",
-    ".github/workflows/skolni-v0863-stabilizace-r4.yml": "fcd9c9690819639143d4a574e366b55332a13f659e8d7b4ddd2a5c8f77da556a",
-    ".github/workflows/skolni-v0871-navigace.yml": "9d2ed2b5814e7e16a31ea354fae341868fce2129ad601f940580201660a7578b",
-    ".github/workflows/skolni-v0872-student.yml": "c51db798d041916033d1cab1605b0b815db9682235c9ba95d67b0d026e6e6dd7",
-    ".github/workflows/skolni-v0873-ctecka.yml": "9dfa15a912b9b860c9ecabe269aff4d05e09e8c106d755745405ca9cb2a81d23",
-    ".github/workflows/skolni-v0874-media.yml": "d5814f33e9dd417ceba735dd5a9b1023dd6c9a6d02d0e8370bfabc648fb3d961",
-    ".github/workflows/skolni-v0875-plany.yml": "aa149d51783e73530a1f9ad6240432967c4bfc4fd42826ba2bdf2804f7eba7eb",
-    ".github/workflows/skolni-v0876-tyden.yml": "0b2c9056607e6fbe2555c03d23f0f9f7284c41ffec330c44360f95e921f81c5e"
+    ".github/workflows/apk-release.yml": "1415b3bae9a59bdd685ede5227c911b9b13135f022267f1126c76f73393a2197",
+    ".github/workflows/book-upgrades.yml": "378e06a2a1b19fb5e2a110c5d42569550e314692ae6e261fe2cadebaa3074515",
+    ".github/workflows/project-rules-guard.yml": "437446d80e7cd75bcabccbfcab9f0b67d141ff8081ad0797d7af832a77ff21bc",
+    ".github/workflows/skolni-content-builder-v1.yml": "13f0e23ca5c2911737297c91b95a78fe2a064c2df0d79e5cfa91eab28f0af73e"
   },
   "exceptions": {
+    ".github/workflows/apk-release.yml": [
+      "SEC-04"
+    ],
     ".github/workflows/book-upgrades.yml": [
-      "SEC-04",
-      "SEC-05"
+      "SEC-04"
     ],
     ".github/workflows/build.ymlbuild-old.txt": [
       "SEC-04"
-    ],
-    ".github/workflows/pdf-probe.yml": [
-      "SEC-05"
-    ],
-    ".github/workflows/project-rules-guard.yml": [
-      "SEC-05"
-    ],
-    ".github/workflows/release-0877.yml": [
-      "SEC-04"
-    ],
-    ".github/workflows/release-0878.yml": [
-      "SEC-04"
-    ],
-    ".github/workflows/release-0879.yml": [
-      "SEC-04"
-    ],
-    ".github/workflows/release-0880.yml": [
-      "SEC-04"
-    ],
-    ".github/workflows/release-0881.yml": [
-      "SEC-04"
-    ],
-    ".github/workflows/release-0882.yml": [
-      "SEC-04"
-    ],
-    ".github/workflows/skolni-content-builder-v1.yml": [
-      "SEC-04",
-      "SEC-05"
-    ],
-    ".github/workflows/skolni-parallel.yml": [
-      "SEC-05"
-    ],
-    ".github/workflows/skolni-v04-pdf-r2(1).yml": [
-      "SEC-04"
-    ],
-    ".github/workflows/skolni-v04-pdf.yml": [
-      "SEC-04"
-    ],
-    ".github/workflows/skolni-v05-dejepis-pilot(1).yml": [
-      "SEC-04"
-    ],
-    ".github/workflows/skolni-v06-8-predmetu.yml": [
-      "SEC-04",
-      "SEC-05"
-    ],
-    ".github/workflows/skolni-v07-univerzalni-ucivo.yml": [
-      "SEC-04",
-      "SEC-05"
-    ],
-    ".github/workflows/skolni-v08-zalohy.yml": [
-      "SEC-04",
-      "SEC-05"
-    ],
-    ".github/workflows/skolni-v081-obnova.yml": [
-      "SEC-04",
-      "SEC-05"
-    ],
-    ".github/workflows/skolni-v082-statistiky.yml": [
-      "SEC-04",
-      "SEC-05"
-    ],
-    ".github/workflows/skolni-v083-obtiznost.yml": [
-      "SEC-04",
-      "SEC-05"
-    ],
-    ".github/workflows/skolni-v0831-automaticke-testy-r2.yml": [
-      "SEC-05"
-    ],
-    ".github/workflows/skolni-v0831-automaticke-testy.yml": [
-      "SEC-05"
-    ],
-    ".github/workflows/skolni-v084-inteligentni-procvicovani.yml": [
-      "SEC-04",
-      "SEC-05"
-    ],
-    ".github/workflows/skolni-v085-obrazkovy-atlas.yml": [
-      "SEC-04",
-      "SEC-05"
-    ],
-    ".github/workflows/skolni-v086-interaktivni-ucebnice-r2.yml": [
-      "SEC-04",
-      "SEC-05"
-    ],
-    ".github/workflows/skolni-v086-interaktivni-ucebnice.yml": [
-      "SEC-04",
-      "SEC-05"
-    ],
-    ".github/workflows/skolni-v0861-ucebnice-mekkysi-r2.yml": [
-      "SEC-04",
-      "SEC-05"
-    ],
-    ".github/workflows/skolni-v0861-ucebnice-mekkysi.yml": [
-      "SEC-04",
-      "SEC-05"
-    ],
-    ".github/workflows/skolni-v0862-univerzalni-import-r1.yml": [
-      "SEC-05"
-    ],
-    ".github/workflows/skolni-v0862-zverejneni-apk.yml": [
-      "SEC-04"
-    ],
-    ".github/workflows/skolni-v0863-stabilizace-r1.yml": [
-      "SEC-04",
-      "SEC-05"
-    ],
-    ".github/workflows/skolni-v0863-stabilizace-r2.yml": [
-      "SEC-04",
-      "SEC-05"
-    ],
-    ".github/workflows/skolni-v0863-stabilizace-r3.yml": [
-      "SEC-04",
-      "SEC-05"
-    ],
-    ".github/workflows/skolni-v0863-stabilizace-r4.yml": [
-      "SEC-04",
-      "SEC-05"
-    ],
-    ".github/workflows/skolni-v0871-navigace.yml": [
-      "SEC-04",
-      "SEC-05"
-    ],
-    ".github/workflows/skolni-v0872-student.yml": [
-      "SEC-04",
-      "SEC-05"
-    ],
-    ".github/workflows/skolni-v0873-ctecka.yml": [
-      "SEC-04",
-      "SEC-05"
-    ],
-    ".github/workflows/skolni-v0874-media.yml": [
-      "SEC-04",
-      "SEC-05"
-    ],
-    ".github/workflows/skolni-v0875-plany.yml": [
-      "SEC-04",
-      "SEC-05"
-    ],
-    ".github/workflows/skolni-v0876-tyden.yml": [
-      "SEC-04",
-      "SEC-05"
     ]
   },
-  "legacyWrite": [
-    ".github/workflows/book-upgrades.yml",
-    ".github/workflows/build.ymlbuild-old.txt",
-    ".github/workflows/release-0877.yml",
-    ".github/workflows/release-0878.yml",
-    ".github/workflows/release-0879.yml",
-    ".github/workflows/release-0880.yml",
-    ".github/workflows/release-0881.yml",
-    ".github/workflows/release-0882.yml",
-    ".github/workflows/skolni-content-builder-v1.yml",
-    ".github/workflows/skolni-v04-pdf-r2(1).yml",
-    ".github/workflows/skolni-v04-pdf.yml",
-    ".github/workflows/skolni-v05-dejepis-pilot(1).yml",
-    ".github/workflows/skolni-v06-8-predmetu.yml",
-    ".github/workflows/skolni-v07-univerzalni-ucivo.yml",
-    ".github/workflows/skolni-v08-zalohy.yml",
-    ".github/workflows/skolni-v081-obnova.yml",
-    ".github/workflows/skolni-v082-statistiky.yml",
-    ".github/workflows/skolni-v083-obtiznost.yml",
-    ".github/workflows/skolni-v084-inteligentni-procvicovani.yml",
-    ".github/workflows/skolni-v085-obrazkovy-atlas.yml",
-    ".github/workflows/skolni-v086-interaktivni-ucebnice-r2.yml",
-    ".github/workflows/skolni-v086-interaktivni-ucebnice.yml",
-    ".github/workflows/skolni-v0861-ucebnice-mekkysi-r2.yml",
-    ".github/workflows/skolni-v0861-ucebnice-mekkysi.yml",
-    ".github/workflows/skolni-v0862-zverejneni-apk.yml",
-    ".github/workflows/skolni-v0863-stabilizace-r1.yml",
-    ".github/workflows/skolni-v0863-stabilizace-r2.yml",
-    ".github/workflows/skolni-v0863-stabilizace-r3.yml",
-    ".github/workflows/skolni-v0863-stabilizace-r4.yml",
-    ".github/workflows/skolni-v0871-navigace.yml",
-    ".github/workflows/skolni-v0872-student.yml",
-    ".github/workflows/skolni-v0873-ctecka.yml",
-    ".github/workflows/skolni-v0874-media.yml",
-    ".github/workflows/skolni-v0875-plany.yml",
-    ".github/workflows/skolni-v0876-tyden.yml"
-  ],
+  "legacyWrite": [],
   "quarantine": [],
   "advisory": [
     "A01",
@@ -1159,10 +977,23 @@ SECURITY=parse(r'''{
     "A04",
     "A05"
   ],
-  "distributors": {}
+  "distributors": {
+    "bostikpet/Skolni-partak/.github/workflows/book-upgrades.yml@refs/heads/main": "book",
+    "bostikpet/Skolni-partak/.github/workflows/skolni-content-builder-v1.yml@refs/heads/main": "book",
+    "bostikpet/Skolni-partak/.github/workflows/apk-release.yml@refs/heads/main": "apk"
+  }
 }''')
 
 if __name__ == "__main__":
+    if sys.argv[1:] == ["pillow"]:
+        from importlib.metadata import version
+        release_clearance(SECURITY)
+        require(re.fullmatch(r"[0-9]+[.][0-9]+[.][0-9]+", version("Pillow"))
+                and int(version("Pillow").split(".")[0]) >= 13
+                and any(t["name"] == "Pillow" and t["status"] == "approved"
+                    and t["version"] == version("Pillow") for t in SECURITY["tools"]),
+                "SEC-07 Pillow runtime not reviewed")
+        sys.exit(0)
     if sys.argv[1:2] == ["verify-apk"]:
         _, _, candidate, previous, tested, version = sys.argv
         final_apk(pathlib.Path(candidate), pathlib.Path(previous), tested, version,
@@ -1191,6 +1022,8 @@ if __name__ == "__main__":
         else:
             check_route(task["kind"], os.getenv("FERS_PURPOSE"), caller, os.environ["GITHUB_REF_NAME"],
                         SECURITY["distributors"])
+            approved_bytes(task, caller, os.getenv("FERS_DIGEST"))
+            required_checks(api)
             isolated_routes(api, SECURITY)
             security(SECURITY, task, release=True)
             with open(os.environ["GITHUB_OUTPUT"], "a") as out:
