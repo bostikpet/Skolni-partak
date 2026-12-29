@@ -6,6 +6,10 @@ import sys
 
 LOCK = ".github/project-rules.sha256"
 PATHS = [
+  ".github/scripts/distribute.sh",
+  ".github/workflows/apk-release.yml",
+  ".github/workflows/skolni-content-builder-v1.yml",
+  ".github/workflows/pdf-probe.yml",
   "AGENTS.md",
   "docs/CONTENT_STANDARD.md",
   "docs/PROJECT.md",
@@ -65,7 +69,11 @@ def compare(base, candidate):
     # Compare exact tree entries (also file modes) to trusted base, not only
     # a manifest supplied by the proposed change.
     changed = set(git("diff", "--name-only", "-z", "--no-renames", base, candidate).decode().split("\0"))
-    bad = sorted(changed & PROTECTED)
+    # Existing controls must match the trusted base even when a candidate
+    # supplies a replacement lock. Cover new workflow names as well.
+    bad = sorted(p for p in changed if p in PROTECTED or p in
+                 {"fers/check.py", "fers/test.py", "docs/FERS.md"} or
+                 p.startswith((".github/workflows/", ".github/scripts/", ".github/legacy/")))
     if bad:
         raise ValueError("Unapproved protected change(s): " + ", ".join(bad))
     print("PASS: approved rules unchanged from base")

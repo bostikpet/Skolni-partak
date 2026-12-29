@@ -13,15 +13,35 @@ on:
         required: false
         type: string
         default: ''
-      publish:
-        description: 'Zverejnit schvalene vyukove ZIPy jako samostatne predbezne vydani'
-        type: boolean
-        default: true
+      sha256:
+        description: Schválený otisk výsledného ZIP
+        type: string
+        required: true
 permissions:
-  contents: write
+  contents: read
+  actions: read
+  checks: read
+  pull-requests: read
+  issues: read
 concurrency: textbook-publication
 jobs:
+  clearance:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/fers-release.yml
+    with:
+      purpose: book
+      digest: ${{ inputs.sha256 }}
+    permissions:
+      contents: read
+      actions: read
+      checks: read
+      pull-requests: read
+      issues: read
   content:
+    needs: [clearance]
+    if: success() && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && needs.clearance.result == 'success' && needs.clearance.outputs.cleared == 'book'
+    permissions:
+      contents: read
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     env:
@@ -29,8 +49,9 @@ jobs:
       PREVIOUS_ZIPS: ${{ inputs.previous_zips }}
     steps:
       - name: Nacist verejne podklady
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
+          fetch-depth: 0
           persist-credentials: false
       - name: Pripravit Content Builder a provest jeho testy
         shell: bash
@@ -2534,18 +2555,15 @@ jobs:
           if not source and prev:raise ValueError('Referencni pilot nepouziva predchozi ZIP')
           (work/'job.json').write_bytes(raw({'name':name,'previous':prev,'pilot':not bool(source)}))
           PY_PREPARE
-          python3 -m venv "$RUNNER_TEMP/content-builder-venv"
-          source "$RUNNER_TEMP/content-builder-venv/bin/activate"
-          python -m pip install --disable-pip-version-check 'Pillow==12.3.0'
-          python builder-work/prepare.py
-          python -m py_compile builder-work/content_builder.py builder-work/prepare.py
-          python builder-work/content_builder.py selftest | tee builder-out/selftest.txt
+          python3 -I fers/check.py pillow
+          python3 builder-work/prepare.py
+          python3 -m py_compile builder-work/content_builder.py builder-work/prepare.py
+          python3 builder-work/content_builder.py selftest | tee builder-out/selftest.txt
       - name: Sestavit a overit obsahovy ZIP
         shell: bash
         run: |
           set -euo pipefail
-          source "$RUNNER_TEMP/content-builder-venv/bin/activate"
-          python - <<'PY'
+          python3 - <<'PY'
           from pathlib import Path
           import sys,json
           sys.path.insert(0,'builder-work')
@@ -2562,36 +2580,23 @@ jobs:
           PY
       - name: Validate textbook before artifact and release
         env:
+          EXPECTED: ${{ inputs.sha256 }}
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          files=(builder-out/*)
+          for file in "${files[@]}"; do [[ -f "$file" && ! -L "$file" ]]; done
+          books=(builder-out/*.zip)
+          [[ ${#books[@]} == 1 && "$EXPECTED" =~ ^[0-9a-f]{64}$ ]]
+          printf '%s  %s\n' "$EXPECTED" "${books[0]}" | sha256sum -c -
           python3 media/test_publication.py
           python3 media/publication.py builder-out/*.zip
           (cd builder-out && sha256sum -c SHA256.txt)
-      - name: Ulozit ZIP a protokol
+      - name: Ulozit overeny ZIP
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: skolni-content-builder-v1-${{ github.run_id }}
           path: |
             builder-out/*.zip
-            builder-out/*.txt
-            builder-out/build-report.json
           if-no-files-found: error
           retention-days: 7
-      - name: Zverejnit primy odkaz na ZIP
-        if: ${{ inputs.publish }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          # A teaching-content release never becomes latest APK release.
-          name=$(python3 -c 'import json;print(json.load(open("builder-work/job.json"))["name"])')
-          case "$name" in Skolni-partak-ucebnice.zip|Skolni-partak-ucebnice-krouzkovci-v1.zip) ;; *) exit 1 ;; esac
-          (cd builder-out && sha256sum -c SHA256.txt)
-          tag="content-builder-v1-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          gh release create "$tag" "builder-out/$name" builder-out/SHA256.txt builder-out/build-report.json \
-            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --latest=false \
-            --title "Skolni partak - ucebnice (Content Builder 1.0) ${GITHUB_RUN_NUMBER}" \
-            --notes 'Obsahovy ZIP pro import do aplikace 0.8.6.2. Technicka validace prosla. Nejde o APK; aplikaci neaktualizuj. Ucivo neobsahuje statistiky ani skolni plany.'
-          printf '\nPrimy odkaz na obsahovy ZIP:\nhttps://github.com/%s/releases/download/%s/%s\n' "$GITHUB_REPOSITORY" "$tag" "$name"

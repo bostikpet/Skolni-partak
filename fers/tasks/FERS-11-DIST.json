@@ -1,0 +1,280 @@
+{
+  "id": "FERS-11-DIST",
+  "base": "9f47a884d9ca361c1db222c8f6779c19b288b505",
+  "owner": "Codex / fers-11-dist",
+  "kind": "controls",
+  "request": "Draft for independent review only. Distribution isolation and protected controls pending separate approval. No merge, build or publication.",
+  "paths": [
+    ".github/CODEOWNERS",
+    ".github/legacy/release-0877.yml",
+    ".github/legacy/release-0878.yml",
+    ".github/legacy/release-0879.yml",
+    ".github/legacy/release-0880.yml",
+    ".github/legacy/release-0881.yml",
+    ".github/legacy/release-0882.yml",
+    ".github/legacy/skolni-parallel.yml",
+    ".github/legacy/skolni-v04-pdf-r2(1).yml",
+    ".github/legacy/skolni-v04-pdf.yml",
+    ".github/legacy/skolni-v05-dejepis-pilot(1).yml",
+    ".github/legacy/skolni-v06-8-predmetu.yml",
+    ".github/legacy/skolni-v07-univerzalni-ucivo.yml",
+    ".github/legacy/skolni-v08-zalohy.yml",
+    ".github/legacy/skolni-v081-obnova.yml",
+    ".github/legacy/skolni-v082-statistiky.yml",
+    ".github/legacy/skolni-v083-obtiznost.yml",
+    ".github/legacy/skolni-v0831-automaticke-testy-r2.yml",
+    ".github/legacy/skolni-v0831-automaticke-testy.yml",
+    ".github/legacy/skolni-v084-inteligentni-procvicovani.yml",
+    ".github/legacy/skolni-v085-obrazkovy-atlas.yml",
+    ".github/legacy/skolni-v086-interaktivni-ucebnice-r2.yml",
+    ".github/legacy/skolni-v086-interaktivni-ucebnice.yml",
+    ".github/legacy/skolni-v0861-kontrola-obrazku-r2.yml",
+    ".github/legacy/skolni-v0861-kontrola-obrazku.yml",
+    ".github/legacy/skolni-v0861-ucebnice-mekkysi-r2.yml",
+    ".github/legacy/skolni-v0861-ucebnice-mekkysi.yml",
+    ".github/legacy/skolni-v0862-univerzalni-import-r1.yml",
+    ".github/legacy/skolni-v0862-zverejneni-apk.yml",
+    ".github/legacy/skolni-v0863-stabilizace-r1.yml",
+    ".github/legacy/skolni-v0863-stabilizace-r2.yml",
+    ".github/legacy/skolni-v0863-stabilizace-r3.yml",
+    ".github/legacy/skolni-v0863-stabilizace-r4.yml",
+    ".github/legacy/skolni-v0871-navigace.yml",
+    ".github/legacy/skolni-v0872-student.yml",
+    ".github/legacy/skolni-v0873-ctecka.yml",
+    ".github/legacy/skolni-v0874-media.yml",
+    ".github/legacy/skolni-v0875-plany.yml",
+    ".github/legacy/skolni-v0876-tyden.yml",
+    ".github/scripts/check_project_rules.py",
+    ".github/scripts/distribute.sh",
+    ".github/workflows/apk-release.yml",
+    ".github/workflows/book-upgrades.yml",
+    ".github/workflows/fers-release.yml",
+    ".github/workflows/pdf-probe.yml",
+    ".github/workflows/project-rules-guard.yml",
+    ".github/workflows/release-0877.yml",
+    ".github/workflows/release-0878.yml",
+    ".github/workflows/release-0879.yml",
+    ".github/workflows/release-0880.yml",
+    ".github/workflows/release-0881.yml",
+    ".github/workflows/release-0882.yml",
+    ".github/workflows/skolni-content-builder-v1.yml",
+    ".github/workflows/skolni-parallel.yml",
+    ".github/workflows/skolni-v04-pdf-r2(1).yml",
+    ".github/workflows/skolni-v04-pdf.yml",
+    ".github/workflows/skolni-v05-dejepis-pilot(1).yml",
+    ".github/workflows/skolni-v06-8-predmetu.yml",
+    ".github/workflows/skolni-v07-univerzalni-ucivo.yml",
+    ".github/workflows/skolni-v08-zalohy.yml",
+    ".github/workflows/skolni-v081-obnova.yml",
+    ".github/workflows/skolni-v082-statistiky.yml",
+    ".github/workflows/skolni-v083-obtiznost.yml",
+    ".github/workflows/skolni-v0831-automaticke-testy-r2.yml",
+    ".github/workflows/skolni-v0831-automaticke-testy.yml",
+    ".github/workflows/skolni-v084-inteligentni-procvicovani.yml",
+    ".github/workflows/skolni-v085-obrazkovy-atlas.yml",
+    ".github/workflows/skolni-v086-interaktivni-ucebnice-r2.yml",
+    ".github/workflows/skolni-v086-interaktivni-ucebnice.yml",
+    ".github/workflows/skolni-v0861-kontrola-obrazku-r2.yml",
+    ".github/workflows/skolni-v0861-kontrola-obrazku.yml",
+    ".github/workflows/skolni-v0861-ucebnice-mekkysi-r2.yml",
+    ".github/workflows/skolni-v0861-ucebnice-mekkysi.yml",
+    ".github/workflows/skolni-v0862-univerzalni-import-r1.yml",
+    ".github/workflows/skolni-v0862-zverejneni-apk.yml",
+    ".github/workflows/skolni-v0863-stabilizace-r1.yml",
+    ".github/workflows/skolni-v0863-stabilizace-r2.yml",
+    ".github/workflows/skolni-v0863-stabilizace-r3.yml",
+    ".github/workflows/skolni-v0863-stabilizace-r4.yml",
+    ".github/workflows/skolni-v0871-navigace.yml",
+    ".github/workflows/skolni-v0872-student.yml",
+    ".github/workflows/skolni-v0873-ctecka.yml",
+    ".github/workflows/skolni-v0874-media.yml",
+    ".github/workflows/skolni-v0875-plany.yml",
+    ".github/workflows/skolni-v0876-tyden.yml",
+    "docs/FERS.md",
+    "fers/check.py",
+    "fers/tasks/FERS-11-DIST.json",
+    "fers/test.py",
+    "student/extract.py"
+  ],
+  "points": {
+    "S01": {
+      "acceptance": "Přímo z ROADMAP ověřit původní APP-001 až APP-006, historii a úplnost bodů.",
+      "evidence": {
+        "docs/ROADMAP.md": "9ea20f7e536920b92ebc0a7015f7449cc809e5381548efd30aa10bd8a7c1bd4f",
+        "fers/check.py": "8a2c11d2588d0800fd1e802bd10b1966a72215a856113c1b270328421b93f7bf"
+      }
+    },
+    "S02": {
+      "acceptance": "Odmítnout neúplné a zastaralé důkazy. HOTOVO jen po úspěšném CI a nezávislé kontrole významné etapy.",
+      "evidence": {
+        ".github/workflows/fers.yml": "c909ec33fb003d0c0c97709dcd999cdd86fc3fa247763ac31af358db457bdcb1",
+        "fers/check.py": "8a2c11d2588d0800fd1e802bd10b1966a72215a856113c1b270328421b93f7bf",
+        "fers/test.py": "389a94500a2b1210c0109015dddf1f1de0ff3c08d460bcb5383de0757690127a"
+      }
+    },
+    "S03": {
+      "acceptance": "Zachovat chráněná pravidla a porovnat s důvěryhodným základem.",
+      "evidence": {
+        ".github/project-rules.sha256": "1963694239183620d1615ae51ed3739e2054b11083e8393c1969aa5e4273d3c7",
+        ".github/scripts/check_project_rules.py": "9ea9bb2f99153a387a42d7808591e6676fb2001ad03fa5dbe0a4ecdf4238df4e",
+        ".github/workflows/project-rules-guard.yml": "437446d80e7cd75bcabccbfcab9f0b67d141ff8081ad0797d7af832a77ff21bc",
+        "AGENTS.md": "71030b9092c37bc4be7e2732f6a6beab37c4e01fc75d79bf803493cb5375c189",
+        ".github/workflows/fers-release.yml": "398a26f411c3c9ef475f29203c4b1aaf0334889a214348f09fa66d250f4ef60c",
+        "fers/test.py": "389a94500a2b1210c0109015dddf1f1de0ff3c08d460bcb5383de0757690127a"
+      }
+    },
+    "S04": {
+      "acceptance": "Ověřit negativní scénáře, vazby oprav a regresní ochranu publikace.",
+      "evidence": {
+        "fers/test.py": "389a94500a2b1210c0109015dddf1f1de0ff3c08d460bcb5383de0757690127a",
+        "media/test_publication.py": "a7c87f0d62e9ffb943c787afa3c0a1237ac5abcccfa557aa197923f93a16fded",
+        "media/test_release_guard.py": "84af6a014156b6d7bcba8b1d06a32bbc6a3d62f6547892b8ad31ffcb298cc116",
+        "media/released.json": "30531b78c819c32acfec1efab8313d1b24fb81a94afc6e16dd9d4195a36358b6"
+      }
+    },
+    "S05": {
+      "acceptance": "Vyloučit změny aplikace, podpisu, učiva a dat. Vyžadovat oborové důkazy podle typu další etapy.",
+      "evidence": {
+        "docs/TESTING.md": "faf5685b2b79c7df916177f8b8a6411110786f581653c3bfdcc6a1df971b89b1",
+        "docs/CONTENT_STANDARD.md": "07a38ca91b3772c3d0f43996cf63b6a38ce920d0a4bb6c2eb403ab7da23c2e8d",
+        "docs/PROJECT.md": "a2f5a15a77c958a6fa753628010075735a1d1acc77d266dba84cf27e0c5b2b13",
+        "docs/DECISIONS.md": "ac73645aa66550dde00a064a67d5a59b9dce3b08d8956dd7a3ae0c1e0e6ba886",
+        "fers/check.py": "8a2c11d2588d0800fd1e802bd10b1966a72215a856113c1b270328421b93f7bf",
+        "fers/apk.json": "688a76aa1eeaa61d86d1c10efbcd4805163ab9de4cc8e917b0ce90ba10e71ca5",
+        "fers/test.py": "389a94500a2b1210c0109015dddf1f1de0ff3c08d460bcb5383de0757690127a"
+      }
+    },
+    "S06": {
+      "acceptance": "Sdílet otisky důkazů a povolit rutinu pouze pro bezpečný přípis.",
+      "evidence": {
+        "fers/check.py": "8a2c11d2588d0800fd1e802bd10b1966a72215a856113c1b270328421b93f7bf",
+        "docs/HANDOVER.md": "c3fbda9da7b874eca930f61fc81c0e97e2b1d4cf86b75a3d84cb5b215c2bf29a"
+      }
+    },
+    "S07": {
+      "acceptance": "Zachovat zdroje pravidel, dokumentovat postup pro APK i učebnice a ŠVP.",
+      "evidence": {
+        "docs/FERS.md": "09f6b16bfab2a485feda32a8d07fcb64d657a6d9bcec68abc366d509ef3ca157",
+        "docs/HANDOVER.md": "c3fbda9da7b874eca930f61fc81c0e97e2b1d4cf86b75a3d84cb5b215c2bf29a"
+      }
+    },
+    "S08": {
+      "acceptance": "Vázat audit Ferdy na strom a komentář, souhlas vlastníka držet mimo PR.",
+      "evidence": {
+        "fers/check.py": "8a2c11d2588d0800fd1e802bd10b1966a72215a856113c1b270328421b93f7bf",
+        ".github/workflows/fers.yml": "c909ec33fb003d0c0c97709dcd999cdd86fc3fa247763ac31af358db457bdcb1",
+        "docs/FERS.md": "09f6b16bfab2a485feda32a8d07fcb64d657a6d9bcec68abc366d509ef3ca157",
+        "fers/test.py": "389a94500a2b1210c0109015dddf1f1de0ff3c08d460bcb5383de0757690127a",
+        ".github/CODEOWNERS": "79b8d852d4e49c6f48953ff98d7bc22c89510d0541ac4c4ffb4150a1a551213f",
+        "student/extract.py": "3fde0ada2db9fd08617381ad472d1480fd5f9c9d68bb2b0e2db5f97e075def16",
+        ".github/scripts/distribute.sh": "0eca910127708a75ce92c34443ee970bce58c24d49dac90319bb795c04b80272",
+        ".github/workflows/book-upgrades.yml": "378e06a2a1b19fb5e2a110c5d42569550e314692ae6e261fe2cadebaa3074515",
+        ".github/workflows/skolni-content-builder-v1.yml": "13f0e23ca5c2911737297c91b95a78fe2a064c2df0d79e5cfa91eab28f0af73e",
+        ".github/workflows/apk-release.yml": "1415b3bae9a59bdd685ede5227c911b9b13135f022267f1126c76f73393a2197"
+      }
+    }
+  },
+  "fixes": {
+    "S02": "fers/test.py",
+    "S03": "fers/test.py",
+    "S08": "fers/test.py"
+  },
+  "maintenance": true,
+  "security": {
+    "standard": "FERS 1.1 SECURITY",
+    "requirements": {
+      "SEC-01": {
+        "acceptance": "Zakázat samočinné externí skills a pluginy. Odmítnout fixture SKILL.md.",
+        "status": "pending independent review",
+        "evidence": [
+          "fers/check.py",
+          "fers/test.py",
+          "docs/FERS.md"
+        ]
+      },
+      "SEC-02": {
+        "acceptance": "Prověřit původ, verzi a obsah. Odmítnout neznámý vstup nebo změnu SHA-256.",
+        "status": "pending independent review",
+        "evidence": [
+          "fers/check.py",
+          "fers/test.py",
+          "docs/FERS.md"
+        ]
+      },
+      "SEC-03": {
+        "acceptance": "Zakázat neprověřené instalace. Odmítnout přímý přenos curl do shellu.",
+        "status": "pending independent review",
+        "evidence": [
+          "fers/check.py",
+          "fers/test.py",
+          "docs/FERS.md"
+        ]
+      },
+      "SEC-04": {
+        "acceptance": "Minimální práva. Odmítnout write-all a změněný rozsah oprávnění.",
+        "status": "pending independent review",
+        "evidence": [
+          "fers/check.py",
+          "fers/test.py",
+          "docs/FERS.md"
+        ]
+      },
+      "SEC-05": {
+        "acceptance": "Kontrolovat spouštěče, externí actions, tajemství a vstupy. Odmítnout pohyblivý tag.",
+        "status": "pending independent review",
+        "evidence": [
+          "fers/check.py",
+          "fers/test.py",
+          "docs/FERS.md"
+        ]
+      },
+      "SEC-06": {
+        "acceptance": "Chránit tokeny, hesla a podpisy. Odmítnout syntetický token bez výpisu hodnot.",
+        "status": "pending independent review",
+        "evidence": [
+          "fers/check.py",
+          "fers/test.py",
+          "docs/FERS.md"
+        ]
+      },
+      "SEC-07": {
+        "acceptance": "Evidovat verzi, původ, účel, práva a souhlas. Před vydáním vyžadovat doložené schválení.",
+        "status": "pending independent review",
+        "evidence": [
+          "fers/check.py",
+          "fers/test.py",
+          "docs/FERS.md"
+        ]
+      },
+      "SEC-08": {
+        "acceptance": "Blokovat vydání při selhání bezpečnosti nebo bez nezávislého ověření a zachovat FERS 1.0.",
+        "status": "pending independent review",
+        "evidence": [
+          "fers/check.py",
+          "fers/test.py",
+          "docs/FERS.md"
+        ]
+      },
+      "SEC-09": {
+        "acceptance": "Při incidentu izolovat, doložit rozsah, informovat vlastníka a obnovit až po kontrole podle docs/FERS.md.",
+        "status": "pending independent review",
+        "evidence": [
+          "fers/check.py",
+          "fers/test.py",
+          "docs/FERS.md"
+        ]
+      }
+    },
+    "history": [
+      "FERS-11 at 9f47a884, A01–A08 remain in original record",
+      "53 active workflow records. SEC-08 rejects candidate-0890.yml. 38 archived in candidate only."
+    ],
+    "next": "Independent audit and separate owner decision for protected rules, inventory and settings. Existing CORE and original manifest block deployment."
+  },
+  "toolReview": {
+    "sha256": "ecf9575867e496cc90ce8273ed7bb464dc0cee2f5f19b9cbf014aa1d96f42015",
+    "decision": "Inventory for review only. Pending, unresolved and blocked entries do not authorize distribution.",
+    "scope": "Active entries only. Never authorize blocked tools or APK publication.",
+    "tests": "SEC fixtures plus Security11 regressions. Real release and installation not executed."
+  }
+}

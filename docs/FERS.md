@@ -105,3 +105,22 @@ Rozhodnutí požadované před zahájením je schválit níže uvedený rozsah a
 2. Vyžádat samostatný souhlas podle PROJECT_RULES_PROTECTION pro .github/CODEOWNERS, ochranu kontrol, aktualizaci příslušných otisků a .github/workflows/book-upgrades.yml. Rozlišit účel ZIP na main a migrační test ve zdroji posledního APK. Zahrnout skolni-content-builder-v1.yml a obě skolni-v0861-ucebnice-mekkysi*.yml. Pro každou zachovanou distribuční cestu požadovat přímou závislost needs na volání fers-release.yml, úspěch a přesnou shodu cleared s purpose. Ponechat zámek textbook-publication i ověření přesných bajtů přes publication.py. Odmítnout chybějící či přeskočenou kontrolu ještě před uploadem.
 3. Pro APK povolit jediný vyhodnocený produkční postup. Převzít z Klábosníku postup ověření shody v android.yml. V izolovaném jobu po migraci spustit python3 -I fers/check.py verify-apk KANDIDÁT PŘEDCHOZÍ SHA_Z_TESTU VERZE. Použít otisk předaný úspěšným testem nad stejným podepsaným APK, předchozí APK podle chráněné main a ověřené Android Build Tools. Postup ověří oba certifikáty Parťáka, applicationId, versionCode, versionName a bajty. Před zveřejněním porovnat stažený koncept s otiskem z testu, po publikaci ověřit stažený soubor. Při rozdílu zastavit distribuci podle SEC-09.
 4. Před nasazením inventář Actions musí doložit izolaci nepovolených cest, vynucení CODEOWNERS a obou kontrol main. Na nepublikujících náhradách ověřit nulový počet uploadů pro cizí cestu, chybný účel, neúspěšnou migraci, změněný obsah, podpis a přeskočenou bránu. Vyžadovat kladný scénář pro každou zachovanou cestu. Ferda a vlastník znovu posoudí přesný strom.
+
+### FERS-11-DIST • návrh pro audit nad 9f47a884
+
+Stav je **blokováno do samostatného schválení**. Nejde o vydání ani o oprávnění změnit ochrany. Původních 38 workflow je beze změny v `.github/legacy/`. Extraktor čte původní objekt 0.8.7.1 se stejnou kontrolou Git. Migrační test APK pochází z pevného commitu f820bf5d, nikoli ze stejnojmenného vydání knih na main.
+
+| Ruční cesta na main | Schválený účel | Výsledek po kontrolách |
+|---|---|---|
+| book-upgrades.yml | book | existující ZIP přes publication.py a koncept |
+| skolni-content-builder-v1.yml | book | pouze validovaný ZIP jako artefakt, bez zápisu do Releases |
+| apk-release.yml | apk | již podepsané APK po migraci na emulátoru, novém stažení a verify-apk |
+
+V přesném stromu úkolu pro vydání se posuzuje i pole `distribution` s klíči `caller` (úplná cesta workflow včetně repozitáře a @refs/heads/main) a `sha256` (otisk samotného APK nebo ZIP). Rutinní výjimka neplatí. ID vstupního artefaktu APK označuje archiv Actions s jediným souborem Skolni-partak.apk. Test i vydání získají vlastní kopii. Není zapotřebí místní sestavení ani druhý účet. Při chybě konceptu nepokračovat. Nesoulad po zveřejnění je incident SEC-09, zastavit distribuci a ověřit veřejné bajty. Kontrola nemůže vzít zpět již stažený soubor.
+
+**Samostatné rozhodnutí vlastníka na Androidu v prohlížeči**
+
+1. V Files changed posoudit zvlášť CODEOWNERS, kontrolní skript, Project Rules Guard, knižní workflow a nové chráněné cesty. Chráněný manifest zůstává původní. Jeho přepočet a odpovídající změna otisku v SECURITY vyžadují souhlas podle PROJECT_RULES_PROTECTION a nový audit přesného stromu. Současný rozsah také přesahuje původní CORE. Žádné automatické povolení, vypnutí kontrol ani sloučení.
+2. V Actions porovnat aktivní cesty s tabulkou a čtyřmi kontrolami (fers, fers-release, project-rules-guard, pdf-probe). Po schválení izolovat historické postupy včetně starých větví a opakovaných běhů. Zvlášť prověřit osm cest mimo main a Pages z předchozího seznamu. Nevypínat používané Pages bez rozhodnutí vlastníka. Aktivní neznámá cesta blokuje vydání. Přesun souboru sám nemění staré reference.
+3. V Settings → Rules → Rulesets ověřit ochranu main, obě povinné kontroly od GitHub Actions a aktuálnost větve. CODEOWNERS při jediném účtu neprokazuje nezávislou recenzi. Ferda posoudí strom mimo účet, jeho záznam a samostatný souhlas vlastníka zůstávají oddělené. Povinný vlastní approving review nelze splnit. Ověřit i ochranu workflow mimo main, samotný seznam aktivních cest nerozlišuje starší obsah stejné cesty.
+4. Před nasazením doložit verze a původ nástrojů na runneru. Content Builder nic neinstaluje a vyžaduje samostatně prověřený Pillow od 13.0.0. Nevyřešený inventář, staré cesty nebo nedostupné API nejsou souhlas. Lokální simulace nenahrazuje nezávislý audit ani ověření GitHubu.
