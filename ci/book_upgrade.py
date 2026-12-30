@@ -68,9 +68,8 @@ Path('zem.json').write_bytes(ui.raw(dict(schema=2,grade=6,subject='zem',
     title='Zeměpis',version=1,source='Test migrace',chapters=[chapter])))
 def lesson(filename):
     ui.send_file(filename)
-    ui.restart()
-    ui.tap('Nastavení')
-    ui.tap('Importovat učivo ze souboru')
+    ui.manager()
+    ui.tap('Importovat učivo nebo učebnici')
     ui.select_file(filename)
     ui.tap('Potvrdit import')
     ui.expect('Učivo uloženo')
@@ -111,15 +110,16 @@ for subject in ('mat','ces','ang','dej','fyz','inf'):
 plan='plany/123-00000000-0000-0000-0000-000000000001/plan.json'
 files[plan]=ui.raw(dict(name='Test',text='Test',originalText='Test',tests='',confirmedAt=123,hasPdf=False))
 prefs=json.loads(files['nastaveni.json'])
-for key in ('profile.nickname','u2.test.zem','book.anchor.zem.zem-vesmir','u2.test.pri'):
+for key in ('profile.name','u2.test.zem','book.anchor.zem.zem-vesmir','u2.test.pri'):
     prefs[key]=dict(type='string',value='Test')
 prefs['book.font']=dict(type='int',value=17)
 files['nastaveni.json']=ui.raw(prefs)
+manifest.pop('absent',None)  # all eight subjects are present in this legacy fixture
 manifest['entries']={p:dict(bytes=len(v),sha256=ui.sha(v)) for p,v in files.items()}
 ui.writezip('seed.zip',files,manifest)
 ui.send_file('seed.zip')
 ui.backups()
-ui.tap('Obnovit zálohu / importovat učivo')
+ui.tap('Obnovit úplnou zálohu')
 ui.select_file('seed.zip')
 ui.tap('Potvrdit nahrazení všech dat')
 ui.expect('Obnova úspěšná.')
@@ -128,7 +128,7 @@ assert plan in baseline[2] and 'u3.stats.pri' in baseline[0]
 for confirm in (False,True):
     ui.manager()
     ui.tap('Resetovat předmět')
-    ui.tap('Přírodopis • 6. ročník')
+    ui.tap('Přírodopis • 6. třída')
     ui.expect('Reset je nevratný')
     action='android:id/button1' if confirm else 'android:id/button2'
     assert ui.tap_node(lambda n:n.get('resource-id')==action)
@@ -164,3 +164,53 @@ ui.bio()
 ui.stats()
 ui.expect('Procvičeno různých otázek: 0 / 24','Správně: 0 • Chybně: 0')
 print('PASS clean import of earlier version and zero progress')
+
+# Use the same throwaway emulator after the baseline and reset regressions.
+import io
+year_files={'books/catalog.json':b'{}'}
+for code in ('mat','chemie'):
+    year_files['ucivo/'+code+'.json']=ui.raw(dict(json.loads(files['ucivo/mat.json']),grade=7,subject=code))
+year_manifest=dict(manifest,mode='content',catalog=dict(schema=1,grade=7,program='necin',version=1,
+    subjects=[dict(id='mat',title='Matematika',hours=4),dict(id='chemie',title='Chemie',hours=2,aliases=['Ch'])]),
+    entries={p:dict(bytes=len(v),sha256=ui.sha(v)) for p,v in year_files.items()})
+ui.writezip('year-seven.zip',year_files,year_manifest)
+for attempt in range(2):
+    ui.send_file('year-seven.zip')
+    ui.manager()
+    ui.tap('Importovat učivo nebo učebnici')
+    ui.select_file('year-seven.zip')
+    ui.tap('Potvrdit import učiva')
+    ui.expect('Obnova úspěšná.')
+    ui.restart()
+    ui.expect('7. třída','Test')
+    ui.tap('Vybrat předmět →')
+    ui.expect('Chemie','Matematika')
+ui.export_zip('Exportovat pouze učivo','skolni-partak-ucivo-','shared.zip')
+with zipfile.ZipFile('shared.zip') as shared:
+    assert 'nastaveni.json' not in shared.namelist()
+    assert json.loads(shared.read('manifest.json'))['catalog']['grade']==7
+def years(name):
+    ui.export_zip('Vytvořit kompletní zálohu','skolni-partak-zaloha-',name)
+    with zipfile.ZipFile(name) as all_years:
+        assert json.loads(all_years.read('manifest.json'))['active']=='necin.7'
+        result=[]
+        for grade in (6,7):
+            with zipfile.ZipFile(io.BytesIO(all_years.read(f'necin.{grade}.zip'))) as part:
+                assert json.loads(part.read('ucivo/mat.json'))['grade']==grade
+                result.append(json.loads(part.read('nastaveni.json')))
+        assert result[0]['profile.name']['value']=='Test' and 'profile.name' not in result[1]
+        assert result[0]['u2.test.zem']['value']=='Test' and 'u2.test.zem' not in result[1]
+        return result
+saved=years('both.zip')
+ui.restart()
+ui.tap('Vybrat ročník')
+ui.tap('6. třída')
+ui.expect('6. třída','Test')
+ui.send_file('both.zip')
+ui.backups()
+ui.tap('Obnovit úplnou zálohu')
+ui.select_file('both.zip')
+ui.tap('Potvrdit nahrazení všech dat')
+ui.expect('Obnova úspěšná.')
+assert years('restored.zip')==saved
+print('PASS grade isolation, restart, profile privacy, shared export, full restore')

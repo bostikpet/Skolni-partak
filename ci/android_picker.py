@@ -195,8 +195,9 @@ def backups():
     tap('Zálohy a přenos učiva')
 
 def manager():
-    backups()
-    tap('Správa učebnic')
+    restart()
+    tap('Nastavení')
+    tap('Správa obsahu')
 picker_names = {}
 
 def document_title(n, actual):
@@ -240,7 +241,7 @@ def send_file(name):
 def import_book(name, ok):
     send_file(name)
     manager()
-    tap('Importovat učebnicový balíček')
+    tap('Importovat učivo nebo učebnici')
     select_file(name)
     expect('Import učebnic dokončen.' if ok else 'Import nebyl dokončen.')
 

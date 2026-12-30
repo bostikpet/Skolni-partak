@@ -64,9 +64,12 @@ final class School {
         }
         return out;
     }
-    static Week document(String text){
+    static Week document(String text){return document(text,6);}
+    static Week document(String text,int grade){
         String head=flat(text.substring(0,Math.min(text.length(),500)));
-        if(!Pattern.compile("(?iu)(?<!\\d)6\\. *ročník\\b").matcher(head).find())return null;
+        Matcher m=Pattern.compile("(?iu)(?<!\\d)([1-9])\\. *(?:ročník|třída)\\b").matcher(head);
+        if(!m.find()||Integer.parseInt(m.group(1))!=grade)return null;
+        while(m.find())if(Integer.parseInt(m.group(1))!=grade)return null;
         return range(head);
     }
     static String hints(String raw){

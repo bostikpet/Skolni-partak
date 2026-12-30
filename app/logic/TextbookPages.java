@@ -167,6 +167,32 @@ final class TextbookPages {
   private static final Pattern PAGE =
       Pattern.compile("\\b(?:str|strana|strany|pg|page|pages) (\\d{1,3})(?: (\\d{1,3}))?(?= )");
 
+  static List<JSONObject> resolve(WeekLinks link,JSONObject pack,Grade scope) {
+    if(pack==null||scope.number!=pack.optInt("grade")||scope.title(link.subject)==null
+        ||!link.subject.equals(pack.optString("subject"))||!WeekLinks.lesson(link.text))
+      return Collections.emptyList();
+    JSONArray pages=pack.optJSONArray("pages");
+    if(scope.legacy()&&pages==null)return resolve(link,pack);
+    Matcher ref=PAGE.matcher(link.text);
+    if(!ref.find())return link.find(pack,null);
+    if(pages==null||link.text.matches(".* (ps|workbook|wb|sesit|atlas|sbirka|citanka) .*"))
+      return Collections.emptyList();
+    int from=Integer.parseInt(ref.group(1)),to=ref.group(2)==null?from:Integer.parseInt(ref.group(2));
+    String rest=link.text.substring(0,ref.start())+link.text.substring(ref.end());
+    if(from>to||ref.find()||rest.matches(".*[0-9].*"))return Collections.emptyList();
+    for(int i=0;i<pages.length();i++){
+      JSONObject row=pages.optJSONObject(i);
+      if(row==null||from<row.optInt("start")||to>row.optInt("end"))continue;
+      JSONArray chapters=pack.optJSONArray("chapters");
+      for(int j=0;chapters!=null&&j<chapters.length();j++){
+        JSONObject chapter=chapters.optJSONObject(j);
+        if(chapter!=null&&row.optString("chapter").equals(chapter.optString("id")))
+          return Collections.singletonList(chapter);
+      }
+    }
+    return Collections.emptyList();
+  }
+
   static List<JSONObject> resolve(WeekLinks link, JSONObject pack) {
     String subject = link.subject, row = link.text;
     List<JSONObject> none = Collections.emptyList();

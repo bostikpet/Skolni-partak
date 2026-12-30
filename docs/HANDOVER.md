@@ -1,6 +1,17 @@
 # Předání Školního parťáka
 
-## Aktuální stav pro pokračování
+## Rozpracováno pro 1.0 • app-10-integration
+
+Základ větve dev/reset-0894 je 22b96cff. Od zdrojů vydaného APK f820bf5d se liší pouze předáním. Výchozí SHA-256 APK 0.8.9.4 podle GitHubu je 7093927bfea456f1f7ac1c97ab38ca6d98005964c93d6b13f645e351868cd2cc. Požadavky APP-001 až APP-006 podle main 27dc17aa zůstávají otevřené. Změny jsou v generátoru ci/modular.py a ci/school.py, app, plans a weekly. Žádná změna obsahu ani podepisování.
+
+- APP-005 vybírá nejnovější opravu aktivního týdne nebo nejbližší budoucí plán. Odlišné revize zůstanou v archivu. Automatický webový zdroj platí pro nečínskou šestou třídu 2026/27. U jiných ročníků je dostupný import PDF. Nepoužívat cizí rozvrh.
+- APP-004 staré soubory a předvolby patří beze změny do necin.6. Další programy a ročníky mají samostatné soubory a statistiky. V úplném importu učiva se použije stávající ZIP skolni-partak-backup, schema 2, mode content nebo content-plans. Manifest navíc obsahuje catalog se schema 1, program, grade, version a subjects. Předmět obsahuje id, title, hours a volitelné aliases. Po jednom ucivo/<id>.json pro každý předmět, katalog knih a objekty podle stávajícího formátu. Volitelné edition a pages v učivu určují jednu edici a seřazené nepřekrývající se úseky start, end, chapter. Příklad sestavuje ci/book_upgrade.py na izolovaném emulátoru.
+- APP-001 a APP-006 jsou oddělené v Nastavení. Ve Správě obsahu se rozpozná JSON, ZIP učebnice či přenos učiva. Soukromá záloha více ročníků používá obálku schema 3 s otisky jednotlivých ZIP. Před obnovou se kontrolují všechny části. Původní bezpečnostní kopie a návrat při selhání zůstávají. Starší APK obálku 3 nečte.
+- APP-003 jméno je volitelné a lokální, v soukromé záloze je součástí nastavení necin.6. APP-002 pouze při navigaci šipkou ignoruje uloženou polohu.
+- Lokálně prošel tools/check-source.sh s referenčním ZIP, SDK 35 a android-json. Po zpřísnění kontroly úplnosti znovu prošla kompilace generované aktivity a SchoolTestData. Ověřeno na JVM, včetně negativních případů poškození a izolace umělých dat. Neprokazuje zápis na zařízení. Ferda má zkontrolovat zejména obnovení při přerušení zápisu, rozdělení ročníků, změnu profilu, obě šipky a návrat z procvičování.
+- Nespouštět book-upgrades.yml této větve pro interní test. Obsahuje přímo navázané vydání. Chybí schválené interní sestavení bez vydání a test s podepsaným kandidátem na čistém emulátoru. Při něm použít ci/book_upgrade.py a testovací data, ne produkční zálohu. PR #7 a #8 zůstávají oddělené. Ochrana distribuce je podmínka finálního vydání. Návrat před integrací znamená zůstat na původní větvi a APK 0.8.9.4.
+
+## Předchozí stav 0.8.9.4
 
 - Aktuální [APK 0.8.9.4](https://github.com/bostikpet/Skolni-partak/releases/tag/test-v0894-50552300829) • Codex, dev/reset-0894 z 89f8a3a, sestavení f820bf5. SHA-256 vydaného i testovaného APK `7093927bfea456f1f7ac1c97ab38ca6d98005964c93d6b13f645e351868cd2cc`. Původní podpis. Žádné sloučení do main. Uživatel potvrdil import zeměpisu na fyzickém telefonu s 0.8.9.3.
 - Nastavení → Správa učebnic → Resetovat předmět. Pouze 6. ročník. student/Reset.inc používá existující zámek, bezpečnostní kopii, obnovu po přerušení a kontrolu odkazů knihovny. Příznak reset.6.<id> brání návratu vestavěných ukázek. APK a dřívější samostatné zálohy jsou nedotčené. Čistý import začíná JSON učiva, potom ZIP učebnice.

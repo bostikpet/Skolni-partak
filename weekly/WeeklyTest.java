@@ -48,6 +48,9 @@ public final class WeeklyTest {
         String upcoming="6. ročník 21.12.–25.12.2026";
         File future=Weekly.store(root,next,example(parent,"next"),upcoming).dir;
         check(Weekly.current(root,now).equals(stored.dir));
+        check(Weekly.current(root,date(2026,12,7,10,0)).equals(stored.dir));
+        check(Weekly.duplicate(root,Weekly.read(stored.dir),pdf));
+        check(!Weekly.duplicate(root,Weekly.read(stored.dir).put("tests","nový test"),pdf));
         check(Weekly.current(root,date(2026,12,21,0,0)).equals(future));
         check(Weekly.current(root,date(2027,1,1,0,0))==null);
         Thread.sleep(5);

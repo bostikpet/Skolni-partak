@@ -32,6 +32,11 @@ final class Lessons {
     return s;
   }
 
+  static boolean known(String[][] subjects,String id) {
+    for (String[] row:subjects) if (row[0].equals(id)) return true;
+    return false;
+  }
+
   static void uWords(JSONObject o) throws JSONException {
     JSONArray a = o.getJSONArray("keywords");
     if (a.length() < 1 || a.length() > 100) throw new JSONException("keywords");
@@ -39,6 +44,10 @@ final class Lessons {
   }
 
   static JSONObject uValidate(String raw) throws JSONException {
+    return uValidate(raw,6,SUBJECTS);
+  }
+
+  static JSONObject uValidate(String raw,int grade,String[][] subjects) throws JSONException {
     if (raw.length() > U_LIMIT) throw new JSONException("limit");
     if (raw.startsWith("\ufeff")) raw = raw.substring(1);
     JSONTokener tok = new JSONTokener(raw);
@@ -47,9 +56,9 @@ final class Lessons {
     JSONObject p = (JSONObject) root;
     if (p.has("media")) throw new JSONException("Obrazky vyzaduji novejsi verzi aplikace");
     if (integer(p, "schema") != 2
-        || integer(p, "grade") != 6
+        || integer(p, "grade") != grade
         || integer(p, "version") < 1
-        || uTitle(uId(p.get("subject"))) == null) throw new JSONException("schema");
+        || !known(subjects,uId(p.get("subject")))) throw new JSONException("schema");
     checked(p.get("title"), 150);
     checked(p.get("source"), 2000);
     JSONArray cs = p.getJSONArray("chapters");
@@ -85,6 +94,18 @@ final class Lessons {
         for (int z = 0; z < opts.length(); z++)
           if (!os.add(checked(opts.get(z), 600).toLowerCase(java.util.Locale.ROOT)))
             throw new JSONException("duplicate option");
+      }
+    }
+    if (p.has("pages")) {
+      checked(p.get("edition"), 120);
+      JSONArray pages = p.getJSONArray("pages");
+      int previous = 0;
+      for (int i=0;i<pages.length();i++) {
+        JSONObject row = pages.getJSONObject(i);
+        int start=integer(row,"start"), end=integer(row,"end");
+        if(start<=previous||start>end||end>999||!ci.contains(uId(row.get("chapter"))))
+          throw new JSONException("Neplatná vazba strany");
+        previous=end;
       }
     }
     return p;
