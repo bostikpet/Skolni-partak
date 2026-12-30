@@ -9,7 +9,29 @@ assert subprocess.check_output(['adb','shell','getprop','ro.kernel.qemu']).strip
 assert not subprocess.check_output(['adb','shell','pm','list','packages','cz.skolnipartak.prototyp']).strip()
 assert os.environ['TEST_VERSION']
 import android_picker as ui
-ui.seed()
+if os.getenv("PREVIOUS_APK"):
+    # This emulator was checked empty above. Never uninstall on a populated device.
+    candidate=ui.version
+    assert candidate=='0.9.0' and not os.getenv('TEST_APK')
+    ui.adb('install','Skolni-partak.apk')
+    ui.launch()
+    ui.bio()
+    ui.stats()
+    ui.expect('Procvičeno různých otázek: 0 / 24')
+    assert 'Success' in ui.adb('uninstall',ui.pkg)
+    ui.version='0.8.9.4'
+    os.environ['TEST_APK']=os.environ['PREVIOUS_APK']
+    ui.seed()
+    del os.environ['TEST_APK']
+    ui.version=candidate
+    assert 'Success' in ui.adb('install','-r','Skolni-partak.apk')
+    ui.restart()
+    ui.bio()
+    ui.stats()
+    ui.expect('Procvičeno různých otázek: 6 / 24','Správně: 6 • Chybně: 1')
+    print('PASS clean install and signed upgrade from 0.8.9.4')
+else:
+    ui.seed()
 
 # Reuse two existing WebPs. One object belongs to both books.
 with zipfile.ZipFile('Skolni-partak.apk') as apk:
@@ -108,7 +130,15 @@ with zipfile.ZipFile('repeat.zip') as z:
 for subject in ('mat','ces','ang','dej','fyz','inf'):
     files['ucivo/'+subject+'.json']=ui.raw(dict(json.loads(files['ucivo/zem.json']),subject=subject))
 plan='plany/123-00000000-0000-0000-0000-000000000001/plan.json'
-files[plan]=ui.raw(dict(name='Test',text='Test',originalText='Test',tests='',confirmedAt=123,hasPdf=False))
+from datetime import datetime,timedelta
+from zoneinfo import ZoneInfo
+today=datetime.now(ZoneInfo("Europe/Prague")).date()
+def plan_bytes(grade,offset):
+    start=today-timedelta(days=today.weekday())+timedelta(weeks=offset)
+    end=start+timedelta(days=4)
+    raw=f"{grade}. ročník {start.day}.{start.month}.–{end.day}.{end.month}.{end.year}"
+    return ui.raw(dict(grade=grade,name="Test",text=raw,originalText=raw,tests="",confirmedAt=123,hasPdf=False))
+files[plan]=plan_bytes(6,0)
 prefs=json.loads(files['nastaveni.json'])
 for key in ('profile.name','u2.test.zem','book.anchor.zem.zem-vesmir','u2.test.pri'):
     prefs[key]=dict(type='string',value='Test')
@@ -123,6 +153,8 @@ ui.tap('Obnovit úplnou zálohu')
 ui.select_file('seed.zip')
 ui.tap('Potvrdit nahrazení všech dat')
 ui.expect('Obnova úspěšná.')
+ui.restart()
+ui.expect('Aktuální týdenní plán','Test')
 baseline=snapshot('baseline.zip')
 assert plan in baseline[2] and 'u3.stats.pri' in baseline[0]
 for confirm in (False,True):
@@ -170,7 +202,10 @@ import io
 year_files={'books/catalog.json':b'{}'}
 for code in ('mat','chemie'):
     year_files['ucivo/'+code+'.json']=ui.raw(dict(json.loads(files['ucivo/mat.json']),grade=7,subject=code))
-year_manifest=dict(manifest,mode='content',catalog=dict(schema=1,grade=7,program='necin',version=1,
+chapters=[dict(chapter,id=key,title="Pokus "+key,questions=[dict(question,id=key)]) for key in ("a","b")]
+year_files["ucivo/chemie.json"]=ui.raw(dict(json.loads(year_files["ucivo/chemie.json"]),chapters=chapters))
+year_files[plan]=plan_bytes(7,1)
+year_manifest=dict(manifest,mode='content-plans',catalog=dict(schema=1,grade=7,program='necin',version=1,
     subjects=[dict(id='mat',title='Matematika',hours=4),dict(id='chemie',title='Chemie',hours=2,aliases=['Ch'])]),
     entries={p:dict(bytes=len(v),sha256=ui.sha(v)) for p,v in year_files.items()})
 ui.writezip('year-seven.zip',year_files,year_manifest)
@@ -182,9 +217,51 @@ for attempt in range(2):
     ui.tap('Potvrdit import učiva')
     ui.expect('Obnova úspěšná.')
     ui.restart()
-    ui.expect('7. třída','Test')
+    ui.expect('7. třída','Test','Nadcházející týdenní plán')
     ui.tap('Vybrat předmět →')
     ui.expect('Chemie','Matematika')
+# Two chapters with independent saved positions. No new pictures.
+rows=[]
+reader={}
+for key in ('a','b'):
+    row=dict(subject='chemie',chapterId=key,contentVersion=1)
+    rows.append(row)
+    blocks=[dict(id='uvod',type='heading',text='Začátek '+key)]
+    blocks.extend(dict(type='paragraph',id='p'+str(n),text='Text. '*48) for n in range(12))
+    blocks.append(dict(id='middle',type='heading',text='Střed '+key))
+    blocks.extend(dict(type='paragraph',id='t'+str(n),text='Text. '*48) for n in range(12))
+    reader['books/chemie/'+key+'.json']=ui.raw(dict(row,schema=1,grade=7,title='Pokus '+key,media=[],blocks=blocks))
+ui.bookzip('reader.zip',reader,dict(format='skolni-partak-book',grade=7,schema=2,
+                                   minReaderVersion='0.8.8.2',chapters=rows))
+ui.import_book('reader.zip',True)
+ui.restart()
+ui.tap('Vybrat předmět →')
+ui.tap('Chemie')
+ui.tap('Pokus a')
+ui.tap('Učivo')
+def arrow(forward):
+    label,desc=('Další ›','Další kapitola') if forward else ('‹ Předchozí','Předchozí kapitola')
+    assert ui.tap_node(lambda n:n.get('text')==label or n.get('content-desc')==desc)
+    ui.expect('Začátek '+('b' if forward else 'a'))
+for key in ('a','b','a'):
+    ui.tap('Obsah',partial=True)
+    ui.tap('Střed '+key)
+    ui.expect('Střed '+key)
+    arrow(key=='a')
+ui.tap('Obsah',partial=True)
+ui.tap('Střed b')
+ui.adb('shell','input','keyevent','4')
+ui.restart()
+ui.tap('Pokus b')
+ui.expect('Střed b')
+ui.tap('Procvičovat')
+ui.tap('Procvičování • 8 otázek')
+ui.tap('Lehká • 1 ',partial=True)
+ui.tap('Hvězda')
+ui.tap('Zobrazit výsledek')
+ui.tap('Zpět k učivu')
+ui.expect('Střed b')
+print('PASS arrows, resume and return from practice')
 ui.export_zip('Exportovat pouze učivo','skolni-partak-ucivo-','shared.zip')
 with zipfile.ZipFile('shared.zip') as shared:
     assert 'nastaveni.json' not in shared.namelist()

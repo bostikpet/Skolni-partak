@@ -11,7 +11,11 @@ final class Weekly {
     static String monday(Date now,int offset){
         Calendar c=School.cal(now);
         c.add(Calendar.DATE,offset*7-(c.get(Calendar.DAY_OF_WEEK)+5)%7);
-        return School.SCOPE+School.fmt(c.getTime(),"yyyy-MM-dd");
+        return School.weekId(c.getTime());
+    }
+    static String title(School.Week week,String current){
+        if(week==null)return "Plán zatím není k dispozici";
+        return (week.id.equals(current)?"Aktuální týdenní plán":"Nadcházející týdenní plán")+"\n"+week.label;
     }
     static String hash(File f)throws Exception{
         java.security.MessageDigest md=java.security.MessageDigest.getInstance("SHA-256");
@@ -102,7 +106,7 @@ final class Weekly {
         long time=System.currentTimeMillis();
         JSONObject meta=new JSONObject().put("name","6. třída • "+w.label).put("confirmedAt",time)
             .put("text",body).put("tests",tests).put("originalText",raw).put("hasPdf",true)
-            .put("weekId",w.id).put("grade",6).put("schoolYear","2026/2027")
+            .put("weekId",w.id).put("grade",6).put("schoolYear",School.schoolYear(w.start))
             .put("pdfSha256",digest).put("schoolDownload",true);
         byte[] bytes=meta.toString().getBytes(StandardCharsets.UTF_8);
         if(bytes.length>MAX_JSON)throw new IOException();

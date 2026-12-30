@@ -1,0 +1,118 @@
+name: Interní test Android 0.9.0
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+  checks: read
+  issues: read
+  pull-requests: read
+concurrency: internal-android-090
+jobs:
+  clearance:
+    if: github.repository == 'bostikpet/Skolni-partak' && github.actor == 'bostikpet' && github.triggering_actor == 'bostikpet' && github.ref == 'refs/heads/dev/reset-0894'
+    uses: bostikpet/Skolni-partak/.github/workflows/fers-release.yml@main
+  internal:
+    needs: [clearance]
+    if: success() && needs.clearance.result == 'success' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/dev/reset-0894'
+    environment: apk-internal
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - name: Require owner-approved candidate in protected environment
+        env:
+          APPROVED_SHA: ${{ vars.INTERNAL_APK_SHA }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$APPROVED_SHA" = "$GITHUB_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/dev/reset-0894" --jq .object.sha)" = "$GITHUB_SHA"
+          gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/908155243" > "$RUNNER_TEMP/previous.apk"
+          echo "7093927bfea456f1f7ac1c97ab38ca6d98005964c93d6b13f645e351868cd2cc  $RUNNER_TEMP/previous.apk" | sha256sum -c -
+      - name: Nacist overenou zakladnu 0.5.0
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 66726f62e954dd52079caf07b329b8fcd97eec8d
+          persist-credentials: false
+      - name: Nacist presny zdroj 0.8.1
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: fe89b1226ed57a0d7040df05cdbdb0410cf2336a
+          path: .v081-source
+          persist-credentials: false
+      - name: Nacist stabilni zdroj 0.8.6.1 R2
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 24dd9be5cbe1cdf7b053665a9325ad3ea6dc7f08
+          path: .v0861-source
+          persist-credentials: false
+      - name: Nacist navigaci z testovaneho commitu
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          path: .navigation-source
+          persist-credentials: false
+      - name: Pripravit overene zdroje a aktualni tyden
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 .navigation-source/student/extract.py
+          bash base.sh
+          python3 .navigation-source/student/patch.py
+          python3 .navigation-source/reader/patch.py
+          python3 .navigation-source/media/patch.py
+          python3 .navigation-source/plans/patch.py
+          python3 .navigation-source/weekly/patch.py
+          python3 .navigation-source/ci/polish.py; python3 .navigation-source/ci/pdf.py; python3 .navigation-source/ci/legacy.py; python3 .navigation-source/ci/links.py
+          grep -q 'Fotopoznávačka' build-v086.sh
+          grep -q 'books/media/photo_' build-v086.sh
+          grep -Fq 'old.getString("subject").equals(next.getString("subject"))' build-v086.sh
+          grep -Fq 'logicalAnchor="";scroll.scrollTo(0,0)' build-v086.sh
+          bash -n build-v086.sh
+          javac -encoding UTF-8 -d school-tests School.java .navigation-source/plans/SchoolTest.java
+          java -cp school-tests cz.skolnipartak.prototyp.SchoolTest
+
+      - name: Build once with original signing identity
+        env:
+          ANDROID_SIGNING: ${{ secrets.ANDROID_SIGNING }}
+        run: bash build-v086.sh
+      - name: Check both APKs before installation
+        run: |
+          set -euo pipefail
+          bt="$ANDROID_HOME/build-tools/35.0.0"
+          inspect() {
+            local cert line
+            cert=$("$bt/apksigner" verify --print-certs "$1" | sed -n 's/^Signer #[0-9]* certificate SHA-256 digest: //p')
+            test "$cert" = 50698721fa7eebaa599eef87c8f2c44714047d435b333292d3e2a9eb53c80038 || return 1
+            line=$("$bt/aapt" dump badging "$1" | sed -n '1p')
+            [[ $line == "package: name='cz.skolnipartak.prototyp' versionCode='"*"' versionName='$2'"* ]] || return 1
+            sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p" <<< "$line"
+          }
+          prev=$(inspect "$RUNNER_TEMP/previous.apk" 0.8.9.4)
+          next=$(inspect Skolni-partak.apk 0.9.0)
+          [[ $prev =~ ^[0-9]+$ && $next =~ ^[0-9]+$ && $next -gt $prev && $next -eq $((108000 + GITHUB_RUN_NUMBER)) ]]
+          sha256sum Skolni-partak.apk > candidate.sha256
+          sudo chmod a+rw /dev/kvm
+      - name: Android 14 clean installation and upgrade from 0.8.9.4
+        env:
+          TEST_VERSION: '0.9.0'
+          PREVIOUS_APK: ${{ runner.temp }}/previous.apk
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_2
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          disable-animations: true
+          disable-linux-hw-accel: auto
+          emulator-boot-timeout: 1200
+          script: python3 -u .navigation-source/ci/book_upgrade.py
+      - name: Verify tested bytes without exporting the APK
+        run: |
+          set -euo pipefail
+          sha256sum -c candidate.sha256
+          cat candidate.sha256 >> "$GITHUB_STEP_SUMMARY"

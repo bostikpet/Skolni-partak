@@ -1,5 +1,14 @@
 # Předání Školního parťáka
 
+## 0.9.0 • PR #9 • příprava bez vydání
+
+Základ e9aa6c8fc1d0b8494dbca3f3d1793c58554e0cb0. Název verze 0.9.0, kód 108000 + číslo běhu. Týdenní plán má viditelný stav podle pražského pondělí. Začátek školního roku se počítá od září, původní klíče ročníku 2026/27 zůstávají platné. Dřívější informace o jediném školním roce níže popisuje stav před touto změnou.
+
+- Prošel tools/check-source.sh včetně zmrazeného základu, kompilace, testů plánů, obsahu, statistik, stránek a syntetické zálohy. YAML, Bash a Python zkontrolovány staticky. Kontrola certifikátu a verze vyzkoušena na náhradách aapt a apksigner. Není to doklad podpisu APK.
+- Ruční návrh .github/workflows/internal-090.yml volá stávající fers-release z main. Má pouze čtení, žádné nahrávání artefaktu ani vydání. Kandidát zůstane pouze v dočasném runneru. Ověřit čistou instalaci, aktualizaci přes 0.8.9.4 a APP-001 až APP-006 má ci/book_upgrade.py na prázdném emulátoru Android 14. Tato část dosud neproběhla.
+- Bez samostatného rozhodnutí vlastníka neaktivovat. workflow_dispatch vyžaduje soubor ve výchozí větvi. Dnešní FERS vyžaduje schválenou sloučenou změnu na podporované větvi s odpovídajícím stromem. Otevřený PR #9 a jeho větev app-10-integration nesplňují tuto podmínku. Nevynechávat kontrolu. Verze FERS z PR #7 a #8 nejsou nasazeny.
+- Ke schválení po auditu je chráněné prostředí apk-internal pouze pro dev/reset-0894, s ručním potvrzením vlastníka, INTERNAL_APK_SHA přesného schváleného commitu a původním klíčem ANDROID_SIGNING dostupným pouze v chráněném kroku. Ověřit oprávnění starých workflow před změnou dostupnosti klíče. Klíč nepřenášet v chatu. Zvlášť rozhodnout o soukromém předání na telefon, například do privátního repozitáře vlastníka s omezeným přístupem. Veřejné Actions artefakty nejsou soukromé. Žádné takové předání, ochrany ani nastavení nebyly aktivovány.
+
 ## Rozpracováno pro 1.0 • app-10-integration
 
 Základ větve dev/reset-0894 je 22b96cff. Od zdrojů vydaného APK f820bf5d se liší pouze předáním. Výchozí SHA-256 APK 0.8.9.4 podle GitHubu je 7093927bfea456f1f7ac1c97ab38ca6d98005964c93d6b13f645e351868cd2cc. Požadavky APP-001 až APP-006 podle main 27dc17aa zůstávají otevřené. Změny jsou v generátoru ci/modular.py a ci/school.py, app, plans a weekly. Žádná změna obsahu ani podepisování.

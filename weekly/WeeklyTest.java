@@ -48,6 +48,10 @@ public final class WeeklyTest {
         String upcoming="6. ročník 21.12.–25.12.2026";
         File future=Weekly.store(root,next,example(parent,"next"),upcoming).dir;
         check(Weekly.current(root,now).equals(stored.dir));
+        check(Weekly.title(Weekly.week(j),key).startsWith("Aktuální týdenní plán"));
+        check(Weekly.title(Weekly.week(Weekly.read(future)),key).startsWith("Nadcházející týdenní plán"));
+        check(Weekly.monday(date(2028,9,4,0,1),0).equals("necin-6-2028-2028-09-04"));
+        check(School.schoolYear(date(2028,1,1,0,0)).equals("2027/2028"));
         check(Weekly.current(root,date(2026,12,7,10,0)).equals(stored.dir));
         check(Weekly.duplicate(root,Weekly.read(stored.dir),pdf));
         check(!Weekly.duplicate(root,Weekly.read(stored.dir).put("tests","nový test"),pdf));

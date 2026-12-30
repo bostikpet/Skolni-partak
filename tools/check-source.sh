@@ -42,8 +42,8 @@ java cz.skolnipartak.prototyp.SchoolTest
 # Reference generated from main 6a483e2. Review any drift before updating.
 sha256sum --check <<'HASHES'
 65d86daad32a9b0580d4a34268cd0932b48461af4a0cb94a0a719bf1558c9d37  baseline-0882.sh
-f3082f374d52a4ab769b550b2eacc910661a5f5cac07ace9ccaa5632b6e9ca67  School.java
-39ef897f12501a25ed36c53962acdb5b2f351cbd10c99238b835629f8bdbacad  Weekly.java
+cb26a06bf7e5fcae5405c101676e576d7e2d5ec316c6b41ca725e0a882fda79f  School.java
+c2b4f3129a36ddc16a022800b95750263ccb0c87acd7f6949250d1b67807f94e  Weekly.java
 87e9661e5717a9f4617609c0f23b8b76dd97a919b42eaef700740c51d270f593  WeekLinks.java
 HASHES
 echo "dfb7bae2f404cfe0b72b4d23944698cb716b7665171812a0a4d0f5926c0fac79  $json" | sha256sum -c -

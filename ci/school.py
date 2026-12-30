@@ -10,6 +10,12 @@ def integrate(main):
         main=main.replace(old,new)
 
     edit('!key.equals(visibleWeek))return;', '!key.equals(visibleWeek)||generation!=planGeneration)return;')
+    edit(r'week==null?"Plán zatím není k dispozici":"Týdenní plán\n"+week.label','Weekly.title(week,key)')
+    edit('School.SCOPE+"202[67]-','"necin-6-[0-9]{4}-[0-9]{4}-')
+    edit('substring(School.SCOPE.length(),School.SCOPE.length()+10)','substring(f.getName().length()-14,f.getName().length()-4)')
+    edit('key.substring(School.SCOPE.length())','key.substring(key.length()-10)')
+    edit('"Školní rok 2026/2027"','"Školní rok "+School.schoolYear(new java.util.Date())')
+    edit('"schoolYear","2026/2027"','"schoolYear",School.schoolYear(week.start)')
     edit('dot.setContentDescription("Aktuální týden")','dot.setContentDescription(key.equals(week.id)?"Aktuální týden":"Příští plán")')
     edit('if(draftPdf!=null)try(InputStream', '''if(Weekly.duplicate(root,j,draftPdf)){
                 stage.delete();if(draftPdf!=null)draftPdf.delete();draftPdf=null;
