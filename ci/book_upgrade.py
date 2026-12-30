@@ -12,12 +12,20 @@ import android_picker as ui
 if os.getenv("PREVIOUS_APK"):
     # This emulator was checked empty above. Never uninstall on a populated device.
     candidate=ui.version
-    assert candidate=='0.9.0' and not os.getenv('TEST_APK')
+    assert candidate=='0.9.1' and not os.getenv('TEST_APK')
     ui.adb('install','Skolni-partak.apk')
     ui.launch()
     ui.bio()
     ui.stats()
     ui.expect('Procvičeno různých otázek: 0 / 24')
+    if os.getenv("BUNDLED_FIXTURE"):
+        ui.export_zip('Vytvořit kompletní zálohu','skolni-partak-zaloha-','bundled-fresh.zip')
+        with zipfile.ZipFile('bundled-fresh.zip') as installed, zipfile.ZipFile('atlas-assets/default-curriculum.zip') as expected:
+            for name in expected.namelist():
+                if name.startswith('ucivo/'):
+                    assert json.loads(installed.read(name))==json.loads(expected.read(name)),name
+            assert 'mat/seed' in json.loads(installed.read('books/catalog.json'))
+        print('PASS fresh install automatically loaded eight subjects and textbook')
     assert 'Success' in ui.adb('uninstall',ui.pkg)
     ui.version=os.environ['PREVIOUS_VERSION']
     os.environ['TEST_APK']=os.environ['PREVIOUS_APK']
@@ -29,6 +37,12 @@ if os.getenv("PREVIOUS_APK"):
     ui.bio()
     ui.stats()
     ui.expect('Procvičeno různých otázek: 6 / 24','Správně: 6 • Chybně: 1')
+    if os.getenv("BUNDLED_FIXTURE"):
+        ui.export_zip('Vytvořit kompletní zálohu','skolni-partak-zaloha-','bundled-upgrade.zip')
+        with zipfile.ZipFile('bundled-upgrade.zip') as installed:
+            assert 'ucivo/mat.json' not in installed.namelist()
+            assert 'mat/seed' not in json.loads(installed.read('books/catalog.json'))
+        print('PASS upgrade did not replace or seed existing data')
     print('PASS clean install and signed upgrade from',os.environ['PREVIOUS_VERSION'])
 else:
     ui.seed()
