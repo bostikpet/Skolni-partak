@@ -1,0 +1,155 @@
+name: 0.9.1 internal unsigned preparation (encrypted transfer)
+on:
+  push:
+    branches: [transfer-091]
+permissions:
+  contents: read
+concurrency:
+  group: internal-transfer-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  emulator:
+    if: github.repository == 'bostikpet/Skolni-partak'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - name: Fetch and verify the actual previous APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo="repos/$GITHUB_REPOSITORY"
+          registry=$(gh api -H 'Accept: application/vnd.github.raw+json' "$repo/contents/fers/apk.json?ref=main" | jq -ce '.[-1]')
+          id=$(jq -er '.asset|numbers' <<< "$registry")
+          version=$(jq -er .version <<< "$registry")
+          digest=$(jq -er .sha256 <<< "$registry")
+          [[ "$version" =~ ^[0-9]+(\.[0-9]+){1,3}$ && "$digest" =~ ^[a-f0-9]{64}$ ]]
+          latest=$(gh api --paginate "$repo/releases?per_page=100" --jq '.[]|select(.draft==false)|.assets[]|select(.name|ascii_downcase|endswith(".apk"))|.id')
+          test "${latest%%$'\n'*}" = "$id"
+          gh api -H 'Accept: application/octet-stream' "$repo/releases/assets/$id" > "$RUNNER_TEMP/previous.apk"
+          echo "$digest  $RUNNER_TEMP/previous.apk" | sha256sum -c -
+          echo "PREVIOUS_VERSION=$version" >> "$GITHUB_ENV"
+      - name: Nacist overenou zakladnu 0.5.0
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 66726f62e954dd52079caf07b329b8fcd97eec8d
+          persist-credentials: false
+      - name: Nacist presny zdroj 0.8.1
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: fe89b1226ed57a0d7040df05cdbdb0410cf2336a
+          path: .v081-source
+          persist-credentials: false
+      - name: Nacist stabilni zdroj 0.8.6.1 R2
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 24dd9be5cbe1cdf7b053665a9325ad3ea6dc7f08
+          path: .v0861-source
+          persist-credentials: false
+      - name: Nacist navigaci z testovaneho commitu
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 43e7292059b9a856028b7e21aa90f0d275bba167
+          path: .navigation-source
+          persist-credentials: false
+      - name: Pripravit overene zdroje a aktualni tyden
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 .navigation-source/student/extract.py
+          bash base.sh
+          python3 .navigation-source/student/patch.py
+          python3 .navigation-source/reader/patch.py
+          python3 .navigation-source/media/patch.py
+          python3 .navigation-source/plans/patch.py
+          python3 .navigation-source/weekly/patch.py
+          python3 .navigation-source/ci/polish.py; python3 .navigation-source/ci/pdf.py; python3 .navigation-source/ci/legacy.py; python3 .navigation-source/ci/links.py
+          grep -q 'Fotopoznávačka' build-v086.sh
+          grep -q 'books/media/photo_' build-v086.sh
+          grep -Fq 'old.getString("subject").equals(next.getString("subject"))' build-v086.sh
+          grep -Fq 'logicalAnchor="";scroll.scrollTo(0,0)' build-v086.sh
+          bash -n build-v086.sh
+          javac -encoding UTF-8 -d school-tests School.java .navigation-source/plans/SchoolTest.java
+          java -cp school-tests cz.skolnipartak.prototyp.SchoolTest
+
+      - name: Build and re-sign reference with an ephemeral test certificate
+        shell: bash
+        run: |
+          set -euo pipefail
+          bt="$ANDROID_HOME/build-tools/35.0.0"
+          original=$("$bt/apksigner" verify --print-certs "$RUNNER_TEMP/previous.apk")
+          test "$(sed -n 's/^Signer #[0-9]* certificate SHA-256 digest: //p' <<< "$original")" = 50698721fa7eebaa599eef87c8f2c44714047d435b333292d3e2a9eb53c80038
+          k=$(mktemp -d)
+          trap 'rm -rf "$k"' EXIT
+          openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj /CN=DisposableTest -keyout "$k/key.pem" -outform DER -out "$k/cert.der"
+          openssl pkcs8 -topk8 -nocrypt -in "$k/key.pem" -outform DER -out "$k/key.der"
+          "$bt/apksigner" sign --key "$k/key.der" --cert "$k/cert.der" --out "$RUNNER_TEMP/previous-test.apk" "$RUNNER_TEMP/previous.apk"
+          export ANDROID_SIGNING=$(python3 -c 'import json,sys,base64;print(json.dumps({x:base64.b64encode(open(sys.argv[1]+"/"+x+".der","rb").read()).decode() for x in ["key","cert"]}))' "$k")
+          bash build-v086.sh
+          unset ANDROID_SIGNING
+          inspect() {
+            local info line cert
+            info=$("$bt/apksigner" verify --print-certs "$1") || return 1
+            cert=$(sed -n 's/^Signer #[0-9]* certificate SHA-256 digest: //p' <<< "$info")
+            test "$cert" = "$(sha256sum "$k/cert.der" | cut -d' ' -f1)" || return 1
+            line=$("$bt/aapt" dump badging "$1" | sed -n '1p') || return 1
+            [[ $line == "package: name='cz.skolnipartak.prototyp' versionCode='"*"' versionName='$2'"* ]] || return 1
+            sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p" <<< "$line"
+          }
+          prev=$(inspect "$RUNNER_TEMP/previous-test.apk" "$PREVIOUS_VERSION")
+          next=$(inspect Skolni-partak.apk 0.9.1)
+          [[ $prev =~ ^[0-9]+$ && $next =~ ^[0-9]+$ && $next -gt $prev ]]
+          sha256sum Skolni-partak.apk > candidate.sha256
+
+      - name: Encrypt public-input build and packaging tools for private workspace
+        run: |
+          set -euo pipefail
+          test "$(git -C .navigation-source rev-parse HEAD)" = "43e7292059b9a856028b7e21aa90f0d275bba167"
+          sha256sum -c candidate.sha256
+          bt="$ANDROID_HOME/build-tools/35.0.0"
+          mkdir -p "$RUNNER_TEMP/transfer-package" "$RUNNER_TEMP/encrypted"
+          cp Skolni-partak.apk "$RUNNER_TEMP/transfer-package/base.apk"
+          cp "$bt/lib/apksigner.jar" "$RUNNER_TEMP/transfer-package/"
+          cp "$bt/zipalign" "$bt/aapt" "$RUNNER_TEMP/transfer-package/"
+          # Include only packaging binaries and their build-tools shared libraries.
+          if [ -f "$bt/lib64/libc++.so" ]; then cp "$bt/lib64/libc++.so" "$RUNNER_TEMP/transfer-package/"; fi
+          if [ -f "$bt/lib64/libc++_shared.so" ]; then cp "$bt/lib64/libc++_shared.so" "$RUNNER_TEMP/transfer-package/"; fi
+          (cd "$RUNNER_TEMP/transfer-package"; sha256sum * > SHA256SUMS)
+          tar -cf "$RUNNER_TEMP/transfer.tar" -C "$RUNNER_TEMP/transfer-package" .
+          cat > "$RUNNER_TEMP/recipient.pem" <<'TRANSFER_CERT'
+          -----BEGIN CERTIFICATE-----
+          MIIELTCCApWgAwIBAgIUMqoBn4DCP/1yrpi/2KTaJcFgmKkwDQYJKoZIhvcNAQEL
+          BQAwJjEkMCIGA1UEAwwbUGFydGFrLTA5MC1Qcml2YXRlLVRyYW5zZmVyMB4XDTI2
+          MTIzMDE0MTgzOFoXDTI3MDExMzE0MTgzOFowJjEkMCIGA1UEAwwbUGFydGFrLTA5
+          MC1Qcml2YXRlLVRyYW5zZmVyMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKC
+          AYEAtZYXR4xYGgVsYKFYgxeoZxl95MM4MP9/dJX0oWswLNvAFvMCZaJUCZbVVVGj
+          6F8dEUL2WrGUoqTfXClXdNHwG3M7q9Y+dUsdFLFUNxawwwF3BilCLuw3KPpqIxbr
+          COftqU9iEXbWtB0rOWWdNYOddZq5teUeZDO9HmZTyITJhfT9HoBixKyALEJY2kZw
+          WaLWCLk2yKkEdT9kXIEPVBNjYZgs9n4iGSOVezMaiNA75/dCMZ2tttEupq+llH6j
+          159EpNEgFYX/6n2LlUw8GIV6ObDa2LdHp61Rf6gkRafsNI5hi7EmL57a7QMndGn/
+          p+8BHLqg9psiMzRnme2KB0lwoimAH5PyrzOZ5pefRY7ImjD+dIxwAN7TUCv8HNei
+          AZWvfMcgyyCPK60ZraNGxyLBZuRxqoAldABL3/E0H/XBsfMBvxrrS44Qo4u8K1no
+          ik3rlLIKPrCmYCJyyjjkR5BoLCVXAMztF0Cg4PqBlxKCx+u8NGVcvCRzCg2P/gZB
+          aYo1AgMBAAGjUzBRMB0GA1UdDgQWBBTRxqgJKeVQauNZXWT1LXdXJI6EOzAfBgNV
+          HSMEGDAWgBTRxqgJKeVQauNZXWT1LXdXJI6EOzAPBgNVHRMBAf8EBTADAQH/MA0G
+          CSqGSIb3DQEBCwUAA4IBgQAcz9BO3zDcEvScIXqLZtFrBobeG1ixUD5am1oPYv+G
+          1iVwO4H5/UtYBZ4w1b3TWnBagA0loh9eQeKds7A3SkncPcTIDdZb7UpvOxaYBpdw
+          5YLaITATubWLP2FP3+2jQe4o8BQSAMTtoGFYkO6BjgFatOsDRUH7JYwBD9YbpmmL
+          F0zEBxx+LGO3cAVe4ysvY4yJTrjTBg26yfq5LFtLj6dedmzhemlOfdAlOUqsQ3IX
+          Zdl4n9f1KMii7UG+uRpAyQh2CgjzyNy/X1EhUw9brKx1InAq57Pgdizyh/qk7e2+
+          RBKHscPUV7XYhjq2mZu5oD2+aaVt5y1OTfeaz2uH6PuT9TMKj1XMxYhgmZSqj6gY
+          x8KtXSPKs31Ort4Y1bp8oQR8vUJ7JJqqnfeKkapiT+M5uhog4N5U4IYSxCayDUnN
+          6ZrXF5JVgwCgxIiJa/EaMpU49VekHs0SVCoSFOhFTE5TJH0+O6G56NQqqTi3sBXd
+          trSHbhJFxkqcTxNAA5RBquU=
+          -----END CERTIFICATE-----
+          TRANSFER_CERT
+          openssl cms -encrypt -binary -aes-256-gcm -outform DER -in "$RUNNER_TEMP/transfer.tar" -out "$RUNNER_TEMP/encrypted/partak-091-preparation.cms" "$RUNNER_TEMP/recipient.pem"
+          test -s "$RUNNER_TEMP/encrypted/partak-091-preparation.cms"
+      - name: Transfer ciphertext only; no release
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: partak-091-preparation-encrypted
+          path: ${{ runner.temp }}/encrypted/partak-091-preparation.cms
+          retention-days: 1
+          if-no-files-found: error
