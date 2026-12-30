@@ -33,10 +33,10 @@ PR 9 dad75399 proti 22b96cff má 20 cest. Model vybral citlivou změnu a deset k
 
 Z kořene spusť python3 -B proposals/lite/test_policy.py -v a python3 -I fers/test.py. Pro skutečný rozsah PR 9 použij python3 proposals/lite/policy.py 22b96cff98c444153366afb6a2c5b6eb7fa8ba78 dad753999f75e6b34e70a0a166606edc04cab238 po načtení obou commitů. Testy používají simulované odpovědi a bajty. Nejde o důkaz nasazení, skutečného podpisu ani průchodu emulátoru.
 
-## Souběžné ověření po auditu
+## Výsledky skutečných běhů
 
-Workflow fers-lite.yml používá checkout základu, kontrolu pravidel ze základu a pouze čtení. Dokud politika v hlavní větvi chybí, pilot je omezen na PR 10 a konkrétní základ a ověřuje bajty tří souborů. Otisky uvnitř navrhovaného workflow nejsou nezávislou hranicí důvěry. Po zavedení rozhoduje výhradně verze z chráněného základu. Pilot ověřuje klasifikaci, negativní scénáře a skutečný předchozí APK z registru a Releases. Zelený lite-shadow sám nepotvrzuje průchod všech doménových testů. Stávající fers-gate se nemění.
+Workflow fers-lite.yml čte předpoklady původní brány z Actions API. Ověřuje repozitář, PR, základ, HEAD, cestu nezměněného workflow, poslední odpovídající běh, číslo pokusu, jednoznačnou úlohu a dokončení jejích kroků. Výsledek checks a kontroly pravidel využívá přímo. Nečeká na souhlas vlastníka, který zůstává samostatnou podmínkou původního fers-gate. U PR 10 ověřuje také samostatný výsledek PR 9, aniž by ho vydával za test jiného commitu.
 
-HANDOVER lze doplnit na konci. ROADMAP připouští změnu pole Stav a samostatné řádky Průběh, Ověření a Větev s dlouhou pomlčkou. Znění a ID požadavků zůstávají chráněné. V textovém učivu se porovnávají značky kapitol, u JSON struktura a identifikátory. Změny rozsahu, binárních balíčků či neznámých formátů vyžadují kontrolu. Učitelský obsah stále vyžaduje odborné ověření. U zdrojů se sledují také původní a nové datové operace v těle modulu a konkrétní moduly School.inc i Weekly.java.
+Pouze pro zavedení v PR 10 na ověřeném základu se čtou dva soubory z kandidáta podle otisků ve workflow. Ty nejsou samostatnou hranicí důvěry. Po zavedení se načítá kód ze základu. Pokud se změní vykonávané testy nebo chybí povinný výsledek, automatické přijetí se zastaví. Kompilace, týdenní plán, migrace a obnova používají společný krok tools/check-source.sh. Testy soukromí, škodlivých importů a UI nelze nahradit pouhou kompilací. Nepřipojené kontroly blokují přijetí.
 
-Pro koordinované rozhodnutí nejdřív porovnat výstupy obou kontrol na stejném HEAD. Při chybějícím průkazu skutečných doménových běhů ponechat ochrany a podpis uzavřené. Vlastník schvaluje až přesný ověřený strom.
+Vlastník schvaluje přesný strom po nezávislém auditu. Původní povinné kontroly zůstávají aktivní. PR 9 má odlišný základ. Přenos aplikačních změn na chráněný základ vyžaduje kontrolu výsledného stromu. Sestavení se spouští pouze ručně po schválení chráněného prostředí. Žádné automatické vydání.
