@@ -13,6 +13,9 @@ public class SchoolTest {
         check(School.document("7. ročník 14.12.–18.12.2026")==null);
         check(School.document("6. ročník 14.12.–19.12.2026")==null);
         check(School.document("6. ročník 28.12.–1.1.2027")!=null);
+        check(School.links(card.replace("30.11.","29.11.").replace("4.12.","3.12.").replace("2026","2027"))
+            .containsKey("necin-6-2027-2027-11-29"));
+        check(School.document("6. ročník 30.12.–3.1.2031").id.equals("necin-6-2030-2030-12-30"));
         String raw="6. ročník 14.12.–18.12.2026 Pondělí 14.12. 1. Mat desetiminutovka Úterý 15.12. 1. Inf práce 2. Vo test – rodina Středa 16.12. 1. Čes čtení Čtvrtek 17.12. 1. Výt pomůcky: tuš Pátek 18.12. 1. Pří opakování";
         check(School.assessments(raw).contains("Úterý 15.12.2026 • Vo"));
         check(School.assessments(raw).split("\n").length==2);

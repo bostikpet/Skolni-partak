@@ -8,7 +8,17 @@ import java.text.SimpleDateFormat;
 final class School {
     static final String SITE="https://www.zsnecin.cz";
     static final String INDEX=SITE+"/rocnik-plany/6-rocnik/";
-    static final String SCOPE="necin-6-2026-";
+    static int startYear(Date date){
+        Calendar c=cal(date);
+        return c.get(Calendar.YEAR)-(c.get(Calendar.MONTH)<Calendar.SEPTEMBER?1:0);
+    }
+    static String schoolYear(Date date){
+        int y=startYear(date);
+        return y+"/"+(y+1);
+    }
+    static String weekId(Date monday){
+        return "necin-6-"+startYear(monday)+"-"+fmt(monday,"yyyy-MM-dd");
+    }
     static final TimeZone ZONE=TimeZone.getTimeZone("Europe/Prague");
     static final Pattern RANGE=Pattern.compile("(\\d{1,2})\\. *(\\d{1,2})\\. *[-–—] *(\\d{1,2})\\. *(\\d{1,2})\\. *(\\d{4})");
     static final Pattern CARD=Pattern.compile("(?is)<article\\b[^>]{0,800}\\brocnik-plany-6-rocnik(?=[\\s\"'])[^>]*>");
@@ -25,7 +35,7 @@ final class School {
         final String id,label;
         final Date start;
         Week(Date monday,Date friday){
-            start=monday;id=SCOPE+fmt(monday,"yyyy-MM-dd");
+            start=monday;id=weekId(monday);
             label=fmt(monday,"d. M.")+" – "+fmt(friday,"d. M. yyyy");
         }
         String day(int offset){Calendar c=cal(start);c.add(Calendar.DATE,offset);return DAYS[offset]+" "+fmt(c.getTime(),"d.M.yyyy");}
@@ -39,8 +49,7 @@ final class School {
         try{
             Date start=c.getTime();
             if(c.get(Calendar.DAY_OF_WEEK)!=Calendar.MONDAY)return null;
-            String key=fmt(start,"yyyy-MM-dd");
-            if(key.compareTo("2026-09-01")<0||key.compareTo("2027-06-30")>0)return null;
+            if(year<2000||year>2099)return null;
             c.add(Calendar.DATE,4);
             if(c.get(Calendar.YEAR)!=year||c.get(Calendar.MONTH)+1!=last||c.get(Calendar.DAY_OF_MONTH)!=Integer.parseInt(m.group(3)))return null;
             return new Week(start,c.getTime());
@@ -64,9 +73,12 @@ final class School {
         }
         return out;
     }
-    static Week document(String text){
+    static Week document(String text){return document(text,6);}
+    static Week document(String text,int grade){
         String head=flat(text.substring(0,Math.min(text.length(),500)));
-        if(!Pattern.compile("(?iu)(?<!\\d)6\\. *ročník\\b").matcher(head).find())return null;
+        Matcher m=Pattern.compile("(?iu)(?<!\\d)([1-9])\\. *(?:ročník|třída)\\b").matcher(head);
+        if(!m.find()||Integer.parseInt(m.group(1))!=grade)return null;
+        while(m.find())if(Integer.parseInt(m.group(1))!=grade)return null;
         return range(head);
     }
     static String hints(String raw){
