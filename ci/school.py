@@ -179,7 +179,6 @@ def integrate(main):
     edit('int i=headingIndices.get(n);logicalAnchor=ids.get(i)+"|0.000";','int i=headingIndices.get(n);planPreview=false;logicalAnchor=ids.get(i)+"|0.000";')
     edit('b.putString("book.anchor",bookScreen.logicalAnchor);','b.putString("book.anchor",bookScreen.planPreview?"":bookScreen.logicalAnchor);b.putBoolean("book.preview",bookScreen.planPreview);')
     edit('return bookOpen(s,bookChapter(s,c));','fromPlan=b.getBoolean("book.preview",false);try{return bookOpen(s,bookChapter(s,c));}finally{fromPlan=false;}')
-    edit('putInt("book.font",17+2*n).commit();bookOpen(subject,chapter);','putInt("book.font",17+2*n).commit();fromPlan=planPreview;try{bookOpen(subject,chapter);}finally{fromPlan=false;}')
     # Add a second visible row using the same refresh and scope as the plan.
     edit("    private LinearLayout weekRow;",
          "    private LinearLayout weekRow,assessmentRows;\n    private String visibleDay=\"\";")
