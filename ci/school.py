@@ -212,4 +212,37 @@ def integrate(main):
             return true;
         }
         if(!bPending().isFile())return false;''')
+    # 0.9.3: read-only presentation. Keep original state calculations and storage.
+    def replace_method(signature,new):
+        nonlocal main
+        start=main.index(signature)
+        end=main.index('\n    }',start)+len('\n    }')
+        main=main[:start]+new+main[end:]
+    replace_method('    private void mHome(String id){','')
+    replace_method('    private void resultsPage(){',(Path(__file__).resolve().parents[1]/'app/ui/ReviewOverview.inc').read_text())
+    edit('case "results": resultsPage(); return;', 'case "results": resultsPage(); return;\n            case "curriculum": curriculumPage(id); return;')
+    edit('if("results".equals(route))caption="Výsledky";','if("results".equals(route))caption="Výsledky";\n        if(route!=null&&(route.equals("curriculum")||route.startsWith("curriculum:")))caption="Přehled učiva";')
+    edit('link("Vybrat ročník","ces",this::chooseGrade);','link("Vybrat ročník","ces",this::chooseGrade);link("Přehled učiva","ces",()->curriculumPage(""));')
+    edit('link("Chytré procvičování předmětu","practice",','link("Procvičovat","practice",')
+    edit('link("Statistiky znalostí a historie","results",()->sHome(id));','')
+    edit('link("Přehled znalostí","results",()->mHome(id));','',2)
+    edit('text(p.optString("title")+" • v"+p.optInt("version")+" • "+uQuestions(p,null).size()+" otázek",16);','')
+    edit('text(p.optString("source"),14);','')
+    # Move the existing last-result lines to the overview, not the subject menu.
+    start=main.index('    void subjectHome(')
+    end=main.index('\n    }',start)+len('\n    }')
+    subject=main[start:end]
+    import re
+    for pattern in (r'text\("Poslední písemka: "[^;]+;', r'text\("Poslední procvičování: "[^;]+;',
+                    r'int n=uErrors\(id\)\.size\(\);text\("Otázky k opakování: "[^;]+;(?:if\(n>0\)button\([^;]+;)?'):
+        subject,count=re.subn(pattern,'',subject)
+        if count!=1: raise ValueError(('subject overview line',pattern,count))
+    main=main[:start]+subject+main[end:]
+    # Keep detailed history and targeted repeat accessible, but return to the overview.
+    start=main.index('    private void sHome(String id){')
+    end=main.index('\n    }',start)+len('\n    }')
+    stats=main[start:end]
+    target='button("Zpět na předmět",()->subjectHome(id,uTitle(id),""));'
+    if stats.count(target)!=1: raise ValueError('Statistics return route changed')
+    main=main[:start]+stats.replace(target,'button("Zpět na přehled",this::navigateBack);')+main[end:]
     return main

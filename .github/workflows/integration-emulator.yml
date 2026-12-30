@@ -1,7 +1,7 @@
-name: Integration 0.9.2 emulator and encrypted synthetic-input transfer
+name: Integration 0.9.3 emulator and encrypted synthetic-input transfer
 on:
   push:
-    branches: [integration-092]
+    branches: [integration-093]
 permissions:
   contents: read
 concurrency:
@@ -99,13 +99,13 @@ jobs:
             sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p" <<< "$line"
           }
           prev=$(inspect "$RUNNER_TEMP/previous-test.apk" "$PREVIOUS_VERSION")
-          next=$(inspect Skolni-partak.apk 0.9.2)
+          next=$(inspect Skolni-partak.apk 0.9.3)
           [[ $prev =~ ^[0-9]+$ && $next =~ ^[0-9]+$ && $next -gt $prev ]]
           sha256sum Skolni-partak.apk > candidate.sha256
           sudo chmod a+rw /dev/kvm
       - name: Verify APP-001 to APP-006 on disposable Android 14
         env:
-          TEST_VERSION: '0.9.2'
+          TEST_VERSION: '0.9.3'
           BUNDLED_FIXTURE: '1'
           PREVIOUS_APK: ${{ runner.temp }}/previous-test.apk
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
@@ -159,12 +159,12 @@ jobs:
           trSHbhJFxkqcTxNAA5RBquU=
           -----END CERTIFICATE-----
           TRANSFER_CERT
-          openssl cms -encrypt -binary -aes-256-gcm -outform DER -in Skolni-partak.apk -out "$RUNNER_TEMP/encrypted/partak-092-tested.cms" "$RUNNER_TEMP/recipient.pem"
-          test -s "$RUNNER_TEMP/encrypted/partak-092-tested.cms"
+          openssl cms -encrypt -binary -aes-256-gcm -outform DER -in Skolni-partak.apk -out "$RUNNER_TEMP/encrypted/partak-093-tested.cms" "$RUNNER_TEMP/recipient.pem"
+          test -s "$RUNNER_TEMP/encrypted/partak-093-tested.cms"
       - name: Transfer ciphertext only; no release
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: partak-092-tested-encrypted
-          path: ${{ runner.temp }}/encrypted/partak-092-tested.cms
+          name: partak-093-tested-encrypted
+          path: ${{ runner.temp }}/encrypted/partak-093-tested.cms
           retention-days: 1
           if-no-files-found: error
