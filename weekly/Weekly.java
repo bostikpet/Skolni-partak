@@ -72,6 +72,19 @@ final class Weekly {
         }catch(Exception ignored){}
         return selected;
     }
+    // Three-way line merge: preserve handwritten items/removals when the plan changes.
+    static LinkedHashSet<String> assessmentLines(String text){
+        LinkedHashSet<String> result=new LinkedHashSet<>();
+        for(String row:text.split("\\r?\\n"))if(!row.trim().isEmpty())result.add(row.trim());
+        return result;
+    }
+    static String mergeAssessmentDraft(String prior,String next,String edited){
+        LinkedHashSet<String> old=assessmentLines(prior), user=assessmentLines(edited),
+            removed=new LinkedHashSet<>(old), added=new LinkedHashSet<>(user), out=assessmentLines(next);
+        removed.removeAll(user);added.removeAll(old);
+        out.removeAll(removed);out.addAll(added);
+        return String.join("\n",out);
+    }
     static boolean duplicate(File root,JSONObject next,File pdf)throws Exception{
         String digest=pdf==null?null:hash(pdf);
         for(File dir:entries(root)){

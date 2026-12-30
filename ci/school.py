@@ -37,10 +37,9 @@ def integrate(main):
     edit('type("6. třída",31','type(grade().label(),31')
     edit('info.addView(type("ZŠ Nečín",17,false,Color.WHITE));','''info.addView(type("ZŠ Nečín",17,false,Color.WHITE));
         if(!nickname().isEmpty())info.addView(type(nickname(),17,false,Color.WHITE));''')
-    edit('        resumeReading();\n        weeklyHome();','''        link("Vybrat ročník","ces",this::chooseGrade);
-        resumeReading();
-        weeklyHome();''')
-    edit('heading("Vzhled a čtení");','link("Profil žáka","ces",this::editProfile);heading("Vzhled a čtení");')
+    edit('        resumeReading();\n        weeklyHome();','''        weeklyHome();
+        resumeReading();''')
+    edit('heading("Vzhled a čtení");','link("Profil žáka","ces",this::editProfile);link("Vybrat ročník","ces",this::chooseGrade);heading("Vzhled a čtení");')
     edit('link("Importovat učivo ze souboru","ces",()->uPick("pri"));\n        link("Správa učebnic"', 'link("Správa obsahu"')
     edit('heading("Týdenní plány");link','heading("Týdenní plány");if(grade().legacy())link')
     edit('Weekly.current(archiveRoot(),now)','Weekly.current(archiveRoot(),now,grade().number,grade().program)')
@@ -129,4 +128,37 @@ def integrate(main):
     edit('if(unsafe)bRecoveryError(message);else{bRefresh();bResult(message);}',
          'if(unsafe)bRecoveryError(message);else{bRefresh();if(installed)home();else bResult(message);}')
     main=before_restore+main+after_restore
+    # 0.9.2: preserve legacy routes, normal practice starts without a difficulty menu.
+    start=main.index('    private void dMenu(')
+    end=main.index('    private void uStart(String id,String cid,int mode)',start)
+    menu=main[start:end]
+    if 'Automatická' not in menu or 'Smíšená' not in menu:
+        raise ValueError('Difficulty menu changed')
+    main=main[:start]+'''    private void dMenu(String id,String cid,int mode){
+        base("level:"+id+":"+(cid==null?"":cid)+":"+mode);
+        button(mode==0?"Procvičovat":"Zkušební písemka",()->uStart(id,cid,mode,mode==0?D_AUTO:D_MIXED));
+        button("Zpět",this::navigateBack);
+    }
+'''+main[end:]
+    edit('if(mode==2)uStart(id,cid,mode,D_MIXED);else dMenu(id,cid,mode);',
+         'uStart(id,cid,mode,mode==0?D_AUTO:D_MIXED);')
+    edit('}return dTarget(n,yes);','}return Quiz.dTarget(n,yes,pool);')
+    edit('status="Týdenní plán potvrzen a uložen v telefonu.";','status="";android.widget.Toast.makeText(this,"Týdenní plán uložen.",android.widget.Toast.LENGTH_SHORT).show();')
+    edit('button("Přepočítat návrh písemek z textu",()->exam.setText(assessments(plan.getText().toString())));',
+         '''final String[] proposed={tests};
+        final Runnable refreshProposal=()->{
+            String next=assessments(plan.getText().toString());
+            String merged=Weekly.mergeAssessmentDraft(proposed[0],next,exam.getText().toString());
+            proposed[0]=next;
+            if(!merged.equals(exam.getText().toString()))exam.setText(merged);
+        };
+        plan.addTextChangedListener(new android.text.TextWatcher(){
+            public void beforeTextChanged(CharSequence s,int start,int count,int after){}
+            public void onTextChanged(CharSequence s,int start,int before,int count){}
+            public void afterTextChanged(android.text.Editable s){
+                plan.removeCallbacks(refreshProposal);plan.postDelayed(refreshProposal,400);
+            }
+        });''')
+    edit('()->savePlan(plan.getText().toString(),exam.getText().toString())',
+         '()->{plan.removeCallbacks(refreshProposal);refreshProposal.run();savePlan(plan.getText().toString(),exam.getText().toString());}')
     return main

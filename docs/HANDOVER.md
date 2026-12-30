@@ -1,5 +1,11 @@
 # Předání Školního parťáka
 
+## Rozpracovaná 0.9.2 • 30. 12. 2026
+
+- Ověřený základ `43e7292059b9a856028b7e21aa90f0d275bba167` (soukromý test 0.9.1 s učivem, uživatel potvrdil instalaci a načtení). Registr schválených připomínek: [#11](https://github.com/bostikpet/Skolni-partak/issues/11). Samostatná větev `integration-092`, zapisuje Ferda.
+- První rozpracovaná etapa: přesun ročníku do nastavení, přímé automatické procvičování a smíšená písemka, adaptace na málo otázek, návrh písemek automaticky po úpravách a jednorázová hláška uložení. Zdrojové testy zatím neověřeny; další krok: přehled písemek na úvodu, navigace ze školního plánu a skutečné zachování pozice, případné opravy kompilace, finální emulátor, jediné soukromé sestavení.
+- Do sloučení nic neoznačovat za ověřené na telefonu. Beze změn FERS, podpisu, učiva a produkční distribuce. Verze APK dosud 0.9.1, 0.9.2 teprve po dokončení celého balíčku.
+
 ## Aktuální stav pro pokračování
 
 Dne 20. 12. 2026 byla z pracovní dokumentace na commitu `f7a254b0fc4b14c03dcae3a2a2b9efa5c91d323e` převzata dokumentace a schválená pravidla do main. Jde o sjednocení dokumentace a její ochrany, nikoli sloučení zdrojů aplikace nebo potvrzení všech historických výsledků. `main` má novou ochranu publikace ZIP z commitu `d528325`; nejnovější zdroj APK je zatím ve vývojových větvích. Před prací vždy ověř aktuální stav větví a vydání. Odkazy na zdroje, které v main nejsou, hledej ve zdrojovém commitu nebo příslušné vývojové větvi; nepoužívej staré workflow bez kontroly účelu.

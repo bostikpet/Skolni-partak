@@ -30,6 +30,9 @@ public final class WeeklyTest {
         check(Weekly.monday(date(2027,1,1,10,0),0).endsWith("2026-12-28"));
         check(Weekly.monday(date(2027,3,28,12,0),1).endsWith("2027-03-29"));
         check(Weekly.current(root,now)==null);
+        check(Weekly.mergeAssessmentDraft("A\nB","A\nC","A\nB").equals("A\nC"));
+        check(Weekly.mergeAssessmentDraft("A\nB","A\nB\nC","A\nRuční").equals("A\nC\nRuční"));
+        check(Weekly.mergeAssessmentDraft("A","A\nB","").equals("B"));
         String raw="6. ročník TÝDENNÍ PLÁN 14.12.–18.12.2026 Pondělí 14.12. 1. Mat test z geometrie";
         File pdf=example(parent,"current");
         reject(root,key,pdf,raw.replace("6. ročník","7. ročník"));
