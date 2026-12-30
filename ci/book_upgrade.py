@@ -14,7 +14,11 @@ if os.getenv("PREVIOUS_APK"):
     candidate=ui.version
     assert candidate in ('0.9.1','0.9.2') and not os.getenv('TEST_APK')
     ui.adb('install','Skolni-partak.apk')
-    ui.launch()
+    try:
+        ui.launch()
+    except AssertionError:
+        print(ui.adb('logcat','-d','-s','AndroidRuntime:E'),flush=True)
+        raise
     ui.bio()
     ui.stats()
     ui.expect('Procvičeno různých otázek: 0 / 24')

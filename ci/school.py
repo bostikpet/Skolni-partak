@@ -196,4 +196,20 @@ def integrate(main):
          "            final School.Week week=dates;\n            final java.util.List<String> exams=upcoming;")
     edit("                target.removeAllViews();\n                target.setBackground",
          "                if(scope!=grade()||assessmentTarget!=assessmentRows||!day.equals(visibleDay))return;\n                assessmentTarget.removeAllViews();\n                assessmentTarget.setVisibility(exams.isEmpty()?android.view.View.GONE:android.view.View.VISIBLE);\n                if(!exams.isEmpty()){\n                    assessmentTarget.addView(type(\"Nadcházející písemky\",20,true,INK));\n                    for(String exam:exams){\n                        TextView item=type(exam,16,false,INK);\n                        item.setPadding(dp(8),dp(6),dp(8),dp(6));block(assessmentTarget,item);\n                    }\n                }\n                target.removeAllViews();\n                target.setBackground")
+    # A recreated Activity must wait for an in-process restore, never roll it back
+    # or show a false interrupted-operation notice while the original worker owns it.
+    edit('if(!bPending().isFile()&&!bRestoring)return false;',
+         '''if(bRestoring){
+            loading=true;base();text("Dokončuji načtení dat…",20);
+            new android.os.Handler(android.os.Looper.getMainLooper()).post(new Runnable(){
+                public void run(){
+                    if(isFinishing()||isDestroyed())return;
+                    if(bRestoring){new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(this,150);return;}
+                    loading=false;
+                    if(!bStartupRecovery()){bRefresh();home();}
+                }
+            });
+            return true;
+        }
+        if(!bPending().isFile())return false;''')
     return main
