@@ -42,6 +42,9 @@ public final class WeeklyTest {
         check(stored.created&&Weekly.current(root,now).equals(stored.dir));
         JSONObject j=Weekly.read(stored.dir);
         check(j.getString("tests").contains("geometrie")&&j.getBoolean("schoolDownload"));
+        check(Weekly.upcoming(root,now,6,"necin").isEmpty());
+        check(Weekly.upcoming(root,date(2026,12,14,9,0),6,"necin").size()==1);
+        check(Weekly.upcoming(root,date(2026,12,14,9,0),7,"necin").isEmpty());
         check(j.getString("originalText").equals(raw)&&j.getString("pdfSha256").equals(Weekly.hash(pdf)));
         check(Weekly.hash(new File(stored.dir,"original.pdf")).equals(Weekly.hash(pdf)));
         Weekly.Result again=Weekly.store(root,key,pdf,raw);

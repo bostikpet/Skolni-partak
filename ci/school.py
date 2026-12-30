@@ -161,4 +161,40 @@ def integrate(main):
         });''')
     edit('()->savePlan(plan.getText().toString(),exam.getText().toString())',
          '()->{plan.removeCallbacks(refreshProposal);refreshProposal.run();savePlan(plan.getText().toString(),exam.getText().toString());}')
+    # Plan opens at the top without moving the existing bookmark until real navigation.
+    edit('private boolean fromArrow;', 'private boolean fromArrow,fromPlan;')
+    edit('if(chapter!=null)uChapter(subject,chapter);','if(chapter!=null){fromPlan=true;try{uChapter(subject,chapter);}finally{fromPlan=false;}}')
+    begin=main.index('        }else{\n            String[] titles=',main.index('private void followWeek('))
+    stop=main.index('\n        }',begin+15)
+    main=main[:begin]+'''        }else{
+            goFromWeek(dialog,origin,link.subject,null);'''+main[stop:]
+    edit('logicalAnchor=fromArrow?"":readAnchor();','logicalAnchor=(fromArrow||planPreview)?"":readAnchor();')
+    edit('private final class BookScreen {','private final class BookScreen {\n        boolean planPreview=fromPlan;')
+    edit('progress().edit().putString(RECENT,id+"/"+c.optString("id")).apply();','if(!fromPlan)progress().edit().putString(RECENT,id+"/"+c.optString("id")).apply();')
+    edit('if(!ready||logicalAnchor.isEmpty())return;String v=logicalAnchor;',
+         'if(planPreview||!ready||logicalAnchor.isEmpty())return;String v=logicalAnchor;')
+    edit('putString(key,v).putString("book.last."+subject,cid);','putString(key,v).putString("book.last."+subject,cid).putString(RECENT,subject+"/"+cid);')
+    edit('if(ready&&!layingOut&&geometryMatches()){capture();refresh();save(false);}',
+         'if(ready&&!layingOut&&geometryMatches()){if(y!=oy)planPreview=false;capture();refresh();save(false);}')
+    edit('int i=headingIndices.get(n);logicalAnchor=ids.get(i)+"|0.000";','int i=headingIndices.get(n);planPreview=false;logicalAnchor=ids.get(i)+"|0.000";')
+    edit('b.putString("book.anchor",bookScreen.logicalAnchor);','b.putString("book.anchor",bookScreen.planPreview?"":bookScreen.logicalAnchor);b.putBoolean("book.preview",bookScreen.planPreview);')
+    edit('return bookOpen(s,bookChapter(s,c));','fromPlan=b.getBoolean("book.preview",false);try{return bookOpen(s,bookChapter(s,c));}finally{fromPlan=false;}')
+    edit('putInt("book.font",17+2*n).commit();bookOpen(subject,chapter);','putInt("book.font",17+2*n).commit();fromPlan=planPreview;try{bookOpen(subject,chapter);}finally{fromPlan=false;}')
+    # Add a second visible row using the same refresh and scope as the plan.
+    edit("    private LinearLayout weekRow;",
+         "    private LinearLayout weekRow,assessmentRows;\n    private String visibleDay=\"\";")
+    edit("        weekRow=row();\n        block(panel,weekRow);",
+         "        assessmentRows=new LinearLayout(this);assessmentRows.setOrientation(1);\n        block(panel,assessmentRows);assessmentRows.setVisibility(android.view.View.GONE);\n        weekRow=row();\n        block(panel,weekRow);")
+    edit("        final String key=Weekly.monday(now,0);",
+         "        final String key=Weekly.monday(now,0),day=Weekly.dayKey(now);\n        final LinearLayout assessmentTarget=assessmentRows;\n        final Grade scope=grade();")
+    edit("        if(key.equals(visibleWeek)&&generation==visibleGeneration)return;\n        visibleWeek=key;visibleGeneration=generation;",
+         "        if(key.equals(visibleWeek)&&day.equals(visibleDay)&&generation==visibleGeneration)return;\n        visibleWeek=key;visibleDay=day;visibleGeneration=generation;")
+    edit("            File selected=null;School.Week dates=null;",
+         "            File selected=null;School.Week dates=null;\n            java.util.List<String> upcoming=new java.util.ArrayList<>();")
+    edit("                    if(selected!=null)dates=Weekly.week(Weekly.read(selected),grade().number,grade().program);",
+         "                    if(selected!=null)dates=Weekly.week(Weekly.read(selected),scope.number,scope.program);\n                    upcoming=Weekly.upcoming(archiveRoot(),now,scope.number,scope.program);")
+    edit("            final School.Week week=dates;",
+         "            final School.Week week=dates;\n            final java.util.List<String> exams=upcoming;")
+    edit("                target.removeAllViews();\n                target.setBackground",
+         "                if(scope!=grade()||assessmentTarget!=assessmentRows||!day.equals(visibleDay))return;\n                assessmentTarget.removeAllViews();\n                assessmentTarget.setVisibility(exams.isEmpty()?android.view.View.GONE:android.view.View.VISIBLE);\n                if(!exams.isEmpty()){\n                    assessmentTarget.addView(type(\"Nadcházející písemky\",20,true,INK));\n                    for(String exam:exams){\n                        TextView item=type(exam,16,false,INK);\n                        item.setPadding(dp(8),dp(6),dp(8),dp(6));block(assessmentTarget,item);\n                    }\n                }\n                target.removeAllViews();\n                target.setBackground")
     return main

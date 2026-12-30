@@ -73,6 +73,35 @@ final class Weekly {
         return selected;
     }
     // Three-way line merge: preserve handwritten items/removals when the plan changes.
+    static String dayKey(Date day){
+        Calendar c=School.cal(day);
+        return String.format(Locale.ROOT,"%04d-%02d-%02d",c.get(Calendar.YEAR),c.get(Calendar.MONTH)+1,c.get(Calendar.DAY_OF_MONTH));
+    }
+    static List<String> upcoming(File root,Date now,int grade,String program)throws IOException{
+        TreeMap<String,JSONObject> newest=new TreeMap<>();
+        for(File dir:entries(root))try{
+            JSONObject plan=read(dir);
+            School.Week week=week(plan,grade,program);
+            if(week==null||week.id.compareTo(monday(now,0))<0)continue;
+            JSONObject old=newest.get(week.id);
+            if(old==null||plan.getLong("confirmedAt")>old.getLong("confirmedAt"))newest.put(week.id,plan);
+        }catch(Exception ignored){}
+        LinkedHashSet<String> out=new LinkedHashSet<>();
+        String today=dayKey(now);
+        for(JSONObject plan:newest.values()){
+            School.Week week=week(plan,grade,program);
+            if(week==null)continue;
+            for(int i=0;i<5;i++){
+                Calendar c=School.cal(week.start);c.add(Calendar.DATE,i);
+                if(dayKey(c.getTime()).compareTo(today)<0)continue;
+                String prefix=week.day(i)+" • ";
+                for(String row:assessmentLines(plan.optString("tests")))
+                    if(row.regionMatches(true,0,prefix,0,prefix.length())&&row.length()>prefix.length())
+                        out.add(row);
+            }
+        }
+        return new ArrayList<>(out);
+    }
     static LinkedHashSet<String> assessmentLines(String text){
         LinkedHashSet<String> result=new LinkedHashSet<>();
         for(String row:text.split("\\r?\\n"))if(!row.trim().isEmpty())result.add(row.trim());
@@ -83,7 +112,9 @@ final class Weekly {
             removed=new LinkedHashSet<>(old), added=new LinkedHashSet<>(user), out=assessmentLines(next);
         removed.removeAll(user);added.removeAll(old);
         out.removeAll(removed);out.addAll(added);
-        return String.join("\n",out);
+        StringBuilder text=new StringBuilder();
+        for(String row:out){if(text.length()>0)text.append('\n');text.append(row);}
+        return text.toString();
     }
     static boolean duplicate(File root,JSONObject next,File pdf)throws Exception{
         String digest=pdf==null?null:hash(pdf);

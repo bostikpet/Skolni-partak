@@ -12,7 +12,7 @@ import android_picker as ui
 if os.getenv("PREVIOUS_APK"):
     # This emulator was checked empty above. Never uninstall on a populated device.
     candidate=ui.version
-    assert candidate=='0.9.1' and not os.getenv('TEST_APK')
+    assert candidate in ('0.9.1','0.9.2') and not os.getenv('TEST_APK')
     ui.adb('install','Skolni-partak.apk')
     ui.launch()
     ui.bio()

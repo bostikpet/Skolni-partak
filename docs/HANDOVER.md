@@ -3,8 +3,8 @@
 ## Rozpracovaná 0.9.2 • 30. 12. 2026
 
 - Ověřený základ `43e7292059b9a856028b7e21aa90f0d275bba167` (soukromý test 0.9.1 s učivem, uživatel potvrdil instalaci a načtení). Registr schválených připomínek: [#11](https://github.com/bostikpet/Skolni-partak/issues/11). Samostatná větev `integration-092`, zapisuje Ferda.
-- První rozpracovaná etapa: přesun ročníku do nastavení, přímé automatické procvičování a smíšená písemka, adaptace na málo otázek, návrh písemek automaticky po úpravách a jednorázová hláška uložení. Zdrojové testy zatím neověřeny; další krok: přehled písemek na úvodu, navigace ze školního plánu a skutečné zachování pozice, případné opravy kompilace, finální emulátor, jediné soukromé sestavení.
-- Do sloučení nic neoznačovat za ověřené na telefonu. Beze změn FERS, podpisu, učiva a produkční distribuce. Verze APK dosud 0.9.1, 0.9.2 teprve po dokončení celého balíčku.
+- První zdrojová kontrola 52814053061 zastavila očekávanou změnu kontrolního otisku souboru Weekly.java. Druhá etapa doplnila přehled písemek a navigaci ze školního plánu; odpovídající otisk úmyslně změněného souboru byl po kontrole aktualizován v regresním skriptu (nikoli pravidla FERS). Čeká na kompilaci a regresní ověření, finální emulátor a jediné soukromé sestavení.
+- Do sloučení nic neoznačovat za ověřené na telefonu. Beze změn FERS, podpisu, učiva a produkční distribuce. Verze APK na telefonu dosud 0.9.1, připravovaný zdroj 0.9.2.
 
 ## Aktuální stav pro pokračování
 
