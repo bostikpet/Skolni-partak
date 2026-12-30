@@ -138,7 +138,8 @@
                 java.util.Map<String,Grade> restored=SchoolBackup.read(z,getCacheDir(),m,B_FORMAT,getPackageName(),
                     this::verifyPart,apply?(g,part)->{workerGrade.set(g);prepareSlot(g);bApplyOne(part,undo);}:null);
                 if(apply)saveRegistry(restored,m.getString("active"));
-                return "Úplná záloha • počet ročníků: "+restored.size()+" • "+restored.get(m.getString("active")).label();
+                return "Úplná záloha • počet ročníků: "+restored.size()+" • "+restored.get(m.getString("active")).label()
+                    +"\nKontrolní součty všech položek souhlasí.";
             }
             Grade g=packageGrade(m);
             workerGrade.set(g);
