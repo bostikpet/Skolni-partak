@@ -1,6 +1,26 @@
 # Předání Školního parťáka
 
-## Aktuální stav pro pokračování
+## 0.9.0 • PR #9 • příprava bez vydání
+
+Základ e9aa6c8fc1d0b8494dbca3f3d1793c58554e0cb0. Název verze 0.9.0, kód 108000 + číslo běhu. Týdenní plán má viditelný stav podle pražského pondělí. Začátek školního roku se počítá od září, původní klíče ročníku 2026/27 zůstávají platné. Dřívější informace o jediném školním roce níže popisuje stav před touto změnou.
+
+- Prošel tools/check-source.sh včetně zmrazeného základu, kompilace, testů plánů, obsahu, statistik, stránek a syntetické zálohy. YAML, Bash a Python zkontrolovány staticky. Kontrola certifikátu a verze vyzkoušena na náhradách aapt a apksigner. Není to doklad podpisu APK.
+- Ruční návrh .github/workflows/internal-090.yml volá stávající fers-release z main. Má pouze čtení, žádné nahrávání artefaktu ani vydání. Kandidát zůstane pouze v dočasném runneru. Ověřit čistou instalaci, aktualizaci přes 0.8.9.4 a APP-001 až APP-006 má ci/book_upgrade.py na prázdném emulátoru Android 14. Tato část dosud neproběhla.
+- Bez samostatného rozhodnutí vlastníka neaktivovat. workflow_dispatch vyžaduje soubor ve výchozí větvi. Dnešní FERS vyžaduje schválenou sloučenou změnu na podporované větvi s odpovídajícím stromem. Otevřený PR #9 a jeho větev app-10-integration nesplňují tuto podmínku. Nevynechávat kontrolu. Verze FERS z PR #7 a #8 nejsou nasazeny.
+- Ke schválení po auditu je chráněné prostředí apk-internal pouze pro dev/reset-0894, s ručním potvrzením vlastníka, INTERNAL_APK_SHA přesného schváleného commitu a původním klíčem ANDROID_SIGNING dostupným pouze v chráněném kroku. Ověřit oprávnění starých workflow před změnou dostupnosti klíče. Klíč nepřenášet v chatu. Zvlášť rozhodnout o soukromém předání na telefon, například do privátního repozitáře vlastníka s omezeným přístupem. Veřejné Actions artefakty nejsou soukromé. Žádné takové předání, ochrany ani nastavení nebyly aktivovány.
+
+## Rozpracováno pro 1.0 • app-10-integration
+
+Základ větve dev/reset-0894 je 22b96cff. Od zdrojů vydaného APK f820bf5d se liší pouze předáním. Výchozí SHA-256 APK 0.8.9.4 podle GitHubu je 7093927bfea456f1f7ac1c97ab38ca6d98005964c93d6b13f645e351868cd2cc. Požadavky APP-001 až APP-006 podle main 27dc17aa zůstávají otevřené. Změny jsou v generátoru ci/modular.py a ci/school.py, app, plans a weekly. Žádná změna obsahu ani podepisování.
+
+- APP-005 vybírá nejnovější opravu aktivního týdne nebo nejbližší budoucí plán. Odlišné revize zůstanou v archivu. Automatický webový zdroj platí pro nečínskou šestou třídu 2026/27. U jiných ročníků je dostupný import PDF. Nepoužívat cizí rozvrh.
+- APP-004 staré soubory a předvolby patří beze změny do necin.6. Další programy a ročníky mají samostatné soubory a statistiky. V úplném importu učiva se použije stávající ZIP skolni-partak-backup, schema 2, mode content nebo content-plans. Manifest navíc obsahuje catalog se schema 1, program, grade, version a subjects. Předmět obsahuje id, title, hours a volitelné aliases. Po jednom ucivo/<id>.json pro každý předmět, katalog knih a objekty podle stávajícího formátu. Volitelné edition a pages v učivu určují jednu edici a seřazené nepřekrývající se úseky start, end, chapter. Příklad sestavuje ci/book_upgrade.py na izolovaném emulátoru.
+- APP-001 a APP-006 jsou oddělené v Nastavení. Ve Správě obsahu se rozpozná JSON, ZIP učebnice či přenos učiva. Soukromá záloha více ročníků používá obálku schema 3 s otisky jednotlivých ZIP. Před obnovou se kontrolují všechny části. Původní bezpečnostní kopie a návrat při selhání zůstávají. Starší APK obálku 3 nečte.
+- APP-003 jméno je volitelné a lokální, v soukromé záloze je součástí nastavení necin.6. APP-002 pouze při navigaci šipkou ignoruje uloženou polohu.
+- Lokálně prošel tools/check-source.sh s referenčním ZIP, SDK 35 a android-json. Po zpřísnění kontroly úplnosti znovu prošla kompilace generované aktivity a SchoolTestData. Ověřeno na JVM, včetně negativních případů poškození a izolace umělých dat. Neprokazuje zápis na zařízení. Ferda má zkontrolovat zejména obnovení při přerušení zápisu, rozdělení ročníků, změnu profilu, obě šipky a návrat z procvičování.
+- Nespouštět book-upgrades.yml této větve pro interní test. Obsahuje přímo navázané vydání. Chybí schválené interní sestavení bez vydání a test s podepsaným kandidátem na čistém emulátoru. Při něm použít ci/book_upgrade.py a testovací data, ne produkční zálohu. PR #7 a #8 zůstávají oddělené. Ochrana distribuce je podmínka finálního vydání. Návrat před integrací znamená zůstat na původní větvi a APK 0.8.9.4.
+
+## Předchozí stav 0.8.9.4
 
 - Aktuální [APK 0.8.9.4](https://github.com/bostikpet/Skolni-partak/releases/tag/test-v0894-50552300829) • Codex, dev/reset-0894 z 89f8a3a, sestavení f820bf5. SHA-256 vydaného i testovaného APK `7093927bfea456f1f7ac1c97ab38ca6d98005964c93d6b13f645e351868cd2cc`. Původní podpis. Žádné sloučení do main. Uživatel potvrdil import zeměpisu na fyzickém telefonu s 0.8.9.3.
 - Nastavení → Správa učebnic → Resetovat předmět. Pouze 6. ročník. student/Reset.inc používá existující zámek, bezpečnostní kopii, obnovu po přerušení a kontrolu odkazů knihovny. Příznak reset.6.<id> brání návratu vestavěných ukázek. APK a dřívější samostatné zálohy jsou nedotčené. Čistý import začíná JSON učiva, potom ZIP učebnice.
@@ -66,3 +86,40 @@ Otevři tento adresář. Pokud už dokumentace byla začleněna, čti ji z aktu�
 Porovnej `git diff --name-status 6a483e2...origin/docs/handover-0882` a `git diff --check 6a483e2...origin/docs/handover-0882`. Očekávají se pouze markdownové dokumenty. Ověř tag a veřejný otisk z TESTING. Při předání další směně zaznamenej SHA práce, stav vzdálené větve, nevydané soubory, testované zařízení a přesné zbývající kroky. Nepotřebuješ původní chat ani přístup k osobnímu účtu vývojáře.
 
 Podkladem byla dostupná vývojová konverzace se snímky telefonu a výsledky auditů, strom projektu, historie Git, GitHub Actions a Releases. Další soukromé chaty, neuložené editory mimo pracovní kopii, jiné počítače a aktuální obsah telefonu nebyly dostupné. Dokumentace nemá nahrazovat originální soukromá data. Soubory z minulých chatů se do nového prostředí nepřenášejí automaticky.
+
+## Integrace 0.9.0 • čeká na vlastníka a audit
+
+PR 9 nad dev/reset-0894, lokální zkouška s archivem PR 8 (d56f05d). Prošlo všech sedm sad check-source.sh včetně oddělení ročníků, obnovy snímku a týdenního plánu. Oba zdrojové stromy poskytly identickou čtečku pro check_upgrades.py. Test načtení zdrojů nedokládá instalaci, migraci APK ani podpis.
+
+### PR 7 • pouze vlastník mimo relaci agenta
+
+1. Na Androidu v Chromu použij zobrazení pro počítač. Ověř [výstup preflight](https://github.com/bostikpet/Skolni-partak/actions/runs/52596507362/job/162751133647) a původ auditu Ferdy pro přesný strom e98cd371275e0af118272e631612970d2f01e0a8. Do [PR 7](https://github.com/bostikpet/Skolni-partak/pull/7) vlož nezměněný JSON auditu včetně maintenance jako samostatný komentář bez Markdownu. Z odkazu na komentář zkopíruj číslo za issuecomment-.
+2. V [Codespaces](https://github.com/codespaces/new/bostikpet/Skolni-partak) na main otevři terminál. Po kontrole příkazů vlož celý blok a na výzvu zadej číslo komentáře. Použij přístup pouze pro čtení. Při chybě zastav. Spouští se jen kontrola z ověřeného základu.
+
+```bash
+(
+set -eu
+base=27dc17aa9f7103463bd35ec67c7f83794b751ed0
+head=9f47a884d9ca361c1db222c8f6779c19b288b505
+read -rp 'Číslo komentáře Ferdy? ' id
+[[ "$id" =~ ^[0-9]+$ ]]
+d=$(mktemp -d)
+git -C "$d" init -q
+cd "$d"
+git fetch -q https://github.com/bostikpet/Skolni-partak.git refs/heads/main:refs/heads/base refs/pull/7/head:refs/heads/candidate
+test "$(git rev-parse base)" = "$base"
+test "$(git rev-parse candidate)" = "$head"
+git checkout -q --detach "$head"
+git show "$base:fers/check.py" > "$d/owner-check.py"
+GH_TOKEN="$(gh auth token)" python3 -I "$d/owner-check.py" proposal "$base" 7 "$id"
+)
+```
+
+3. Pouze při vlastním souhlasu ulož poslední řádek do [FERS_APPROVAL](https://github.com/bostikpet/Skolni-partak/settings/variables/actions) a [zopakuj kontrolu](https://github.com/bostikpet/Skolni-partak/actions/runs/52596507362). Sloučení vyžaduje zvláštní souhlas.
+
+### Pořadí dalších kroků • žádná změna ochrany dosud nepovolena
+
+- Po úspěchu PR 7 a ověření po squash aktualizovat základ PR 8. Oddělit údržbu jádra od změn distribučních souborů. Stávající rozsah maintenance nepokrývá obě části současně. Předložit zvlášť změny chráněných pravidel a otisků. Pokud je základ zakazuje, zastavit bez vypnutí kontrol.
+- Na chráněný základ přenést pouze změny APP z PR 9. Nevracet historické workflow. Interní workflow není na seznamu PR 8 a volání neobsahuje purpose a digest. Před předáním ověřit skutečný otisk hotového souboru schválenou vydávací kontrolou. Nepoužívat zástupný otisk.
+- Návrh pro vlastníka po vyřešení návaznosti workflow. Prostředí apk-internal pouze pro chráněnou dev/reset-0894, povinný schvalovatel bostikpet, schválení vlastního ručního spuštění povoleno, bez administrátorského obcházení. INTERNAL_APK_SHA musí odpovídat schválenému commitu. Původní ANDROID_SIGNING zpřístupnit jen schválené úloze. Ověřit certifikát a identitu před instalací.
+- Ověřit APP-001 až APP-006 na emulátoru čistě i po aktualizaci 0.8.9.4. Jen po schválení předání uložit stejné bajty do samostatného soukromého repozitáře vlastníka s omezeným přístupem. Před zápisem ověřit soukromí cíle a po stažení porovnat SHA-256 s testovaným APK. Žádné artefakty ve veřejném projektu.

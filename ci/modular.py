@@ -7,7 +7,7 @@ import runpy
 ROOT = Path(__file__).resolve().parents[1]
 MODULES = {
     'logic': ('SmartReview', 'Quiz', 'TextbookPages'),
-    'data': ('JsonValues', 'Lessons', 'Statistics', 'PlanSource'),
+    'data': ('JsonValues', 'Grade', 'SchoolBackup', 'Lessons', 'Statistics', 'PlanSource'),
     'ui': ('Widgets', 'BookEmphasis', 'WeekPosition'),
 }
 
@@ -29,7 +29,7 @@ def activity(source):
         lines[first-1:last] = [code] + [''] * (last-first)
 
     lines[1] = ''.join('import static cz.skolnipartak.prototyp.' + name + '.*;\n'
-                       for name in ('Quiz', 'JsonValues', 'Lessons', 'Statistics', 'PlanSource', 'Widgets'))
+                       for name in ('Quiz', 'JsonValues', 'Grade', 'SchoolBackup', 'Lessons', 'Statistics', 'PlanSource', 'Widgets'))
     # Review calendar and selection
     replace(1626, 1675)
     replace(1406, 1406)
@@ -130,7 +130,7 @@ def activity(source):
     patch('for(String[] subject:SUBJECTS)if(!entries.has("ucivo/"+subject[0]+".json"))throw new IOException("Chybí předmět: "+subject[1]);if(mode.equals("full"))bPrefValues(bJson(bZipRead(z,"nastaveni.json",U_LIMIT)));',
           'java.util.Map<String,Object> stored=mode.equals("full")?bPrefValues(bJson(bZipRead(z,"nastaveni.json",U_LIMIT))):java.util.Collections.emptyMap();'
           'for(String[] subject:SUBJECTS)if(!entries.has("ucivo/"+subject[0]+".json")&&!Boolean.TRUE.equals(stored.get(resetFlag(subject[0]))))throw new IOException("Chybí předmět: "+subject[1]);')
-    return main.replace(call, 'TextbookPages.resolve(link,uPack(link.subject))')
+    return runpy.run_path(str(ROOT / 'ci/school.py'))['integrate'](main.replace(call, 'TextbookPages.resolve(link,uPack(link.subject))'))
 
 
 def assemble():
@@ -151,8 +151,8 @@ def assemble():
         raise ValueError('Unexpected compiler invocation')
     suffix = suffix.replace(anchor, anchor.rstrip() + ' ' + ' '.join(files) + '\n')
     Path('baseline-0882.sh').write_text(original)
-    prefix = prefix.replace('android:versionName="0.8.8.2"', 'android:versionName="0.8.9.4"')
-    suffix = suffix.replace('102000 + GITHUB_RUN_NUMBER', '107000 + GITHUB_RUN_NUMBER')
+    prefix = prefix.replace('android:versionName="0.8.8.2"', 'android:versionName="0.9.0"')
+    suffix = suffix.replace('102000 + GITHUB_RUN_NUMBER', '108000 + GITHUB_RUN_NUMBER')
     path.write_text(prefix + "cat > MainActivity.java <<'JAVA'\n" + main + 'JAVA\n' + suffix)
 
 

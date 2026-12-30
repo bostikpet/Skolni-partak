@@ -9,6 +9,8 @@ json=$(realpath "${3:?Pass the Android JSON test JAR}")
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 workflow=.github/workflows/skolni-parallel.yml
+if [[ -d .github/legacy ]]; then workflow=.github/legacy/skolni-parallel.yml; fi
+echo "8c38d1792114d814b6f51e20774ada2cdda0050d96e3203e77fb1cd5301d7f86  $workflow" | sha256sum -c -
 unpack() {
     grep -Fxq "          ref: $1" "$workflow"
     mkdir -p "$work/$2"
@@ -42,9 +44,9 @@ java cz.skolnipartak.prototyp.SchoolTest
 # Reference generated from main 6a483e2. Review any drift before updating.
 sha256sum --check <<'HASHES'
 65d86daad32a9b0580d4a34268cd0932b48461af4a0cb94a0a719bf1558c9d37  baseline-0882.sh
-90ca12e78105ae2b586c0ac347d7802ff6270e57deea3b41bf33582fc769a0e4  School.java
-42fd2267470f1ea92a48605d3ce4aef6a583193ba84cfefe5ffe9f8c312b66aa  Weekly.java
-c2e47ad8237f82b69227dee0407461f20b3bffc2be9769b761f17d1932f4f94f  WeekLinks.java
+cb26a06bf7e5fcae5405c101676e576d7e2d5ec316c6b41ca725e0a882fda79f  School.java
+c2b4f3129a36ddc16a022800b95750263ccb0c87acd7f6949250d1b67807f94e  Weekly.java
+87e9661e5717a9f4617609c0f23b8b76dd97a919b42eaef700740c51d270f593  WeekLinks.java
 HASHES
 echo "dfb7bae2f404cfe0b72b4d23944698cb716b7665171812a0a4d0f5926c0fac79  $json" | sha256sum -c -
 # Use the actual build file list. Never execute the APK signing script.
@@ -77,7 +79,8 @@ class Legacy0882 {
 PY
 read -ra sources <<< "$(sed -n 's/^javac .* -d classes //p' build-v086.sh)"
 javac -encoding UTF-8 -source 8 -target 8 -Xlint:-options -cp "$sdk" -d classes "${sources[@]}"
-javac -encoding UTF-8 -cp "classes:$sdk" -d classes ReviewSelfTest.java BookEmphasisSelfTest.java Legacy0882.java .navigation-source/app/tests/{ModulesTest,BaselineTest,PageTest}.java
-for test in ReviewSelfTest BookEmphasisSelfTest ModulesTest BaselineTest PageTest; do
+javac -encoding UTF-8 -cp "classes:$sdk" -d classes ReviewSelfTest.java BookEmphasisSelfTest.java Legacy0882.java .navigation-source/app/tests/{ModulesTest,BaselineTest,PageTest,SchoolTestData}.java .navigation-source/weekly/WeeklyTest.java
+for test in ReviewSelfTest BookEmphasisSelfTest ModulesTest BaselineTest PageTest SchoolTestData; do
     java -ea -cp "classes:$json:$sdk" "cz.skolnipartak.prototyp.$test"
 done
+java -ea -cp "classes:$json:$sdk" cz.skolnipartak.prototyp.WeeklyTest "$work"

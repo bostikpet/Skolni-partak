@@ -31,11 +31,14 @@ final class WeekLinks {
             return t.toString().trim();
         }
         static List<WeekLinks> read(PdfRenderer.Page page,Bitmap image){
+            return read(page,image,null);
+        }
+        static List<WeekLinks> read(PdfRenderer.Page page,Bitmap image,String[][] catalog){
             List<WeekLinks> result=new ArrayList<>();
             int w=page.getWidth(),h=page.getHeight();
             if(w<400||w>900||h<600||h>1350)return result;
             String[][] labels={{"Mat","mat"},{"Fyz","fyz"},{"Pří","pri"},{"Pri","pri"},{"Čes","ces"},{"Děj","dej"},{"Zem","zem"},{"Inf","inf"},{"Ang","ang"}};
-            for(String[] pair:labels){
+            for(String[] pair:catalog==null?labels:catalog){
                 for(PageMatchBounds match:page.searchText(pair[0]))for(RectF r:match.getBounds()){
                     float x=r.centerX(),y=r.centerY();
                     if(x<w*.21f||x>w*.27f||y<h*.075f||y>h*.69f)continue;

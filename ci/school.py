@@ -1,0 +1,112 @@
+"""Checked adaptations of the frozen 0.8.9.4 activity. No APK operations."""
+from pathlib import Path
+
+
+def integrate(main):
+    def edit(old,new,count=1):
+        nonlocal main
+        if main.count(old)!=count:
+            raise ValueError((old,main.count(old)))
+        main=main.replace(old,new)
+
+    edit('!key.equals(visibleWeek))return;', '!key.equals(visibleWeek)||generation!=planGeneration)return;')
+    edit(r'week==null?"Plán zatím není k dispozici":"Týdenní plán\n"+week.label','Weekly.title(week,key)')
+    edit('School.SCOPE+"202[67]-','"necin-6-[0-9]{4}-[0-9]{4}-')
+    edit('substring(School.SCOPE.length(),School.SCOPE.length()+10)','substring(f.getName().length()-14,f.getName().length()-4)')
+    edit('key.substring(School.SCOPE.length())','key.substring(key.length()-10)')
+    edit('"Školní rok 2026/2027"','"Školní rok "+School.schoolYear(new java.util.Date())')
+    edit('"schoolYear","2026/2027"','"schoolYear",School.schoolYear(week.start)')
+    edit('dot.setContentDescription("Aktuální týden")','dot.setContentDescription(key.equals(week.id)?"Aktuální týden":"Příští plán")')
+    edit('if(draftPdf!=null)try(InputStream', '''if(Weekly.duplicate(root,j,draftPdf)){
+                stage.delete();if(draftPdf!=null)draftPdf.delete();draftPdf=null;
+                status="Tento plán už je uložen.";planGeneration++;home();return;
+            }
+            if(draftPdf!=null)try(InputStream''')
+    edit('bookLeave();uChapter(subject,cs.optJSONObject(n));',
+         'bookLeave();fromArrow=true;try{uChapter(subject,cs.optJSONObject(n));}finally{fromArrow=false;}')
+    edit('logicalAnchor=readAnchor();','logicalAnchor=fromArrow?"":readAnchor();')
+    edit('private boolean bookOpen(', 'private boolean fromArrow;\n    private boolean bookOpen(')
+
+    main=main.replace('getPreferences(0)','progress()').replace('SUBJECTS','grade().subjects')
+    edit('private static final int[] ORDER={0,1,2,3,5,4,6,7};','')
+    main=main.replace('ORDER','grade().order')
+    edit('type(names[i],17','type(grade()==Grade.SIX?names[i]:sub[1],17')
+    edit('super.onCreate(b);','super.onCreate(b);readSelection();')
+    edit('private void bRefresh(){','private void bRefresh(){readSelection();')
+    edit('caption="6. třída"','caption=grade().label()')
+    edit('type("6. třída",31','type(grade().label(),31')
+    edit('info.addView(type("ZŠ Nečín",17,false,Color.WHITE));','''info.addView(type("ZŠ Nečín",17,false,Color.WHITE));
+        if(!nickname().isEmpty())info.addView(type(nickname(),17,false,Color.WHITE));''')
+    edit('        resumeReading();\n        weeklyHome();','''        link("Vybrat ročník","ces",this::chooseGrade);
+        resumeReading();
+        weeklyHome();''')
+    edit('heading("Vzhled a čtení");','link("Profil žáka","ces",this::editProfile);heading("Vzhled a čtení");')
+    edit('link("Importovat učivo ze souboru","ces",()->uPick("pri"));\n        link("Správa učebnic"', 'link("Správa obsahu"')
+    edit('heading("Týdenní plány");link','heading("Týdenní plány");if(grade().legacy())link')
+    edit('Weekly.current(archiveRoot(),now)','Weekly.current(archiveRoot(),now,grade().number,grade().program)')
+    edit('Weekly.week(Weekly.read(selected))','Weekly.week(Weekly.read(selected),grade().number,grade().program)')
+    edit('School.Week week=School.document(draftRaw);','j.put("grade",grade().number).put("program",grade().program);School.Week week=Weekly.week(j,grade().number,grade().program);')
+    edit('.put("grade",6).put("schoolYear"', '.put("schoolYear"')
+    edit('WeekLinks.Scan.read(sheet,image)','WeekLinks.Scan.read(sheet,image,grade().labels())')
+    edit('TextbookPages.resolve(link,uPack(link.subject))','TextbookPages.resolve(link,uPack(link.subject),grade())')
+    edit('if(!dialog.isShowing()||busy())return;', 'if(!dialog.isShowing()||busy()||grade().title(link.subject)==null)return;')
+    edit('JSONObject p=bJson(raw);p.getString("name");','JSONObject p=bJson(raw);bookRequire(p.optInt("grade",6)==grade().number&&grade().program.equals(p.optString("program","necin")),"Plán z jiného ročníku");p.getString("name");')
+    edit('link("Starší kvízy a výsledky"', 'if(grade().legacy())link("Starší kvízy a výsledky"')
+    edit('button("Správa učebnic",()->bookManager());','')
+    edit('Kompletní záloha obsahuje učivo','Soukromá záloha všech ročníků obsahuje profil, výběr ročníku, učivo')
+    edit('Přenos učiva je určen','Přenos aktuálního ročníku bez profilu je určen')
+    edit('text("Správa učebnic",24);text("Importuj ZIP s výkladem a obrázky. Otázky a výsledky se nemění.",16);',
+         'text("Správa obsahu",24);text(grade().label()+" • Učivo, otázky a učebnice. Typ souboru poznám automaticky.",16);')
+    main=main.replace('Správa učebnic','Správa obsahu').replace('Správy učebnic','Správy obsahu')
+    edit('button("Importovat učebnicový balíček"', 'button("Importovat učivo nebo učebnici"')
+    edit('bookImportUri(data.getData())','identify(data.getData())')
+    edit('Lessons.load(uFile(id),id)','loadLesson(id)')
+    for part in ['"weeklyPlans"','"books-v0862"','"ucivo2-"+id+".json"']:
+        main=main.replace('new File(getFilesDir(),'+part,'new File(gradeDir(),'+part)
+    edit('Lessons.file(getFilesDir(),id)','Lessons.file(gradeDir(),id)')
+    main=main.replace('id.equals("pri")&&!wasReset','grade().legacy()&&id.equals("pri")&&!wasReset')
+    edit('if(!"pri".equals(a[0])||wasReset','if(!grade().legacy()||!"pri".equals(a[0])||wasReset')
+    edit('return "pri/mekkysi".equals(key)', 'return grade().legacy()&&"pri/mekkysi".equals(key)')
+    edit('if(wasReset(subject))throw new FileNotFoundException()', 'if(!grade().legacy()||wasReset(subject))throw new FileNotFoundException()')
+    edit('if("pri/mekkysi".equals(key))block','if(grade().legacy()&&"pri/mekkysi".equals(key))block')
+    edit('java.util.Arrays.asList("ces","mat","ang","dej","pri","fyz","zem","inf").contains(subject)','grade().title(subject)!=null')
+    edit('m.getInt("grade")==6','integer(m,"grade")==grade().number&&grade().program.equals(m.has("program")?m.getString("program"):"necin")')
+    edit('p.getInt("grade")==6','integer(p,"grade")==grade().number')
+    main=main.replace('[a-z]{3}','[a-z0-9][a-z0-9_-]{0,39}').replace('name.substring(6,9)','name.substring(6,name.length()-5)')
+    edit('return "reset.6."+id','return "reset."+grade().number+"."+id')
+    edit('resetStart(id,6)','resetStart(id,grade().number)')
+    edit('bookRequire(grade==6&&','bookRequire(grade==grade().number&&')
+    main=main.replace('+" • 6. ročník"','+" • "+grade().label()')
+    edit('bReview(data.getData())','bReview(data.getData(),true)')
+    edit('private void bReview(android.net.Uri uri)', 'private void bReview(android.net.Uri uri,boolean restoring)')
+    edit('Obnovit zálohu / importovat učivo','Obnovit úplnou zálohu',2)
+    edit('if(!undo&&!(full&&Boolean.TRUE.equals(prefs.get(resetFlag(id)))))',
+         'if(!undo&&!(full&&(Boolean.TRUE.equals(prefs.get(resetFlag(id)))||(m.has("absent")&&m.getJSONObject("absent").optBoolean(id)))))')
+    edit('m.put("appVersion",version());',"""m.put("appVersion",version());
+            if(mode==B_FULL){
+                JSONObject absent=new JSONObject();
+                for(String[] row:grade().subjects)if(!entries.has("ucivo/"+row[0]+".json"))absent.put(row[0],true);
+                m.put("absent",absent);
+            }""")
+    edit('private void bMake(File' ,'private void bMakeOne(File')
+    edit('private String bVerify(File','private String bVerifyOne(File')
+    edit('}change.add(id);','}if(!full)bookCheckSubjectReplacement(id,next);change.add(id);')
+    edit('if(full){for(String[] subject:grade().subjects)', 'if(!full&&entries.has(BOOK_INDEX))bookMerge(bookCatalog(),bookBackupCatalog(z,entries),h->bZipRead(z,BOOK_OBJECT_PREFIX+bookHashId(h),BOOK_OBJECT_MAX));if(full){for(String[] subject:grade().subjects)')
+    edit('if(b!=null && b.containsKey("nav.routes"))', 'if(b!=null && grade().key.equals(b.getString("school.scope",Grade.SIX.key)) && b.containsKey("nav.routes"))')
+    edit('@Override protected void onSaveInstanceState(Bundle b){','@Override protected void onSaveInstanceState(Bundle b){b.putString("school.scope",grade().key);')
+    edit('private void bRefresh(){readSelection();','private void bRefresh(){readSelection();trimTrail(0);weekReturn=null;')
+    edit('private void bValidatePrefs(JSONObject p)throws Exception{','private void bValidatePrefs(JSONObject p)throws Exception{if(p.has("profile.name")){Object name=p.getJSONObject("profile.name").get("value");bookRequire(grade().legacy()&&name instanceof String&&((String)name).length()<=40,"Neplatný profil");}')
+    edit('if(p.has("grade"))bookRequire(integer(p,"grade")==grade().number','if(!grade().legacy()||p.has("grade"))bookRequire(integer(p,"grade")==grade().number')
+    edit('private String bApply(File','private String bApplyOne(File')
+    edit('bVerify(input);int installed','bVerifyOne(input);int installed')
+    edit('m.put("format",B_FORMAT);','m.put("format",B_FORMAT);if(grade()!=Grade.SIX)m.put("catalog",grade().json());')
+    start=main.index('JSONObject entries=',main.index('mode=m.getString("mode");',main.index('info=bVerify(f);hash=')))
+    main=main[:start]+'bookRequire(restoring==mode.equals("full"),restoring?"Pro učivo použij Správu obsahu.":"Pro obnovu použij Zálohy.");requireSubjects(m,z);}}'+main[main.index('\n',start):]
+    edit('private void settingsPage(){', (Path(__file__).resolve().parents[1]/'app/ui/School.inc').read_text()+
+         '''    private JSONObject loadLesson(String id)throws Exception{
+        JSONObject p=uValidate(new String(uFile(id).readFully(),StandardCharsets.UTF_8));
+        if(!id.equals(p.getString("subject")))throw new JSONException("subject");
+        return p;
+    }
+    private void settingsPage(){''')
+    return main

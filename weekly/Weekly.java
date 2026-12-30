@@ -11,7 +11,11 @@ final class Weekly {
     static String monday(Date now,int offset){
         Calendar c=School.cal(now);
         c.add(Calendar.DATE,offset*7-(c.get(Calendar.DAY_OF_WEEK)+5)%7);
-        return School.SCOPE+School.fmt(c.getTime(),"yyyy-MM-dd");
+        return School.weekId(c.getTime());
+    }
+    static String title(School.Week week,String current){
+        if(week==null)return "Plán zatím není k dispozici";
+        return (week.id.equals(current)?"Aktuální týdenní plán":"Nadcházející týdenní plán")+"\n"+week.label;
     }
     static String hash(File f)throws Exception{
         java.security.MessageDigest md=java.security.MessageDigest.getInstance("SHA-256");
@@ -33,15 +37,16 @@ final class Weekly {
             return new JSONObject(new String(bytes,StandardCharsets.UTF_8));
         }
     }
-    static School.Week week(JSONObject plan){
+    static School.Week week(JSONObject plan){return week(plan,6,"necin");}
+    static School.Week week(JSONObject plan,int grade,String program){
         String original=plan.optString("originalText","");
-        School.Week w=School.document(original);
+        School.Week w=School.document(original,grade);
         if(w==null&&original.trim().isEmpty()){
             String body=plan.optString("text","");
-            w=School.document(body);
-            if(w==null&&!body.contains("ročník"))w=School.range(body.substring(0,Math.min(500,body.length())));
+            w=School.document(body,grade);
+            if(w==null&&!body.contains("ročník")&&!body.contains("třída"))w=School.range(body.substring(0,Math.min(500,body.length())));
         }
-        if(w==null||plan.optInt("grade",6)!=6||!plan.optString("weekId",w.id).equals(w.id))return null;
+        if(w==null||plan.optInt("grade",6)!=grade||!program.equals(plan.optString("program","necin"))||!plan.optString("weekId",w.id).equals(w.id))return null;
         return w;
     }
     static File[] entries(File root)throws IOException{
@@ -51,13 +56,33 @@ final class Weekly {
         Arrays.sort(files,(a,b)->b.getName().compareTo(a.getName()));
         return files;
     }
-    static File current(File root,Date now)throws IOException{
-        String key=monday(now,0);
+    static File current(File root,Date now)throws IOException{return current(root,now,6,"necin");}
+    static File current(File root,Date now,int grade,String program)throws IOException{
+        String key=monday(now,0), best=null;
+        File selected=null;
+        long newest=Long.MIN_VALUE;
         for(File dir:entries(root))try{
-            School.Week w=week(read(dir));
-            if(w!=null&&w.id.equals(key))return dir;
+            JSONObject plan=read(dir);
+            School.Week w=week(plan,grade,program);
+            long time=plan.getLong("confirmedAt");
+            if(w!=null && w.id.compareTo(key)>=0 && (best==null || w.id.compareTo(best)<0
+                    || (w.id.equals(best) && time>newest))){
+                selected=dir;best=w.id;newest=time;
+            }
         }catch(Exception ignored){}
-        return null;
+        return selected;
+    }
+    static boolean duplicate(File root,JSONObject next,File pdf)throws Exception{
+        String digest=pdf==null?null:hash(pdf);
+        for(File dir:entries(root)){
+            JSONObject saved=read(dir);
+            if(!saved.optString("text").equals(next.optString("text"))
+                ||!saved.optString("tests").equals(next.optString("tests"))
+                ||!saved.optString("originalText").equals(next.optString("originalText")))continue;
+            File prior=new File(dir,"original.pdf");
+            if(pdf==null?!prior.exists():prior.isFile()&&digest.equals(hash(prior)))return true;
+        }
+        return false;
     }
     static final class Result{
         final File dir;
@@ -81,7 +106,7 @@ final class Weekly {
         long time=System.currentTimeMillis();
         JSONObject meta=new JSONObject().put("name","6. třída • "+w.label).put("confirmedAt",time)
             .put("text",body).put("tests",tests).put("originalText",raw).put("hasPdf",true)
-            .put("weekId",w.id).put("grade",6).put("schoolYear","2026/2027")
+            .put("weekId",w.id).put("grade",6).put("schoolYear",School.schoolYear(w.start))
             .put("pdfSha256",digest).put("schoolDownload",true);
         byte[] bytes=meta.toString().getBytes(StandardCharsets.UTF_8);
         if(bytes.length>MAX_JSON)throw new IOException();
