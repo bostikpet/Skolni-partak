@@ -9,6 +9,8 @@ json=$(realpath "${3:?Pass the Android JSON test JAR}")
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 workflow=.github/workflows/skolni-parallel.yml
+if [[ -d .github/legacy ]]; then workflow=.github/legacy/skolni-parallel.yml; fi
+echo "8c38d1792114d814b6f51e20774ada2cdda0050d96e3203e77fb1cd5301d7f86  $workflow" | sha256sum -c -
 unpack() {
     grep -Fxq "          ref: $1" "$workflow"
     mkdir -p "$work/$2"

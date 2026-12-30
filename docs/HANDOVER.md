@@ -86,3 +86,40 @@ Otevři tento adresář. Pokud už dokumentace byla začleněna, čti ji z aktu�
 Porovnej `git diff --name-status 6a483e2...origin/docs/handover-0882` a `git diff --check 6a483e2...origin/docs/handover-0882`. Očekávají se pouze markdownové dokumenty. Ověř tag a veřejný otisk z TESTING. Při předání další směně zaznamenej SHA práce, stav vzdálené větve, nevydané soubory, testované zařízení a přesné zbývající kroky. Nepotřebuješ původní chat ani přístup k osobnímu účtu vývojáře.
 
 Podkladem byla dostupná vývojová konverzace se snímky telefonu a výsledky auditů, strom projektu, historie Git, GitHub Actions a Releases. Další soukromé chaty, neuložené editory mimo pracovní kopii, jiné počítače a aktuální obsah telefonu nebyly dostupné. Dokumentace nemá nahrazovat originální soukromá data. Soubory z minulých chatů se do nového prostředí nepřenášejí automaticky.
+
+## Integrace 0.9.0 • čeká na vlastníka a audit
+
+PR 9 nad dev/reset-0894, lokální zkouška s archivem PR 8 (d56f05d). Prošlo všech sedm sad check-source.sh včetně oddělení ročníků, obnovy snímku a týdenního plánu. Oba zdrojové stromy poskytly identickou čtečku pro check_upgrades.py. Test načtení zdrojů nedokládá instalaci, migraci APK ani podpis.
+
+### PR 7 • pouze vlastník mimo relaci agenta
+
+1. Na Androidu v Chromu použij zobrazení pro počítač. Ověř [výstup preflight](https://github.com/bostikpet/Skolni-partak/actions/runs/52596507362/job/162751133647) a původ auditu Ferdy pro přesný strom e98cd371275e0af118272e631612970d2f01e0a8. Do [PR 7](https://github.com/bostikpet/Skolni-partak/pull/7) vlož nezměněný JSON auditu včetně maintenance jako samostatný komentář bez Markdownu. Z odkazu na komentář zkopíruj číslo za issuecomment-.
+2. V [Codespaces](https://github.com/codespaces/new/bostikpet/Skolni-partak) na main otevři terminál. Po kontrole příkazů vlož celý blok a na výzvu zadej číslo komentáře. Použij přístup pouze pro čtení. Při chybě zastav. Spouští se jen kontrola z ověřeného základu.
+
+```bash
+(
+set -eu
+base=27dc17aa9f7103463bd35ec67c7f83794b751ed0
+head=9f47a884d9ca361c1db222c8f6779c19b288b505
+read -rp 'Číslo komentáře Ferdy? ' id
+[[ "$id" =~ ^[0-9]+$ ]]
+d=$(mktemp -d)
+git -C "$d" init -q
+cd "$d"
+git fetch -q https://github.com/bostikpet/Skolni-partak.git refs/heads/main:refs/heads/base refs/pull/7/head:refs/heads/candidate
+test "$(git rev-parse base)" = "$base"
+test "$(git rev-parse candidate)" = "$head"
+git checkout -q --detach "$head"
+git show "$base:fers/check.py" > "$d/owner-check.py"
+GH_TOKEN="$(gh auth token)" python3 -I "$d/owner-check.py" proposal "$base" 7 "$id"
+)
+```
+
+3. Pouze při vlastním souhlasu ulož poslední řádek do [FERS_APPROVAL](https://github.com/bostikpet/Skolni-partak/settings/variables/actions) a [zopakuj kontrolu](https://github.com/bostikpet/Skolni-partak/actions/runs/52596507362). Sloučení vyžaduje zvláštní souhlas.
+
+### Pořadí dalších kroků • žádná změna ochrany dosud nepovolena
+
+- Po úspěchu PR 7 a ověření po squash aktualizovat základ PR 8. Oddělit údržbu jádra od změn distribučních souborů. Stávající rozsah maintenance nepokrývá obě části současně. Předložit zvlášť změny chráněných pravidel a otisků. Pokud je základ zakazuje, zastavit bez vypnutí kontrol.
+- Na chráněný základ přenést pouze změny APP z PR 9. Nevracet historické workflow. Interní workflow není na seznamu PR 8 a volání neobsahuje purpose a digest. Před předáním ověřit skutečný otisk hotového souboru schválenou vydávací kontrolou. Nepoužívat zástupný otisk.
+- Návrh pro vlastníka po vyřešení návaznosti workflow. Prostředí apk-internal pouze pro chráněnou dev/reset-0894, povinný schvalovatel bostikpet, schválení vlastního ručního spuštění povoleno, bez administrátorského obcházení. INTERNAL_APK_SHA musí odpovídat schválenému commitu. Původní ANDROID_SIGNING zpřístupnit jen schválené úloze. Ověřit certifikát a identitu před instalací.
+- Ověřit APP-001 až APP-006 na emulátoru čistě i po aktualizaci 0.8.9.4. Jen po schválení předání uložit stejné bajty do samostatného soukromého repozitáře vlastníka s omezeným přístupem. Před zápisem ověřit soukromí cíle a po stažení porovnat SHA-256 s testovaným APK. Žádné artefakty ve veřejném projektu.

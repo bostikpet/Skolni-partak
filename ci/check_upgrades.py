@@ -2,7 +2,7 @@
 Real ZIP imports and reader migration checks with an in-memory object store.
 Android UI, persistence and bitmap decoding are tested separately.
 """
-import ast, glob, hashlib, subprocess, sys, tempfile
+import ast, hashlib, subprocess, sys, tempfile
 from pathlib import Path
 
 packages, jar = map(Path, sys.argv[1:])
@@ -17,8 +17,19 @@ expected = {
 for name, sha in expected.items():
     if hashlib.sha256((packages / name).read_bytes()).hexdigest() != sha:
         raise ValueError(name)
-w=Path('.github/workflows/skolni-v0871-navigace.yml').read_text().splitlines()
-r=ast.literal_eval(next(l for l in open(glob.glob('.github/workflows/*0861-ucebnice-mekkysi-r2*')[0]) if l.strip().startswith('reader=')).strip()[7:])
+history=Path('.github/legacy')
+if not history.is_dir():
+    history=Path('.github/workflows')
+navigation=(history/'skolni-v0871-navigace.yml').read_bytes()
+if hashlib.sha256(navigation).hexdigest()!='9d2ed2b5814e7e16a31ea354fae341868fce2129ad601f940580201660a7578b':
+    raise ValueError('Unexpected navigation source')
+w=navigation.decode().splitlines()
+# The two archives differ in publication steps. Only use the identical reader literal.
+reader,=[line.strip() for line in (history/'skolni-v0861-ucebnice-mekkysi-r2.yml').read_bytes().splitlines()
+         if line.strip().startswith(b'reader=')]
+if hashlib.sha256(reader+b'\n').hexdigest()!='1a334a9c24c041f771f62ebcd676672ebb7ac881c776751a17a00b06e5028ac3':
+    raise ValueError('Unexpected reader source')
+r=ast.literal_eval(reader.decode()[7:])
 restore=next(l for l in r.splitlines() if 'void restore()' in l).replace('android.view.View','View')
 def part(start, end):
     return '\n'.join(w[start-1:end])+'\n'
