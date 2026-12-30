@@ -19,7 +19,7 @@ if os.getenv("PREVIOUS_APK"):
     ui.stats()
     ui.expect('Procvičeno různých otázek: 0 / 24')
     assert 'Success' in ui.adb('uninstall',ui.pkg)
-    ui.version='0.8.9.4'
+    ui.version=os.environ['PREVIOUS_VERSION']
     os.environ['TEST_APK']=os.environ['PREVIOUS_APK']
     ui.seed()
     del os.environ['TEST_APK']
@@ -29,7 +29,7 @@ if os.getenv("PREVIOUS_APK"):
     ui.bio()
     ui.stats()
     ui.expect('Procvičeno různých otázek: 6 / 24','Správně: 6 • Chybně: 1')
-    print('PASS clean install and signed upgrade from 0.8.9.4')
+    print('PASS clean install and signed upgrade from',os.environ['PREVIOUS_VERSION'])
 else:
     ui.seed()
 

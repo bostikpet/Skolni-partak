@@ -29,8 +29,17 @@ jobs:
           set -euo pipefail
           test "$APPROVED_SHA" = "$GITHUB_SHA"
           test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/dev/reset-0894" --jq .object.sha)" = "$GITHUB_SHA"
-          gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/908155243" > "$RUNNER_TEMP/previous.apk"
-          echo "7093927bfea456f1f7ac1c97ab38ca6d98005964c93d6b13f645e351868cd2cc  $RUNNER_TEMP/previous.apk" | sha256sum -c -
+          repo="repos/$GITHUB_REPOSITORY"
+          registry=$(gh api -H 'Accept: application/vnd.github.raw+json' "$repo/contents/fers/apk.json?ref=main" | jq -ce '.[-1]')
+          id=$(jq -er '.asset|numbers' <<< "$registry")
+          version=$(jq -er .version <<< "$registry")
+          digest=$(jq -er .sha256 <<< "$registry")
+          [[ "$version" =~ ^[0-9]+(\.[0-9]+){1,3}$ && "$digest" =~ ^[a-f0-9]{64}$ ]]
+          latest=$(gh api --paginate "$repo/releases?per_page=100" --jq '.[]|select(.draft==false)|.assets[]|select(.name|ascii_downcase|endswith(".apk"))|.id')
+          test "${latest%%$'\n'*}" = "$id"
+          gh api -H 'Accept: application/octet-stream' "$repo/releases/assets/$id" > "$RUNNER_TEMP/previous.apk"
+          echo "$digest  $RUNNER_TEMP/previous.apk" | sha256sum -c -
+          echo "PREVIOUS_VERSION=$version" >> "$GITHUB_ENV"
       - name: Nacist overenou zakladnu 0.5.0
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -91,12 +100,12 @@ jobs:
             [[ $line == "package: name='cz.skolnipartak.prototyp' versionCode='"*"' versionName='$2'"* ]] || return 1
             sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p" <<< "$line"
           }
-          prev=$(inspect "$RUNNER_TEMP/previous.apk" 0.8.9.4)
+          prev=$(inspect "$RUNNER_TEMP/previous.apk" "$PREVIOUS_VERSION")
           next=$(inspect Skolni-partak.apk 0.9.0)
           [[ $prev =~ ^[0-9]+$ && $next =~ ^[0-9]+$ && $next -gt $prev && $next -eq $((108000 + GITHUB_RUN_NUMBER)) ]]
           sha256sum Skolni-partak.apk > candidate.sha256
           sudo chmod a+rw /dev/kvm
-      - name: Android 14 clean installation and upgrade from 0.8.9.4
+      - name: Android 14 clean installation and upgrade from previous release
         env:
           TEST_VERSION: '0.9.0'
           PREVIOUS_APK: ${{ runner.temp }}/previous.apk
