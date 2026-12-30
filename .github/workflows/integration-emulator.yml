@@ -1,7 +1,7 @@
-name: Integration 0.9.1 emulator (synthetic content, no export)
+name: Integration 0.9.2 emulator and encrypted synthetic-input transfer
 on:
   push:
-    branches: [integration-091]
+    branches: [integration-092]
 permissions:
   contents: read
 concurrency:
@@ -99,13 +99,13 @@ jobs:
             sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p" <<< "$line"
           }
           prev=$(inspect "$RUNNER_TEMP/previous-test.apk" "$PREVIOUS_VERSION")
-          next=$(inspect Skolni-partak.apk 0.9.1)
+          next=$(inspect Skolni-partak.apk 0.9.2)
           [[ $prev =~ ^[0-9]+$ && $next =~ ^[0-9]+$ && $next -gt $prev ]]
           sha256sum Skolni-partak.apk > candidate.sha256
           sudo chmod a+rw /dev/kvm
       - name: Verify APP-001 to APP-006 on disposable Android 14
         env:
-          TEST_VERSION: '0.9.1'
+          TEST_VERSION: '0.9.2'
           BUNDLED_FIXTURE: '1'
           PREVIOUS_APK: ${{ runner.temp }}/previous-test.apk
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
@@ -119,9 +119,52 @@ jobs:
           disable-linux-hw-accel: auto
           emulator-boot-timeout: 1200
           script: python3 -u .navigation-source/ci/book_upgrade.py
-      - name: Verify tested bytes (no export)
+      - name: Verify tested bytes
         run: |
           set -euo pipefail
           sha256sum -c candidate.sha256
           echo 'Disposable emulator signature only; not an installable release update.' >> "$GITHUB_STEP_SUMMARY"
           cat candidate.sha256 >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Encrypt only successfully tested synthetic-input APK for private workspace
+        run: |
+          set -euo pipefail
+          test "$(git -C .navigation-source rev-parse HEAD)" = "$GITHUB_SHA"
+          sha256sum -c candidate.sha256
+          mkdir -p "$RUNNER_TEMP/encrypted"
+          cat > "$RUNNER_TEMP/recipient.pem" <<'TRANSFER_CERT'
+          -----BEGIN CERTIFICATE-----
+          MIIELTCCApWgAwIBAgIUMqoBn4DCP/1yrpi/2KTaJcFgmKkwDQYJKoZIhvcNAQEL
+          BQAwJjEkMCIGA1UEAwwbUGFydGFrLTA5MC1Qcml2YXRlLVRyYW5zZmVyMB4XDTI2
+          MTIzMDE0MTgzOFoXDTI3MDExMzE0MTgzOFowJjEkMCIGA1UEAwwbUGFydGFrLTA5
+          MC1Qcml2YXRlLVRyYW5zZmVyMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKC
+          AYEAtZYXR4xYGgVsYKFYgxeoZxl95MM4MP9/dJX0oWswLNvAFvMCZaJUCZbVVVGj
+          6F8dEUL2WrGUoqTfXClXdNHwG3M7q9Y+dUsdFLFUNxawwwF3BilCLuw3KPpqIxbr
+          COftqU9iEXbWtB0rOWWdNYOddZq5teUeZDO9HmZTyITJhfT9HoBixKyALEJY2kZw
+          WaLWCLk2yKkEdT9kXIEPVBNjYZgs9n4iGSOVezMaiNA75/dCMZ2tttEupq+llH6j
+          159EpNEgFYX/6n2LlUw8GIV6ObDa2LdHp61Rf6gkRafsNI5hi7EmL57a7QMndGn/
+          p+8BHLqg9psiMzRnme2KB0lwoimAH5PyrzOZ5pefRY7ImjD+dIxwAN7TUCv8HNei
+          AZWvfMcgyyCPK60ZraNGxyLBZuRxqoAldABL3/E0H/XBsfMBvxrrS44Qo4u8K1no
+          ik3rlLIKPrCmYCJyyjjkR5BoLCVXAMztF0Cg4PqBlxKCx+u8NGVcvCRzCg2P/gZB
+          aYo1AgMBAAGjUzBRMB0GA1UdDgQWBBTRxqgJKeVQauNZXWT1LXdXJI6EOzAfBgNV
+          HSMEGDAWgBTRxqgJKeVQauNZXWT1LXdXJI6EOzAPBgNVHRMBAf8EBTADAQH/MA0G
+          CSqGSIb3DQEBCwUAA4IBgQAcz9BO3zDcEvScIXqLZtFrBobeG1ixUD5am1oPYv+G
+          1iVwO4H5/UtYBZ4w1b3TWnBagA0loh9eQeKds7A3SkncPcTIDdZb7UpvOxaYBpdw
+          5YLaITATubWLP2FP3+2jQe4o8BQSAMTtoGFYkO6BjgFatOsDRUH7JYwBD9YbpmmL
+          F0zEBxx+LGO3cAVe4ysvY4yJTrjTBg26yfq5LFtLj6dedmzhemlOfdAlOUqsQ3IX
+          Zdl4n9f1KMii7UG+uRpAyQh2CgjzyNy/X1EhUw9brKx1InAq57Pgdizyh/qk7e2+
+          RBKHscPUV7XYhjq2mZu5oD2+aaVt5y1OTfeaz2uH6PuT9TMKj1XMxYhgmZSqj6gY
+          x8KtXSPKs31Ort4Y1bp8oQR8vUJ7JJqqnfeKkapiT+M5uhog4N5U4IYSxCayDUnN
+          6ZrXF5JVgwCgxIiJa/EaMpU49VekHs0SVCoSFOhFTE5TJH0+O6G56NQqqTi3sBXd
+          trSHbhJFxkqcTxNAA5RBquU=
+          -----END CERTIFICATE-----
+          TRANSFER_CERT
+          openssl cms -encrypt -binary -aes-256-gcm -outform DER -in Skolni-partak.apk -out "$RUNNER_TEMP/encrypted/partak-092-tested.cms" "$RUNNER_TEMP/recipient.pem"
+          test -s "$RUNNER_TEMP/encrypted/partak-092-tested.cms"
+      - name: Transfer ciphertext only; no release
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: partak-092-tested-encrypted
+          path: ${{ runner.temp }}/encrypted/partak-092-tested.cms
+          retention-days: 1
+          if-no-files-found: error

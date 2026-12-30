@@ -151,8 +151,10 @@ def plan_bytes(grade,offset):
     start=today-timedelta(days=today.weekday())+timedelta(weeks=offset)
     end=start+timedelta(days=4)
     raw=f"{grade}. ročník {start.day}.{start.month}.–{end.day}.{end.month}.{end.year}"
-    return ui.raw(dict(grade=grade,name="Test",text=raw,originalText=raw,tests="",confirmedAt=123,hasPdf=False))
+    tests=f"Pátek {end.day}.{end.month}.{end.year} • Mat • Zkušební téma" if offset==1 else ""
+    return ui.raw(dict(grade=grade,name="Test",text=raw,originalText=raw,tests=tests,confirmedAt=123,hasPdf=False))
 files[plan]=plan_bytes(6,0)
+files['plany/124-00000000-0000-0000-0000-000000000002/plan.json']=plan_bytes(6,1)
 prefs=json.loads(files['nastaveni.json'])
 for key in ('profile.name','u2.test.zem','book.anchor.zem.zem-vesmir','u2.test.pri'):
     prefs[key]=dict(type='string',value='Test')
@@ -168,7 +170,9 @@ ui.select_file('seed.zip')
 ui.tap('Potvrdit nahrazení všech dat')
 ui.expect('Obnova úspěšná.')
 ui.restart()
-ui.expect('Aktuální týdenní plán','Test')
+ui.expect('Nadcházející písemky','Zkušební téma','Test')
+ui.tap('Aktuální týdenní plán',partial=True)
+ui.restart()
 baseline=snapshot('baseline.zip')
 assert plan in baseline[2] and 'u3.stats.pri' in baseline[0]
 for confirm in (False,True):
@@ -293,7 +297,7 @@ def years(name):
         return result
 saved=years('both.zip')
 ui.restart()
-assert ui.tap_node(lambda n:n.get('content-desc')=='Nastavení')
+ui.tap('Nastavení')
 ui.tap('Vybrat ročník')
 ui.tap('6. třída')
 ui.expect('6. třída','Test')
