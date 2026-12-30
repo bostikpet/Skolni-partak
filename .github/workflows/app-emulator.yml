@@ -1,0 +1,126 @@
+name: Android emulator regression (disposable signature)
+on:
+  pull_request:
+    branches: [dev/reset-0894]
+    paths: ['app/**','ci/**','tools/check-source.sh','weekly/**','plans/**','reader/**','student/**','media/**','.github/workflows/app-emulator.yml']
+permissions:
+  contents: read
+concurrency:
+  group: app-emulator-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  emulator:
+    if: github.repository == 'bostikpet/Skolni-partak' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - name: Fetch and verify the actual previous APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo="repos/$GITHUB_REPOSITORY"
+          registry=$(gh api -H 'Accept: application/vnd.github.raw+json' "$repo/contents/fers/apk.json?ref=main" | jq -ce '.[-1]')
+          id=$(jq -er '.asset|numbers' <<< "$registry")
+          version=$(jq -er .version <<< "$registry")
+          digest=$(jq -er .sha256 <<< "$registry")
+          [[ "$version" =~ ^[0-9]+(\.[0-9]+){1,3}$ && "$digest" =~ ^[a-f0-9]{64}$ ]]
+          latest=$(gh api --paginate "$repo/releases?per_page=100" --jq '.[]|select(.draft==false)|.assets[]|select(.name|ascii_downcase|endswith(".apk"))|.id')
+          test "${latest%%$'\n'*}" = "$id"
+          gh api -H 'Accept: application/octet-stream' "$repo/releases/assets/$id" > "$RUNNER_TEMP/previous.apk"
+          echo "$digest  $RUNNER_TEMP/previous.apk" | sha256sum -c -
+          echo "PREVIOUS_VERSION=$version" >> "$GITHUB_ENV"
+      - name: Nacist overenou zakladnu 0.5.0
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 66726f62e954dd52079caf07b329b8fcd97eec8d
+          persist-credentials: false
+      - name: Nacist presny zdroj 0.8.1
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: fe89b1226ed57a0d7040df05cdbdb0410cf2336a
+          path: .v081-source
+          persist-credentials: false
+      - name: Nacist stabilni zdroj 0.8.6.1 R2
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 24dd9be5cbe1cdf7b053665a9325ad3ea6dc7f08
+          path: .v0861-source
+          persist-credentials: false
+      - name: Nacist navigaci z testovaneho commitu
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: .navigation-source
+          persist-credentials: false
+      - name: Pripravit overene zdroje a aktualni tyden
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 .navigation-source/student/extract.py
+          bash base.sh
+          python3 .navigation-source/student/patch.py
+          python3 .navigation-source/reader/patch.py
+          python3 .navigation-source/media/patch.py
+          python3 .navigation-source/plans/patch.py
+          python3 .navigation-source/weekly/patch.py
+          python3 .navigation-source/ci/polish.py; python3 .navigation-source/ci/pdf.py; python3 .navigation-source/ci/legacy.py; python3 .navigation-source/ci/links.py
+          grep -q 'Fotopoznávačka' build-v086.sh
+          grep -q 'books/media/photo_' build-v086.sh
+          grep -Fq 'old.getString("subject").equals(next.getString("subject"))' build-v086.sh
+          grep -Fq 'logicalAnchor="";scroll.scrollTo(0,0)' build-v086.sh
+          bash -n build-v086.sh
+          javac -encoding UTF-8 -d school-tests School.java .navigation-source/plans/SchoolTest.java
+          java -cp school-tests cz.skolnipartak.prototyp.SchoolTest
+
+      - name: Build and re-sign reference with an ephemeral test certificate
+        shell: bash
+        run: |
+          set -euo pipefail
+          bt="$ANDROID_HOME/build-tools/35.0.0"
+          original=$("$bt/apksigner" verify --print-certs "$RUNNER_TEMP/previous.apk")
+          test "$(sed -n 's/^Signer #[0-9]* certificate SHA-256 digest: //p' <<< "$original")" = 50698721fa7eebaa599eef87c8f2c44714047d435b333292d3e2a9eb53c80038
+          k=$(mktemp -d)
+          trap 'rm -rf "$k"' EXIT
+          openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj /CN=DisposableTest -keyout "$k/key.pem" -outform DER -out "$k/cert.der"
+          openssl pkcs8 -topk8 -nocrypt -in "$k/key.pem" -outform DER -out "$k/key.der"
+          "$bt/apksigner" sign --key "$k/key.der" --cert "$k/cert.der" --out "$RUNNER_TEMP/previous-test.apk" "$RUNNER_TEMP/previous.apk"
+          export ANDROID_SIGNING=$(python3 -c 'import json,sys,base64;print(json.dumps({x:base64.b64encode(open(sys.argv[1]+"/"+x+".der","rb").read()).decode() for x in ["key","cert"]}))' "$k")
+          bash build-v086.sh
+          unset ANDROID_SIGNING
+          inspect() {
+            local info line cert
+            info=$("$bt/apksigner" verify --print-certs "$1") || return 1
+            cert=$(sed -n 's/^Signer #[0-9]* certificate SHA-256 digest: //p' <<< "$info")
+            test "$cert" = "$(sha256sum "$k/cert.der" | cut -d' ' -f1)" || return 1
+            line=$("$bt/aapt" dump badging "$1" | sed -n '1p') || return 1
+            [[ $line == "package: name='cz.skolnipartak.prototyp' versionCode='"*"' versionName='$2'"* ]] || return 1
+            sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p" <<< "$line"
+          }
+          prev=$(inspect "$RUNNER_TEMP/previous-test.apk" "$PREVIOUS_VERSION")
+          next=$(inspect Skolni-partak.apk 0.9.0)
+          [[ $prev =~ ^[0-9]+$ && $next =~ ^[0-9]+$ && $next -gt $prev ]]
+          sha256sum Skolni-partak.apk > candidate.sha256
+          sudo chmod a+rw /dev/kvm
+      - name: Verify APP-001 to APP-006 on disposable Android 14
+        env:
+          TEST_VERSION: '0.9.0'
+          PREVIOUS_APK: ${{ runner.temp }}/previous-test.apk
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_2
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          disable-animations: true
+          disable-linux-hw-accel: auto
+          emulator-boot-timeout: 1200
+          script: python3 -u .navigation-source/ci/book_upgrade.py
+      - name: Verify tested bytes (no export)
+        run: |
+          set -euo pipefail
+          sha256sum -c candidate.sha256
+          echo 'Disposable emulator signature only; not an installable release update.' >> "$GITHUB_STEP_SUMMARY"
+          cat candidate.sha256 >> "$GITHUB_STEP_SUMMARY"
