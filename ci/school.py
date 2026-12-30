@@ -112,6 +112,10 @@ def integrate(main):
 
     # Route a first-install asset through the existing persistent rollback journal.
     edit('if(bStartupRecovery())return;', 'if(bStartupRecovery())return;if(seedBundledCurriculum())return;')
+    restore_start=main.index('private void bRestore(android.net.Uri uri,String digest){')
+    restore_end=main.index('private void bSaveSafety(',restore_start)
+    before_restore,after_restore=main[:restore_start],main[restore_end:]
+    main=main[restore_start:restore_end]
     edit('private void bRestore(android.net.Uri uri,String digest){', '''private void bRestore(android.net.Uri uri,String digest){bRestore(uri,digest,false);}
     private void bRestore(android.net.Uri uri,String digest,boolean bundled){''')
     edit('File incoming=null,tmp=null;String result;boolean blocked=false;',
@@ -124,4 +128,5 @@ def integrate(main):
          'final String message=result;final boolean unsafe=blocked,installed=seeded;')
     edit('if(unsafe)bRecoveryError(message);else{bRefresh();bResult(message);}',
          'if(unsafe)bRecoveryError(message);else{bRefresh();if(installed)home();else bResult(message);}')
+    main=before_restore+main+after_restore
     return main
