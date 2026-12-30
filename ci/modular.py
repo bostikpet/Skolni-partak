@@ -135,6 +135,8 @@ def activity(source):
 
 def assemble():
     runpy.run_path(str(ROOT / 'media/photos.py'))['bundle'](Path('atlas-assets'))
+    # The private, optional pack never belongs in the repository or public CI.
+    runpy.run_path(str(ROOT / 'ci/bundled_curriculum.py'))['stage'](Path('atlas-assets'))
     path = Path('build-v086.sh')
     original = path.read_text()
     prefix, rest = original.split("cat > MainActivity.java <<'JAVA'\n")
@@ -151,8 +153,8 @@ def assemble():
         raise ValueError('Unexpected compiler invocation')
     suffix = suffix.replace(anchor, anchor.rstrip() + ' ' + ' '.join(files) + '\n')
     Path('baseline-0882.sh').write_text(original)
-    prefix = prefix.replace('android:versionName="0.8.8.2"', 'android:versionName="0.9.0"')
-    suffix = suffix.replace('102000 + GITHUB_RUN_NUMBER', '108000 + GITHUB_RUN_NUMBER')
+    prefix = prefix.replace('android:versionName="0.8.8.2"', 'android:versionName="0.9.1"')
+    suffix = suffix.replace('102000 + GITHUB_RUN_NUMBER', '109000 + GITHUB_RUN_NUMBER')
     path.write_text(prefix + "cat > MainActivity.java <<'JAVA'\n" + main + 'JAVA\n' + suffix)
 
 

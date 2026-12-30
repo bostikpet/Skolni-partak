@@ -171,3 +171,33 @@
                 "full".equals(m.getString("mode")),stored);
         }finally{workerGrade.remove();}
     }
+
+    // Optional bundled grade-six curriculum: only a never-used, fresh installation.
+    private boolean seedBundledCurriculum(){
+        try{
+            android.content.pm.PackageInfo info=getPackageManager().getPackageInfo(getPackageName(),0);
+            File[] files=getFilesDir().listFiles();
+            if(info.firstInstallTime!=info.lastUpdateTime||files==null||files.length!=0
+                    ||!getPreferences(0).getAll().isEmpty()||!school().getAll().isEmpty())return false;
+            String[] assets=getAssets().list("");
+            if(assets==null||!java.util.Arrays.asList(assets).contains("default-curriculum.zip"))return false;
+            bRestore(null,null,true);
+            return true;
+        }catch(Exception e){return false;}
+    }
+    private File readBundledCurriculum()throws Exception{
+        File f=File.createTempFile("skolni-default-",".zip",getCacheDir());
+        boolean ok=false;
+        try{
+            try(InputStream in=getAssets().open("default-curriculum.zip");OutputStream out=new FileOutputStream(f)){
+                copyLimit(in,out,(int)(B_TOTAL+4*1024*1024));
+            }
+            try(java.util.zip.ZipFile z=new java.util.zip.ZipFile(f)){
+                JSONObject m=bManifest(z);
+                bookRequire("content".equals(m.getString("mode"))&&!m.has("years")
+                    &&Grade.SIX.json().toString().equals(packageGrade(m).json().toString()),"Neplatný vestavěný obsah");
+                requireSubjects(m,z);
+            }
+            ok=true;return f;
+        }finally{if(!ok)f.delete();}
+    }

@@ -109,4 +109,19 @@ def integrate(main):
         return p;
     }
     private void settingsPage(){''')
+
+    # Route a first-install asset through the existing persistent rollback journal.
+    edit('if(bStartupRecovery())return;', 'if(bStartupRecovery())return;if(seedBundledCurriculum())return;')
+    edit('private void bRestore(android.net.Uri uri,String digest){', '''private void bRestore(android.net.Uri uri,String digest){bRestore(uri,digest,false);}
+    private void bRestore(android.net.Uri uri,String digest,boolean bundled){''')
+    edit('File incoming=null,tmp=null;String result;boolean blocked=false;',
+         'File incoming=null,tmp=null;String result;boolean blocked=false,seeded=false;')
+    edit('incoming=bReadUri(uri);if(!digest.equals(bFileHash(incoming)))',
+         'incoming=bundled?readBundledCurriculum():bReadUri(uri);if(!bundled&&!digest.equals(bFileHash(incoming)))')
+    edit('if(!bPending().renameTo(bLast()))throw new IOException("Nelze uzavřít obnovu");',
+         'if(!bPending().renameTo(bLast()))throw new IOException("Nelze uzavřít obnovu");seeded=bundled;')
+    edit('final String message=result;final boolean unsafe=blocked;',
+         'final String message=result;final boolean unsafe=blocked,installed=seeded;')
+    edit('if(unsafe)bRecoveryError(message);else{bRefresh();bResult(message);}',
+         'if(unsafe)bRecoveryError(message);else{bRefresh();if(installed)home();else bResult(message);}')
     return main
