@@ -12,6 +12,51 @@ def require(value, reason):
         raise ValueError(reason)
 
 
+class Diff(dict):
+    def __init__(self):
+        super().__init__()
+        self.routine = set()
+        self.data = set()
+
+
+def same_scope(path, before, after):
+    if not before or not after or '\0' in after:
+        return False
+    if path == 'docs/HANDOVER.md':
+        return after.startswith(before.rstrip('\n') + '\n')
+    if path == 'docs/ROADMAP.md':
+        # Only the status field and explicit progress notes are operational.
+        def protected(text):
+            return [re.sub(r'^\*\*Stav — [^*\n]+\*\* ', '', line)
+                    for line in text.splitlines() if line.strip() and not
+                    re.fullmatch(r'(?:Průběh|Ověření|Větev) — [^<>]+', line)]
+        return protected(before) == protected(after)
+    if re.fullmatch(r'content/[a-z]+[0-9]+/[a-z0-9_-]+\.txt', path):
+        def ids(t):
+            return re.findall(r'^(?:@|## )([^|\s]+)|^([\w-]+ \d+)\|', t, re.M)
+        return bool(ids(before)) and ids(before) == ids(after)
+    if re.fullmatch(r'(?:books|ucivo|content)/[\w/-]+\.json', path):
+        def structure(text):
+            def obj(pairs):
+                require(len(dict(pairs)) == len(pairs), 'duplicate JSON key')
+                return dict(pairs)
+            def strip(x):
+                if isinstance(x, list):
+                    return [strip(v) for v in x]
+                if isinstance(x, dict):
+                    return {k: (None if k in ('text','explanation','summary','caption','question')
+                                and isinstance(v,str) and v.strip() else strip(v)) for k,v in x.items()}
+                return x
+            data = json.loads(text, object_pairs_hook=obj)
+            require(isinstance(data,dict) and data.get('id'), 'chapter')
+            return strip(data)
+        try:
+            return structure(before) == structure(after)
+        except ValueError:
+            return False
+    return False
+
+
 def changes(base, head):
     # No path filters, detect both halves of a move, including deletions.
     for ref in (base, head):
@@ -20,7 +65,23 @@ def changes(base, head):
     raw = subprocess.check_output(['git', 'diff', '--raw', '-z', '--no-renames',
                                    '--no-ext-diff', base, head])
     fields = raw.decode().split('\0')
-    return {path: meta.split()[1] for meta, path in zip(fields[::2], fields[1::2])}
+    result = Diff()
+    for meta, path in zip(fields[::2], fields[1::2]):
+        mode = meta.split()[1]
+        result[path] = mode
+        def read(ref):
+            return subprocess.check_output(['git','cat-file','blob',ref+':'+path]).decode()
+        modified = meta.startswith(':100644 100644 ') and meta.endswith(' M')
+        if modified and path.endswith(('.md','.txt','.json')):
+            if same_scope(path, read(base), read(head)):
+                result.routine.add(path)
+        if path.lower().endswith(('.java','.inc')):
+            for ref, exists in ((base,not meta.startswith(':000000')), (head,mode!='000000')):
+                if exists and re.search(r'profile|profil|backup|restore|sharedpreferences|fileoutput|'
+                                        r'openfile|sqlite|import(?!\s)|writeBytes|FileInput|saveData|'
+                                        r'getFilesDir|\.persist\(|\.putString\(',read(ref),re.I):
+                    result.data.add(path)
+    return result
 
 
 def plan(files, release=False):
@@ -31,6 +92,12 @@ def plan(files, release=False):
         p = path.lower()
         if mode not in ('100644', '100755', '000000'):
             risk.add('special-file')
+        if path in getattr(files, 'routine', ()):
+            if p.startswith('docs/'):
+                tests.add('docs')
+            else:
+                tests.update(('book-upgrades','content','hostile-imports'))
+            continue
         if re.fullmatch(r'docs/notes/[a-z0-9_-]+\.md', p):
             tests.add('docs')
             continue
@@ -39,8 +106,10 @@ def plan(files, release=False):
             tests.update(('privacy', 'hostile-imports'))
             if p.startswith(('weekly/', 'plans/', 'ci/')):
                 tests.add('weekly')
-            if p.startswith(('app/data/', 'student/', 'ci/')) or any(
-                    x in p for x in ('backup','restore','import','grade','reset','pdf','zip','json','profile','storage')):
+            if (p.startswith(('app/data/', 'student/', 'ci/', 'plans/'))
+                    or p in ('app/ui/school.inc','weekly/weekly.java','weekly/viewer.inc')
+                    or path in getattr(files, 'data', ()) or any(
+                    x in p for x in ('backup','restore','import','grade','reset','pdf','zip','json','profil','storage','database','persist','preferences'))):
                 risk.add('data')
                 tests.update(('privacy', 'migration', 'hostile-imports', 'restore'))
             if p.startswith(('app/ui/', 'reader/', 'navigation/')):
@@ -50,7 +119,7 @@ def plan(files, release=False):
             if p.startswith('app/') and not p.startswith(('app/logic/', 'app/ui/', 'app/data/')):
                 risk.add('unclassified')
         elif p.startswith(('books/', 'ucivo/', 'content/', 'media/')) and p.endswith(
-                ('.json','.webp','.jpg','.png','.zip','.pdf')):
+                ('.txt','.json','.webp','.jpg','.png','.zip','.pdf')):
             tests.update(('book-upgrades','content','hostile-imports'))
             risk.add('curriculum')
         else:
@@ -58,7 +127,7 @@ def plan(files, release=False):
             tests.add('policy')
     if release:
         tests.update(('source','weekly','ui','privacy','migration','hostile-imports',
-                      'restore','book-upgrades','clean-install','upgrade-0894','apk-identity'))
+                      'restore','book-upgrades','clean-install','upgrade-previous','apk-identity'))
         tests.update('APP-%03d' % i for i in range(1,7))
     return dict(level='release' if release else 'sensitive' if risk else 'routine',
                 tests=sorted(tests), reasons=sorted(risk))
@@ -105,10 +174,9 @@ def identity(path):
     return int(code), version
 
 
-def candidate(previous, apk, tested_digest, version='0.9.0'):
+def candidate(previous, apk, tested_digest, version, baseline):
     def sha(p):
         return hashlib.sha256(Path(p).read_bytes()).hexdigest()
-    baseline = json.loads(Path('fers/apk.json').read_text())[-1]
     require(sha(previous) == baseline['sha256'], 'baseline')
     require(sha(apk) == tested_digest, 'APK changed')
     old, old_name = identity(previous)
@@ -119,6 +187,23 @@ def candidate(previous, apk, tested_digest, version='0.9.0'):
         nums = list(map(int,v.split('.')))
         return nums + [0]*(4-len(nums))
     require(key(name) > key(old_name) and sha(apk) == tested_digest, 'rollback or changed')
+
+
+def previous_release(get, registry, verify):
+    # The protected FERS registry includes prereleases, unlike releases/latest.
+    row = registry[-1]
+    page = 1
+    while True:
+        releases = get(f'releases?per_page=100&page={page}')
+        assets = [a for r in releases if not r['draft'] for a in r['assets']
+                  if a['name'].lower().endswith('.apk')]
+        if assets:
+            require(assets[0]['id'] == row['asset'], 'stale APK registry')
+            break
+        require(len(releases) == 100, 'no previous APK')
+        page += 1
+    verify(get, row)
+    return row
 
 
 if __name__ == '__main__':

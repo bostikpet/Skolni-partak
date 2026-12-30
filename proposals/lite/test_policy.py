@@ -18,9 +18,63 @@ class Policy(unittest.TestCase):
         return p.evaluate(f,j,tree='a'*40,audit_tree=audit,owner_tree=owner,distribution=release)
 
     def test_autonomous(self):
-        for path in ('app/logic/Score.java','weekly/Weekly.java','docs/notes/work.md'):
+        for path in ('app/logic/Score.java','weekly/Home.inc','docs/notes/work.md'):
             f = files(path)
             self.assertEqual(self.check(f,jobs(f)), 'preview')
+
+    def test_progress(self):
+        old = '### APP-001\n**Stav — otevřeno.** Uchovat data.'
+        for path,after in [('docs/HANDOVER.md',old+'\nOvěřeno'),('docs/ROADMAP.md',old.replace('otevřeno','testováno'))]:
+            self.assertTrue(p.same_scope(path,old,after))
+            self.assertFalse(p.same_scope(path,old,after.replace('Uchovat','Odstranit')))
+        self.assertFalse(p.same_scope('docs/ROADMAP.md',old,old.replace('001','002')))
+
+    def test_curriculum(self):
+        for path,old in [('content/pri6/priroda.txt','@rostliny\nText'),
+                         ('books/pri/a.json','{"id":"rostliny","text":"Text"}')]:
+            self.assertTrue(p.same_scope(path,old,old.replace('Text','Oprava')))
+            self.assertFalse(p.same_scope(path,old,old.replace('rostliny','houby')))
+            self.assertFalse(p.same_scope(path,'',old))
+
+    def test_functions(self):
+        for path in ('app/ui/School.inc','weekly/Weekly.java','app/ui/Profil.java','plans/Sync.inc'):
+            self.assertIn('data',p.plan(files(path))['reasons'])
+        import tempfile,subprocess
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as d:
+            import os
+            original = Path.cwd()
+            try:
+                os.chdir(d)
+                def git(*args):
+                    return subprocess.check_output(['git',*args],text=True).strip()
+                git('init','-q')
+                def commit(body):
+                    for path,value in body.items():
+                        f=Path(path)
+                        f.parent.mkdir(parents=True,exist_ok=True)
+                        f.write_text(value)
+                    git('add','.')
+                    git('-c','user.name=Test','-c','user.email=test@example.org','commit','-qm','test')
+                    return git('rev-parse','HEAD')
+                a=commit({'docs/ROADMAP.md':'**Stav — otevřeno.** A','content/pri6/a.txt':'@id\nText','app/ui/X.java':'class X {}'})
+                b=commit({'docs/ROADMAP.md':'**Stav — test.** A','content/pri6/a.txt':'@id\nOprava'})
+                self.assertEqual(p.plan(p.changes(a,b))['level'],'routine')
+                c=commit({'app/ui/X.java':'getSharedPreferences();'})
+                self.assertIn('data',p.plan(p.changes(b,c))['reasons'])
+                e=commit({'app/ui/X.java':'class X {}'})
+                self.assertIn('data',p.plan(p.changes(c,e))['reasons'])
+            finally:
+                os.chdir(original)
+
+    def test_previous(self):
+        rows=[dict(asset=1),dict(asset=2)]
+        get=lambda url:[dict(draft=False,assets=[dict(id=2,name='app.apk')])]
+        verify=unittest.mock.Mock()
+        self.assertEqual(p.previous_release(get,rows,verify),rows[1])
+        verify.assert_called_once_with(get,rows[1])
+        with self.assertRaises(ValueError):
+            p.previous_release(get,rows[:1],verify)
 
     def test_controls(self):
         for path in ('AGENTS.md','docs/HANDOVER.md','docs/ROADMAP.md','.github/workflows/release.yml',
@@ -33,7 +87,7 @@ class Policy(unittest.TestCase):
             self.assertEqual(self.check(f,jobs(f),'a'*40,'a'*40),'preview')
 
     def test_no_skips(self):
-        f = files('weekly/Weekly.java')
+        f = files('weekly/Home.inc')
         for n in range(len(jobs(f))):
             for fault in ('failure','skipped','cancelled','missing','duplicate','no-step','skipped-step'):
                 j = jobs(f)
@@ -53,7 +107,7 @@ class Policy(unittest.TestCase):
     def test_release(self):
         f = files('docs/notes/work.md')
         j = jobs(f,True)
-        self.assertTrue({'clean-install','upgrade-0894','apk-identity','APP-001','APP-006'}
+        self.assertTrue({'clean-install','upgrade-previous','apk-identity','APP-001','APP-006'}
                         <= {x['name'] for x in j})
         for a,o,reason in ((None,None,'Ferda'),('a'*40,None,'owner'),('a'*40,'a'*40,'locked')):
             with self.assertRaisesRegex(ValueError,reason):
@@ -79,10 +133,10 @@ class Policy(unittest.TestCase):
                     p.Path,'read_bytes',side_effect=[old,data,data]), patch.object(
                     p,'identity',side_effect=[(42,'0.8.9.4'),(code,version)]):
                 if ok:
-                    p.candidate('old','new',digest,version)
+                    p.candidate('old','new',digest,version,p.json.loads(baseline)[0])
                 else:
                     with self.assertRaises(ValueError):
-                        p.candidate('old','new',digest,version)
+                        p.candidate('old','new',digest,version,p.json.loads(baseline)[0])
 
 
 if __name__ == '__main__':
