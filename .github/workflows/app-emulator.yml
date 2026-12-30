@@ -1,16 +1,16 @@
-name: Android emulator regression (disposable signature)
+name: 0.9.0 private test APK (disposable signature)
 on:
-  pull_request:
-    branches: [dev/reset-0894]
-    paths: ['app/**','ci/**','tools/check-source.sh','weekly/**','plans/**','reader/**','student/**','media/**','.github/workflows/app-emulator.yml']
+  push:
+    branches: [internal-test-090-20261230]
+    paths: ['.github/workflows/app-emulator.yml']
 permissions:
   contents: read
 concurrency:
-  group: app-emulator-${{ github.event.pull_request.number }}
+  group: internal-test-090-20261230
   cancel-in-progress: true
 jobs:
   emulator:
-    if: github.repository == 'bostikpet/Skolni-partak' && github.event.pull_request.head.repo.full_name == github.repository
+    if: github.repository == 'bostikpet/Skolni-partak' && github.ref == 'refs/heads/internal-test-090-20261230'
     runs-on: ubuntu-24.04
     timeout-minutes: 55
     steps:
@@ -50,7 +50,7 @@ jobs:
       - name: Nacist navigaci z testovaneho commitu
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: 541c30d772d53cae0414797bf11852d7bae8a638
           path: .navigation-source
           persist-credentials: false
       - name: Pripravit overene zdroje a aktualni tyden
@@ -83,7 +83,7 @@ jobs:
           test "$(sed -n 's/^Signer #[0-9]* certificate SHA-256 digest: //p' <<< "$original")" = 50698721fa7eebaa599eef87c8f2c44714047d435b333292d3e2a9eb53c80038
           k=$(mktemp -d)
           trap 'rm -rf "$k"' EXIT
-          openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj /CN=DisposableTest -keyout "$k/key.pem" -outform DER -out "$k/cert.der"
+          openssl req -x509 -newkey rsa:2048 -nodes -days 3650 -subj /CN=DisposableTest -keyout "$k/key.pem" -outform DER -out "$k/cert.der"
           openssl pkcs8 -topk8 -nocrypt -in "$k/key.pem" -outform DER -out "$k/key.der"
           "$bt/apksigner" sign --key "$k/key.der" --cert "$k/cert.der" --out "$RUNNER_TEMP/previous-test.apk" "$RUNNER_TEMP/previous.apk"
           export ANDROID_SIGNING=$(python3 -c 'import json,sys,base64;print(json.dumps({x:base64.b64encode(open(sys.argv[1]+"/"+x+".der","rb").read()).decode() for x in ["key","cert"]}))' "$k")
@@ -118,9 +118,48 @@ jobs:
           disable-linux-hw-accel: auto
           emulator-boot-timeout: 1200
           script: python3 -u .navigation-source/ci/book_upgrade.py
-      - name: Verify tested bytes (no export)
+      - name: Verify tested bytes and encrypt for private transfer
         run: |
           set -euo pipefail
           sha256sum -c candidate.sha256
-          echo 'Disposable emulator signature only; not an installable release update.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Disposable test signature only; not an update to production APK.' >> "$GITHUB_STEP_SUMMARY"
           cat candidate.sha256 >> "$GITHUB_STEP_SUMMARY"
+
+          test "$(git -C .navigation-source rev-parse HEAD)" = "541c30d772d53cae0414797bf11852d7bae8a638"
+          mkdir -p "$RUNNER_TEMP/private-transfer"
+          cat > "$RUNNER_TEMP/recipient.pem" <<'TRANSFER_CERT'
+          -----BEGIN CERTIFICATE-----
+          MIIELTCCApWgAwIBAgIUMqoBn4DCP/1yrpi/2KTaJcFgmKkwDQYJKoZIhvcNAQEL
+          BQAwJjEkMCIGA1UEAwwbUGFydGFrLTA5MC1Qcml2YXRlLVRyYW5zZmVyMB4XDTI2
+          MTIzMDE0MTgzOFoXDTI3MDExMzE0MTgzOFowJjEkMCIGA1UEAwwbUGFydGFrLTA5
+          MC1Qcml2YXRlLVRyYW5zZmVyMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKC
+          AYEAtZYXR4xYGgVsYKFYgxeoZxl95MM4MP9/dJX0oWswLNvAFvMCZaJUCZbVVVGj
+          6F8dEUL2WrGUoqTfXClXdNHwG3M7q9Y+dUsdFLFUNxawwwF3BilCLuw3KPpqIxbr
+          COftqU9iEXbWtB0rOWWdNYOddZq5teUeZDO9HmZTyITJhfT9HoBixKyALEJY2kZw
+          WaLWCLk2yKkEdT9kXIEPVBNjYZgs9n4iGSOVezMaiNA75/dCMZ2tttEupq+llH6j
+          159EpNEgFYX/6n2LlUw8GIV6ObDa2LdHp61Rf6gkRafsNI5hi7EmL57a7QMndGn/
+          p+8BHLqg9psiMzRnme2KB0lwoimAH5PyrzOZ5pefRY7ImjD+dIxwAN7TUCv8HNei
+          AZWvfMcgyyCPK60ZraNGxyLBZuRxqoAldABL3/E0H/XBsfMBvxrrS44Qo4u8K1no
+          ik3rlLIKPrCmYCJyyjjkR5BoLCVXAMztF0Cg4PqBlxKCx+u8NGVcvCRzCg2P/gZB
+          aYo1AgMBAAGjUzBRMB0GA1UdDgQWBBTRxqgJKeVQauNZXWT1LXdXJI6EOzAfBgNV
+          HSMEGDAWgBTRxqgJKeVQauNZXWT1LXdXJI6EOzAPBgNVHRMBAf8EBTADAQH/MA0G
+          CSqGSIb3DQEBCwUAA4IBgQAcz9BO3zDcEvScIXqLZtFrBobeG1ixUD5am1oPYv+G
+          1iVwO4H5/UtYBZ4w1b3TWnBagA0loh9eQeKds7A3SkncPcTIDdZb7UpvOxaYBpdw
+          5YLaITATubWLP2FP3+2jQe4o8BQSAMTtoGFYkO6BjgFatOsDRUH7JYwBD9YbpmmL
+          F0zEBxx+LGO3cAVe4ysvY4yJTrjTBg26yfq5LFtLj6dedmzhemlOfdAlOUqsQ3IX
+          Zdl4n9f1KMii7UG+uRpAyQh2CgjzyNy/X1EhUw9brKx1InAq57Pgdizyh/qk7e2+
+          RBKHscPUV7XYhjq2mZu5oD2+aaVt5y1OTfeaz2uH6PuT9TMKj1XMxYhgmZSqj6gY
+          x8KtXSPKs31Ort4Y1bp8oQR8vUJ7JJqqnfeKkapiT+M5uhog4N5U4IYSxCayDUnN
+          6ZrXF5JVgwCgxIiJa/EaMpU49VekHs0SVCoSFOhFTE5TJH0+O6G56NQqqTi3sBXd
+          trSHbhJFxkqcTxNAA5RBquU=
+          -----END CERTIFICATE-----
+          TRANSFER_CERT
+          openssl cms -encrypt -binary -aes-256-gcm -outform DER -in Skolni-partak.apk -out "$RUNNER_TEMP/private-transfer/Skolni-partak-0.9.0-test.apk.cms" "$RUNNER_TEMP/recipient.pem"
+          test -s "$RUNNER_TEMP/private-transfer/Skolni-partak-0.9.0-test.apk.cms"
+      - name: Transfer encrypted APK only (no release)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: partak-090-private-encrypted-test
+          path: ${{ runner.temp }}/private-transfer/Skolni-partak-0.9.0-test.apk.cms
+          retention-days: 1
+          if-no-files-found: error
