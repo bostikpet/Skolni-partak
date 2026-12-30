@@ -12,13 +12,30 @@ import android_picker as ui
 if os.getenv("PREVIOUS_APK"):
     # This emulator was checked empty above. Never uninstall on a populated device.
     candidate=ui.version
-    assert candidate in ('0.9.1','0.9.2') and not os.getenv('TEST_APK')
+    assert candidate in ('0.9.1','0.9.2','0.9.3') and not os.getenv('TEST_APK')
     ui.adb('install','Skolni-partak.apk')
     try:
         ui.launch()
     except AssertionError:
         print(ui.adb('logcat','-d','-s','AndroidRuntime:E'),flush=True)
         raise
+    if candidate=='0.9.3':
+        ui.tap('Nastavení')
+        ui.tap('Přehled učiva')
+        ui.tap('Přírodopis',partial=True)
+        ui.expect('Verze:','Počet otázek: 24','Zdroje a poznámky')
+        ui.restart()
+        ui.bio()
+        ui.tap('Výsledky')
+        ui.tap('Přírodopis')
+        ui.expect('Dosud neprocvičeno: 24','Zvládnuto: 0')
+        ui.tap('Prvoci')
+        ui.expect('K opakování dnes: 0')
+        ui.tap('Podrobné statistiky a historie')
+        ui.tap('Historie odpovědí')
+        ui.expect('Zatím žádné dokončené procvičování.')
+        ui.restart()
+        print('PASS 0.9.3 metadata, subject and chapter overview, details and empty history')
     ui.bio()
     ui.stats()
     ui.expect('Procvičeno různých otázek: 0 / 24')
@@ -242,6 +259,12 @@ for attempt in range(2):
     ui.expect('7. třída','Test','Nadcházející týdenní plán')
     ui.tap('Vybrat předmět →')
     ui.expect('Chemie','Matematika')
+    if candidate=='0.9.3':
+        ui.tap('Výsledky')
+        ui.expect('Chemie','Matematika')
+        ui.tap('Chemie')
+        ui.expect('Dosud neprocvičeno: 2','Zvládnuto: 0')
+        ui.restart()
 # Two chapters with independent saved positions. No new pictures.
 rows=[]
 reader={}

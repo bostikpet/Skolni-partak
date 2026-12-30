@@ -80,7 +80,13 @@ def bio():
     tap('Přírodopis', partial=True)
 
 def stats():
-    tap('Statistiky znalostí a historie')
+    if version=='0.9.3':
+        tap('Výsledky')
+        tap('Přírodopis')
+        expect('Celý předmět','Zvládnuto:','Dosud neprocvičeno:')
+        tap('Podrobné statistiky a historie')
+    else:
+        tap('Statistiky znalostí a historie')
 answers = {'Kolik buněk tvoří tělo typického prvoka?': 'Jedna', 'Jak se pohybuje měňavka?': 'Panožkami', 'Čím se pohybuje trepka?': 'Brvami', 'K čemu slouží potravní vakuola?': 'K trávení potravy', 'Jak se mnozí prvoci nepohlavně rozmnožují?': 'Dělením buňky', 'Které onemocnění způsobují zimničky?': 'Malárii'}
 
 def seed():

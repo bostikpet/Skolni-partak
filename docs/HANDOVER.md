@@ -1,5 +1,10 @@
 # Předání Školního parťáka
 
+## Rozpracovaná 0.9.3 • 30. 12. 2026
+
+- Větev `integration-093`, základ `3a03d82b6c020bbcde4f8a82908047516e30e4d0` (0.9.2, [emulátor PASS](https://github.com/bostikpet/Skolni-partak/actions/runs/52815687761), soukromá instalační varianta na telefonu uživatele vypadá dobře). Registr [#11](https://github.com/bostikpet/Skolni-partak/issues/11). Ferda jediný zapisující pracovník.
+- Schválený rozsah: metadata učiva v nastavení, dvě hlavní akce předmětu, barevné výsledky předmětů/kapitol a dostupné podrobnosti/historie. Zachovány algoritmus, učivo, všechna data, produkční podpis a FERS. Zadané učení odloženo, není součástí 0.9.3. Testy: kompilace, regresní a úplný emulátor s umělým učivem; po úspěchu soukromá varianta se stávajícím testovacím klíčem. Neslučovat ani veřejně nevydávat; ověřit na telefonu před zmrazením UI.
+
 ## Rozpracovaná 0.9.2 • 30. 12. 2026
 
 - Ověřený základ `43e7292059b9a856028b7e21aa90f0d275bba167` (soukromý test 0.9.1 s učivem, uživatel potvrdil instalaci a načtení). Registr schválených připomínek: [#11](https://github.com/bostikpet/Skolni-partak/issues/11). Samostatná větev `integration-092`, zapisuje Ferda.
