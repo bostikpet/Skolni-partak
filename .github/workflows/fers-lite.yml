@@ -1,0 +1,50 @@
+name: FERS 1.2 LITE shadow
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+  actions: read
+  pull-requests: read
+jobs:
+  compare:
+    name: lite-shadow
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    env:
+      BASE: ${{ github.event.pull_request.base.sha }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      PR_NUMBER: ${{ github.event.number }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Load policy from base or pinned PR 10 pilot
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$BASE"
+          git cat-file -e "$HEAD_SHA^{commit}"
+          mkdir "$RUNNER_TEMP/lite"
+          for file in policy.py shadow.py; do
+            ref="$BASE"
+            if ! git cat-file -e "$BASE:proposals/lite/policy.py" 2>/dev/null; then
+              test "$PR_NUMBER" = 10
+              test "$BASE" = 27dc17aa9f7103463bd35ec67c7f83794b751ed0
+              ref="$HEAD_SHA"
+            fi
+            git show "$ref:proposals/lite/$file" > "$RUNNER_TEMP/lite/$file"
+          done
+          if [[ "$ref" != "$BASE" ]]; then
+            cd "$RUNNER_TEMP/lite"
+            sha256sum -c <<'HASHES'
+          8ce719af54c72cdd2af83ae23997fbf8f0983c9b879a615dacc5ec7979b84109  policy.py
+          4dab6f67eb918b9a1ebd4c10010494adebd0e3dbdb1b2362f0fa85aad10c75c9  shadow.py
+          HASHES
+          fi
+      - name: Verify actual Actions attempts and previous release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B "$RUNNER_TEMP/lite/shadow.py" "$BASE" "$HEAD_SHA"

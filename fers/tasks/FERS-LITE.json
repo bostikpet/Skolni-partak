@@ -1,0 +1,106 @@
+{
+  "id": "FERS-LITE",
+  "base": "27dc17aa9f7103463bd35ec67c7f83794b751ed0",
+  "owner": "bostikpet / fers-12-lite",
+  "kind": "apk",
+  "request": "PR 10. Souběžné ověření oprav po auditu FERS 1.2 LITE. Stávající klasifikátor označuje návrh jako apk. Bez sestavení, distribuce či změny aplikace.",
+  "paths": [
+    ".github/workflows/fers-lite.yml",
+    "fers/tasks/FERS-LITE.json",
+    "proposals/lite/README.md",
+    "proposals/lite/policy.py",
+    "proposals/lite/shadow.py",
+    "proposals/lite/test_policy.py"
+  ],
+  "points": {
+    "S01": {
+      "acceptance": "Přímo z ROADMAP ověřit původní APP-001 až APP-006, historii a úplnost bodů.",
+      "evidence": {
+        "docs/ROADMAP.md": "9ea20f7e536920b92ebc0a7015f7449cc809e5381548efd30aa10bd8a7c1bd4f"
+      }
+    },
+    "S02": {
+      "acceptance": "Odmítnout neúplné a zastaralé důkazy. HOTOVO jen po úspěšném CI a nezávislé kontrole významné etapy.",
+      "evidence": {
+        "fers/check.py": "ed3419afcd49f4abbe5e6c152e5406d119ee19afdd1ed1b64c3f60c806153730",
+        "proposals/lite/shadow.py": "4dab6f67eb918b9a1ebd4c10010494adebd0e3dbdb1b2362f0fa85aad10c75c9"
+      }
+    },
+    "S03": {
+      "acceptance": "Zachovat chráněná pravidla a porovnat s důvěryhodným základem.",
+      "evidence": {
+        ".github/project-rules.sha256": "1963694239183620d1615ae51ed3739e2054b11083e8393c1969aa5e4273d3c7",
+        ".github/workflows/fers.yml": "d5ff0d66d21a0d847d099f580d0e816a06962dde3fd2c2a3837be6aee3b1c5d0"
+      }
+    },
+    "S04": {
+      "acceptance": "Ověřit negativní scénáře, vazby oprav a regresní ochranu publikace.",
+      "evidence": {
+        "fers/test.py": "9e38fb1c433a1bc1c1ab30322f6d9fa7b806c6dac680c73c3f08f9e9fcac7428",
+        "proposals/lite/test_policy.py": "77f2d218a192f20d16cfeecd7772a90f34f832b5283406e0f53f4a1d69217bcd"
+      }
+    },
+    "S05": {
+      "acceptance": "Vyloučit změny aplikace, podpisu, učiva a dat. Vyžadovat oborové důkazy podle typu další etapy.",
+      "evidence": {
+        ".github/workflows/fers-lite.yml": "e2a19a0d0b327b5e888b867f2f9693d2effbdf1d70866f95dd0e72719ee1088b",
+        "media/released.json": "30531b78c819c32acfec1efab8313d1b24fb81a94afc6e16dd9d4195a36358b6"
+      }
+    },
+    "S06": {
+      "acceptance": "Sdílet otisky důkazů a povolit rutinu pouze pro bezpečný přípis.",
+      "evidence": {
+        "proposals/lite/policy.py": "8ce719af54c72cdd2af83ae23997fbf8f0983c9b879a615dacc5ec7979b84109"
+      }
+    },
+    "S07": {
+      "acceptance": "Zachovat zdroje pravidel, dokumentovat postup pro APK i učebnice a ŠVP.",
+      "evidence": {
+        "docs/FERS.md": "b501fd6bb2df74f0ce883ab546a87d93c8f67532902a18f4131ac64bd96934a0",
+        "proposals/lite/README.md": "bd5a20423d2940ef42de0cdc8f94376881b67fa05900817cea6d2166f71be96d"
+      }
+    },
+    "S08": {
+      "acceptance": "Vázat audit Ferdy na strom a komentář, souhlas vlastníka držet mimo PR.",
+      "evidence": {
+        ".github/workflows/fers-release.yml": "0acbca95fb0e59bea5e793510fe69e5e30b79d205c02ca2560a23fa301488bd3"
+      }
+    },
+    "APK": {
+      "acceptance": "Ověřit referenční vydání proti GitHub Releases. Žádné nové APK.",
+      "evidence": {
+        "fers/apk.json": "688a76aa1eeaa61d86d1c10efbcd4805163ab9de4cc8e917b0ce90ba10e71ca5",
+        "proposals/lite/shadow.py": "4dab6f67eb918b9a1ebd4c10010494adebd0e3dbdb1b2362f0fa85aad10c75c9"
+      }
+    },
+    "DATA": {
+      "acceptance": "Ověřit směrování modulů s daty do citlivých kontrol.",
+      "evidence": {
+        "proposals/lite/test_policy.py": "77f2d218a192f20d16cfeecd7772a90f34f832b5283406e0f53f4a1d69217bcd"
+      }
+    },
+    "MIGRATION": {
+      "acceptance": "Při změně předchozí verze odmítnout zastaralý registr.",
+      "evidence": {
+        "proposals/lite/policy.py": "8ce719af54c72cdd2af83ae23997fbf8f0983c9b879a615dacc5ec7979b84109"
+      }
+    },
+    "ANDROID": {
+      "acceptance": "Zachovat povinné scénáře čisté instalace a aktualizace v plánu. Pilot sám neinstaluje APK.",
+      "evidence": {
+        ".github/workflows/fers-lite.yml": "e2a19a0d0b327b5e888b867f2f9693d2effbdf1d70866f95dd0e72719ee1088b",
+        "proposals/lite/test_policy.py": "77f2d218a192f20d16cfeecd7772a90f34f832b5283406e0f53f4a1d69217bcd"
+      }
+    },
+    "SIGNATURE": {
+      "acceptance": "Odmítnout chybnou identitu a otisk v simulaci. Bez přístupu ke klíči.",
+      "evidence": {
+        "proposals/lite/policy.py": "8ce719af54c72cdd2af83ae23997fbf8f0983c9b879a615dacc5ec7979b84109",
+        "proposals/lite/test_policy.py": "77f2d218a192f20d16cfeecd7772a90f34f832b5283406e0f53f4a1d69217bcd"
+      }
+    }
+  },
+  "fixes": {
+    "S04": "proposals/lite/test_policy.py"
+  }
+}
