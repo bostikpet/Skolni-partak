@@ -24,6 +24,12 @@ final class ModulesTest {
     }
     for (JSONObject x : Quiz.dSelect(pool, 10, 1, 1)) assert x.getInt("difficulty") == 1;
     assert Quiz.dTarget(new long[] {0, 0, 5, 0}, new long[] {0, 0, 4, 0}) == 3;
+    int[] sparse={0,3,8,8};
+    assert Quiz.dTarget(new long[] {0,0,0,0},new long[] {0,0,0,0},sparse)==1;
+    assert Quiz.dTarget(new long[] {0,2,0,0},new long[] {0,2,0,0},sparse)==1;
+    assert Quiz.dTarget(new long[] {0,3,0,0},new long[] {0,3,0,0},sparse)==2;
+    assert Quiz.dTarget(new long[] {0,3,5,0},new long[] {0,3,2,0},sparse)==1;
+    assert Quiz.dTarget(new long[] {0,3,5,0},new long[] {0,3,5,0},sparse)==3;
     JSONObject q = pool.get(0);
     String id = q.getString("id"), fp = Lessons.sFingerprint(q);
     assert Statistics.sKey("pri").equals("u3.stats.pri");

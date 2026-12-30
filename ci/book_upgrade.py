@@ -12,9 +12,13 @@ import android_picker as ui
 if os.getenv("PREVIOUS_APK"):
     # This emulator was checked empty above. Never uninstall on a populated device.
     candidate=ui.version
-    assert candidate=='0.9.1' and not os.getenv('TEST_APK')
+    assert candidate in ('0.9.1','0.9.2') and not os.getenv('TEST_APK')
     ui.adb('install','Skolni-partak.apk')
-    ui.launch()
+    try:
+        ui.launch()
+    except AssertionError:
+        print(ui.adb('logcat','-d','-s','AndroidRuntime:E'),flush=True)
+        raise
     ui.bio()
     ui.stats()
     ui.expect('Procvičeno různých otázek: 0 / 24')
@@ -151,8 +155,10 @@ def plan_bytes(grade,offset):
     start=today-timedelta(days=today.weekday())+timedelta(weeks=offset)
     end=start+timedelta(days=4)
     raw=f"{grade}. ročník {start.day}.{start.month}.–{end.day}.{end.month}.{end.year}"
-    return ui.raw(dict(grade=grade,name="Test",text=raw,originalText=raw,tests="",confirmedAt=123,hasPdf=False))
+    tests=f"Pátek {end.day}.{end.month}.{end.year} • Mat • Zkušební téma" if offset==1 else ""
+    return ui.raw(dict(grade=grade,name="Test",text=raw,originalText=raw,tests=tests,confirmedAt=123,hasPdf=False))
 files[plan]=plan_bytes(6,0)
+files['plany/124-00000000-0000-0000-0000-000000000002/plan.json']=plan_bytes(6,1)
 prefs=json.loads(files['nastaveni.json'])
 for key in ('profile.name','u2.test.zem','book.anchor.zem.zem-vesmir','u2.test.pri'):
     prefs[key]=dict(type='string',value='Test')
@@ -168,7 +174,9 @@ ui.select_file('seed.zip')
 ui.tap('Potvrdit nahrazení všech dat')
 ui.expect('Obnova úspěšná.')
 ui.restart()
-ui.expect('Aktuální týdenní plán','Test')
+ui.expect('Nadcházející písemky','Zkušební téma','Test')
+ui.tap('Aktuální týdenní plán',partial=True)
+ui.restart()
 baseline=snapshot('baseline.zip')
 assert plan in baseline[2] and 'u3.stats.pri' in baseline[0]
 for confirm in (False,True):
@@ -270,7 +278,6 @@ ui.tap('Pokus b')
 ui.expect('Střed b')
 ui.tap('Procvičovat')
 ui.tap('Procvičování • 8 otázek')
-ui.tap('Lehká • 1 ',partial=True)
 ui.tap('Hvězda')
 ui.tap('Zobrazit výsledek')
 ui.tap('Zpět k učivu')
@@ -294,6 +301,7 @@ def years(name):
         return result
 saved=years('both.zip')
 ui.restart()
+ui.tap('Nastavení')
 ui.tap('Vybrat ročník')
 ui.tap('6. třída')
 ui.expect('6. třída','Test')

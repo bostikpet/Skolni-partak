@@ -37,10 +37,9 @@ def integrate(main):
     edit('type("6. třída",31','type(grade().label(),31')
     edit('info.addView(type("ZŠ Nečín",17,false,Color.WHITE));','''info.addView(type("ZŠ Nečín",17,false,Color.WHITE));
         if(!nickname().isEmpty())info.addView(type(nickname(),17,false,Color.WHITE));''')
-    edit('        resumeReading();\n        weeklyHome();','''        link("Vybrat ročník","ces",this::chooseGrade);
-        resumeReading();
-        weeklyHome();''')
-    edit('heading("Vzhled a čtení");','link("Profil žáka","ces",this::editProfile);heading("Vzhled a čtení");')
+    edit('        resumeReading();\n        weeklyHome();','''        weeklyHome();
+        resumeReading();''')
+    edit('heading("Vzhled a čtení");','link("Profil žáka","ces",this::editProfile);link("Vybrat ročník","ces",this::chooseGrade);heading("Vzhled a čtení");')
     edit('link("Importovat učivo ze souboru","ces",()->uPick("pri"));\n        link("Správa učebnic"', 'link("Správa obsahu"')
     edit('heading("Týdenní plány");link','heading("Týdenní plány");if(grade().legacy())link')
     edit('Weekly.current(archiveRoot(),now)','Weekly.current(archiveRoot(),now,grade().number,grade().program)')
@@ -129,4 +128,88 @@ def integrate(main):
     edit('if(unsafe)bRecoveryError(message);else{bRefresh();bResult(message);}',
          'if(unsafe)bRecoveryError(message);else{bRefresh();if(installed)home();else bResult(message);}')
     main=before_restore+main+after_restore
+    # 0.9.2: preserve legacy routes, normal practice starts without a difficulty menu.
+    start=main.index('    private void dMenu(')
+    end=main.index('    private void uStart(String id,String cid,int mode)',start)
+    menu=main[start:end]
+    if 'Automatická' not in menu or 'Smíšená' not in menu:
+        raise ValueError('Difficulty menu changed')
+    main=main[:start]+'''    private void dMenu(String id,String cid,int mode){
+        base("level:"+id+":"+(cid==null?"":cid)+":"+mode);
+        button(mode==0?"Procvičovat":"Zkušební písemka",()->uStart(id,cid,mode,mode==0?D_AUTO:D_MIXED));
+        button("Zpět",this::navigateBack);
+    }
+'''+main[end:]
+    edit('if(mode==2)uStart(id,cid,mode,D_MIXED);else dMenu(id,cid,mode);',
+         'uStart(id,cid,mode,mode==0?D_AUTO:D_MIXED);')
+    edit('}return dTarget(n,yes);','}return Quiz.dTarget(n,yes,pool);')
+    edit('status="Týdenní plán potvrzen a uložen v telefonu.";','status="";android.widget.Toast.makeText(this,"Týdenní plán uložen.",android.widget.Toast.LENGTH_SHORT).show();')
+    edit('button("Přepočítat návrh písemek z textu",()->exam.setText(assessments(plan.getText().toString())));',
+         '''final String[] proposed={tests};
+        final Runnable refreshProposal=()->{
+            String next=assessments(plan.getText().toString());
+            String merged=Weekly.mergeAssessmentDraft(proposed[0],next,exam.getText().toString());
+            proposed[0]=next;
+            if(!merged.equals(exam.getText().toString()))exam.setText(merged);
+        };
+        plan.addTextChangedListener(new android.text.TextWatcher(){
+            public void beforeTextChanged(CharSequence s,int start,int count,int after){}
+            public void onTextChanged(CharSequence s,int start,int before,int count){}
+            public void afterTextChanged(android.text.Editable s){
+                plan.removeCallbacks(refreshProposal);plan.postDelayed(refreshProposal,400);
+            }
+        });''')
+    edit('()->savePlan(plan.getText().toString(),exam.getText().toString())',
+         '()->{plan.removeCallbacks(refreshProposal);refreshProposal.run();savePlan(plan.getText().toString(),exam.getText().toString());}')
+    # Plan opens at the top without moving the existing bookmark until real navigation.
+    edit('private boolean fromArrow;', 'private boolean fromArrow,fromPlan;')
+    edit('if(chapter!=null)uChapter(subject,chapter);','if(chapter!=null){fromPlan=true;try{uChapter(subject,chapter);}finally{fromPlan=false;}}')
+    begin=main.index('        }else{\n            String[] titles=',main.index('private void followWeek('))
+    stop=main.index('\n        }',begin+15)
+    main=main[:begin]+'''        }else{
+            goFromWeek(dialog,origin,link.subject,null);'''+main[stop:]
+    edit('logicalAnchor=fromArrow?"":readAnchor();','logicalAnchor=(fromArrow||planPreview)?"":readAnchor();')
+    edit('private final class BookScreen {','private final class BookScreen {\n        boolean planPreview=fromPlan;')
+    edit('progress().edit().putString(RECENT,id+"/"+c.optString("id")).apply();','if(!fromPlan)progress().edit().putString(RECENT,id+"/"+c.optString("id")).apply();')
+    edit('if(!ready||logicalAnchor.isEmpty())return;String v=logicalAnchor;',
+         'if(planPreview||!ready||logicalAnchor.isEmpty())return;String v=logicalAnchor;')
+    edit('putString(key,v).putString("book.last."+subject,cid);','putString(key,v).putString("book.last."+subject,cid).putString(RECENT,subject+"/"+cid);')
+    edit('if(ready&&!layingOut&&geometryMatches()){capture();refresh();save(false);}',
+         'if(ready&&!layingOut&&geometryMatches()){if(y!=oy)planPreview=false;capture();refresh();save(false);}')
+    edit('int i=headingIndices.get(n);logicalAnchor=ids.get(i)+"|0.000";','int i=headingIndices.get(n);planPreview=false;logicalAnchor=ids.get(i)+"|0.000";')
+    edit('b.putString("book.anchor",bookScreen.logicalAnchor);','b.putString("book.anchor",bookScreen.planPreview?"":bookScreen.logicalAnchor);b.putBoolean("book.preview",bookScreen.planPreview);')
+    edit('return bookOpen(s,bookChapter(s,c));','fromPlan=b.getBoolean("book.preview",false);try{return bookOpen(s,bookChapter(s,c));}finally{fromPlan=false;}')
+    # Add a second visible row using the same refresh and scope as the plan.
+    edit("    private LinearLayout weekRow;",
+         "    private LinearLayout weekRow,assessmentRows;\n    private String visibleDay=\"\";")
+    edit("        weekRow=row();\n        block(panel,weekRow);",
+         "        assessmentRows=new LinearLayout(this);assessmentRows.setOrientation(1);\n        block(panel,assessmentRows);assessmentRows.setVisibility(android.view.View.GONE);\n        weekRow=row();\n        block(panel,weekRow);")
+    edit("        final String key=Weekly.monday(now,0);",
+         "        final String key=Weekly.monday(now,0),day=Weekly.dayKey(now);\n        final LinearLayout assessmentTarget=assessmentRows;\n        final Grade scope=grade();")
+    edit("        if(key.equals(visibleWeek)&&generation==visibleGeneration)return;\n        visibleWeek=key;visibleGeneration=generation;",
+         "        if(key.equals(visibleWeek)&&day.equals(visibleDay)&&generation==visibleGeneration)return;\n        visibleWeek=key;visibleDay=day;visibleGeneration=generation;")
+    edit("            File selected=null;School.Week dates=null;",
+         "            File selected=null;School.Week dates=null;\n            java.util.List<String> upcoming=new java.util.ArrayList<>();")
+    edit("                    if(selected!=null)dates=Weekly.week(Weekly.read(selected),grade().number,grade().program);",
+         "                    if(selected!=null)dates=Weekly.week(Weekly.read(selected),scope.number,scope.program);\n                    upcoming=Weekly.upcoming(archiveRoot(),now,scope.number,scope.program);")
+    edit("            final School.Week week=dates;",
+         "            final School.Week week=dates;\n            final java.util.List<String> exams=upcoming;")
+    edit("                target.removeAllViews();\n                target.setBackground",
+         "                if(scope!=grade()||assessmentTarget!=assessmentRows||!day.equals(visibleDay))return;\n                assessmentTarget.removeAllViews();\n                assessmentTarget.setVisibility(exams.isEmpty()?android.view.View.GONE:android.view.View.VISIBLE);\n                if(!exams.isEmpty()){\n                    assessmentTarget.addView(type(\"Nadcházející písemky\",20,true,INK));\n                    for(String exam:exams){\n                        TextView item=type(exam,16,false,INK);\n                        item.setPadding(dp(8),dp(6),dp(8),dp(6));block(assessmentTarget,item);\n                    }\n                }\n                target.removeAllViews();\n                target.setBackground")
+    # A recreated Activity must wait for an in-process restore, never roll it back
+    # or show a false interrupted-operation notice while the original worker owns it.
+    edit('if(!bPending().isFile()&&!bRestoring)return false;',
+         '''if(bRestoring){
+            loading=true;base();text("Dokončuji načtení dat…",20);
+            new android.os.Handler(android.os.Looper.getMainLooper()).post(new Runnable(){
+                public void run(){
+                    if(isFinishing()||isDestroyed())return;
+                    if(bRestoring){new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(this,150);return;}
+                    loading=false;
+                    if(!bStartupRecovery()){bRefresh();home();}
+                }
+            });
+            return true;
+        }
+        if(!bPending().isFile())return false;''')
     return main

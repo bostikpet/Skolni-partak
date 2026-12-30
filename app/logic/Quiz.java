@@ -33,13 +33,27 @@ final class Quiz {
   }
 
   static int dTarget(long[] n, long[] yes) {
-    if (n[2] >= 5) {
+    return dTarget(n,yes,new int[] {0,5,5,5});
+  }
+
+  static int dTarget(long[] n,long[] yes,java.util.List<JSONObject> pool) {
+    int[] available=new int[4];
+    for(JSONObject question:pool) available[question.optInt("difficulty")]++;
+    return dTarget(n,yes,available);
+  }
+
+  // With a small chapter, require all available distinct questions rather than
+  // a permanently impossible five. Correct evidence never counts duplicates.
+  static int dTarget(long[] n,long[] yes,int[] available) {
+    boolean[] enough=new boolean[4];
+    for(int i=1;i<=3;i++) enough[i]=available[i]>0 && n[i]>=Math.min(5,available[i]);
+    if (enough[2]) {
       if (yes[2] * 100 < n[2] * 60) return 1;
       if (yes[2] * 100 < n[2] * 80) return 2;
-      return n[3] >= 5 && yes[3] * 100 < n[3] * 60 ? 2 : 3;
+      return enough[3] && yes[3] * 100 < n[3] * 60 ? 2 : 3;
     }
-    if (n[3] >= 5 && yes[3] * 100 >= n[3] * 80) return 3;
-    return n[1] >= 5 && yes[1] * 100 >= n[1] * 80 ? 2 : 1;
+    if (enough[3] && yes[3] * 100 >= n[3] * 80) return 3;
+    return enough[1] && yes[1] * 100 >= n[1] * 80 ? 2 : 1;
   }
 
   static int[] dQuotas(int cap, int choice, int target) {

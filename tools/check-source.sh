@@ -45,7 +45,7 @@ java cz.skolnipartak.prototyp.SchoolTest
 sha256sum --check <<'HASHES'
 65d86daad32a9b0580d4a34268cd0932b48461af4a0cb94a0a719bf1558c9d37  baseline-0882.sh
 cb26a06bf7e5fcae5405c101676e576d7e2d5ec316c6b41ca725e0a882fda79f  School.java
-c2b4f3129a36ddc16a022800b95750263ccb0c87acd7f6949250d1b67807f94e  Weekly.java
+dbeb0f99722e331fb79ebb5171a8516056a4477834fa526484318a004f1a381d  Weekly.java
 87e9661e5717a9f4617609c0f23b8b76dd97a919b42eaef700740c51d270f593  WeekLinks.java
 HASHES
 echo "dfb7bae2f404cfe0b72b4d23944698cb716b7665171812a0a4d0f5926c0fac79  $json" | sha256sum -c -
