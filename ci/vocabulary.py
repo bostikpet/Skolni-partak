@@ -96,5 +96,6 @@ def integrate(main):
     edit('boolean ok=ix==correct;String id=q.optString("id");sRecord(q,ix,ok);',
          'if(typed!=null)ix=VocabularyData.typedIndex(q,typed);boolean ok=ix==correct;String id=q.optString("id");sRecord(q,typed==null?ix:-1,ok);\n        if(typed!=null)try{sSession.getJSONObject(sSession.length()-1).put("typed",typed);}catch(Exception e){sSessionValid=false;}')
     edit('q.getJSONArray("options").optString(e.getInt("selected"))','e.optString("typed",q.getJSONArray("options").optString(e.getInt("selected")))')
-    edit('opts.optString(ix)+"\\nSprávně: "','(typed==null?opts.optString(ix):typed)+"\\nSprávně: "')
+    edit('uWrong.add(new String[]{q.optString("question"),opts.optString(ix),',
+         'uWrong.add(new String[]{q.optString("question"),(typed==null?opts.optString(ix):typed),')
     return main
