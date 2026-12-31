@@ -6,7 +6,7 @@ import java.util.regex.*;
 
 /** Resolves only explicit vocabulary references; real entries stay in private content. */
 final class VocabularyScope {
-    enum Status { NOT_VOCABULARY, CHOOSE, EXACT, UNAVAILABLE }
+    enum Status { NOT_VOCABULARY, CHOOSE, EXACT, PARTIAL, UNAVAILABLE }
     static final class Result {
         final Status status;
         final Set<String> groups;
@@ -18,7 +18,7 @@ final class VocabularyScope {
     private static final Pattern CUE=Pattern.compile("\\b(?:vocabulary|vocab|vocabular(?:y)?|slovicka|slovni zasoba)\\b");
     private static final Pattern GROUP=Pattern.compile("(?<![a-z0-9])([0-9]{1,2})\\s*([a-d])\\b");
     private static final Pattern UNIT=Pattern.compile("\\b(?:unit|lekce|lekci)\\s*([0-9]{1,2})\\b(?!\\s*[a-d]\\b)");
-    private static final Pattern PAGE=Pattern.compile("\\b(?:str(?:ana|any|an|\u002e)?|page(?:s)?|p\\.)\\s*(\\d{1,3})(?:\\s*[-–—]\\s*(\\d{1,3}))?");
+    private static final Pattern PAGE=Pattern.compile("\\b(?:str(?:ana|any|an|\u002e)?|page(?:s)?|pg\\.?|p\\.)\\s*(\\d{1,3})(?:\\s*[-–—]\\s*(\\d{1,3}))?");
     private static final Pattern INTRO=Pattern.compile("\\b(?:introduction|uvod)\\b(?:\\s*([ab])\\b)?");
     private static final Pattern REVISION=Pattern.compile("\\b(?:revision|opakovani)\\b");
     private static final Pattern FOLLOWING_GROUP=Pattern.compile("^\\s*(?:[+,/;&]|a|and)\\s*([a-d])\\b");
