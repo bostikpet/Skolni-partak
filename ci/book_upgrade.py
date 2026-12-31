@@ -106,7 +106,9 @@ if os.getenv("PREVIOUS_APK"):
         ui.tap('Zkontrolovat')
         ui.expect('Správná odpověď: testword')
         ui.tap('Zobrazit výsledek')
-        ui.expect('Výsledek: 0 / 1','Tvoje odpověď: testwrod')
+        ui.expect('Výsledek: 0 / 1','Projít chyby (1)')
+        ui.tap('Projít chyby (1)')
+        ui.expect('Tvoje odpověď: testwrod','Správně: testword')
         print('PASS vocabulary group, incomplete list label, correct and incorrect typed answers')
     assert 'Success' in ui.adb('uninstall',ui.pkg)
     ui.version=os.environ['PREVIOUS_VERSION']
