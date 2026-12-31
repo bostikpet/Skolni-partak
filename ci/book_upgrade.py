@@ -12,14 +12,14 @@ import android_picker as ui
 if os.getenv("PREVIOUS_APK"):
     # This emulator was checked empty above. Never uninstall on a populated device.
     candidate=ui.version
-    assert candidate in ('0.9.1','0.9.2','0.9.3','0.9.4') and not os.getenv('TEST_APK')
+    assert candidate in ('0.9.1','0.9.2','0.9.3','0.9.4','0.9.5') and not os.getenv('TEST_APK')
     ui.adb('install','Skolni-partak.apk')
     try:
         ui.launch()
     except AssertionError:
         print(ui.adb('logcat','-d','-s','AndroidRuntime:E'),flush=True)
         raise
-    if candidate in ('0.9.3','0.9.4'):
+    if candidate in ('0.9.3','0.9.4','0.9.5'):
         ui.tap('Nastavení')
         ui.tap('Přehled učiva')
         ui.tap('Přírodopis',partial=True)
@@ -47,7 +47,7 @@ if os.getenv("PREVIOUS_APK"):
                     assert json.loads(installed.read(name))==json.loads(expected.read(name)),name
             assert 'mat/seed' in json.loads(installed.read('books/catalog.json'))
         print('PASS fresh install automatically loaded all catalog subjects and textbook')
-    if candidate=='0.9.4':
+    if candidate in ('0.9.4','0.9.5'):
         ui.restart()
         ui.tap('Vybrat předmět →')
         ui.tap('Český jazyk',partial=True)
@@ -76,6 +76,23 @@ if os.getenv("PREVIOUS_APK"):
             ui.tap('Zobrazit výsledek' if i==1 else 'Další otázka →')
         ui.expect('Výsledek: 2 / 2')
         print('PASS targeted spelling sessions, 20-question cap, stable answer order, score')
+    if candidate=='0.9.5':
+        ui.restart()
+        ui.tap('Vybrat předmět →')
+        ui.tap('Anglický jazyk',partial=True)
+        ui.tap('Slovíčka podle učebnice')
+        ui.tap('3C • neúplný seznam')
+        ui.expect('Připravená část slovní zásoby','testword')
+        ui.tap('Procvičovat')
+        ui.expect('Napiš anglicky: zkušební heslo')
+        assert ui.tap_node(lambda n:n.get('class')=='android.widget.EditText')
+        ui.adb('shell','input','text','testword')
+        ui.adb('shell','input','keyevent','4')
+        ui.tap('Zkontrolovat')
+        ui.expect('Správně!')
+        ui.tap('Zobrazit výsledek')
+        ui.expect('Výsledek: 1 / 1')
+        print('PASS vocabulary group, incomplete list label and typed answer')
     assert 'Success' in ui.adb('uninstall',ui.pkg)
     ui.version=os.environ['PREVIOUS_VERSION']
     os.environ['TEST_APK']=os.environ['PREVIOUS_APK']

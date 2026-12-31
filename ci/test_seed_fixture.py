@@ -34,6 +34,19 @@ def spelling(group,count):
 ces["chapters"].append(dict(id="ces-diktaty",title="Diktáty",keywords=["diktáty"],
     lesson=["Test výběru."],questions=spelling("b",21)+spelling("l",2)))
 files["ucivo/ces.json"]=raw(ces)
+# Fabricated word and shared entry across two groups. No real school content.
+ang=json.loads(files["ucivo/ang.json"])
+lex="fixture-word"
+typed=dict(id=lex+"-write",vocabId=lex,vocabTyped=True,vocabAnswers=["testword"],
+    question="Napiš anglicky: zkušební heslo",options=["testword","otherword"],correct=0,
+    difficulty=3,keywords=["jazykový test"],explanation="Syntetická kontrola.")
+ang["chapters"].append(dict(id="ang-slovicka-ucebnice",title="Slovíčka podle učebnice",
+    keywords=["test"],lesson=["Syntetický seznam."],questions=[typed]))
+ang["schoolVocabulary"]=dict(schema=1,entries={lex:dict(english="testword",czech="zkušební heslo")},
+    groups={"3C":dict(title="3C",exact=False,members=[lex]),"4A":dict(title="4A",exact=True,members=[lex])},
+    pages={"40":["3C"]},chapterViews={"seed":["3C"]})
+files["ucivo/ang.json"]=raw(ang)
+
 files["ucivo/vo.json"]=raw(dict(json.loads(files["ucivo/mat.json"]),subject="vo"))
 catalog=dict(schema=1,grade=6,program="necin",version=2,subjects=[
     dict(id=code,title=title,hours=hours,aliases=[alias]) for code,title,hours,alias in
@@ -47,7 +60,7 @@ digest = hashlib.sha256(book).hexdigest()
 files["books/objects/" + digest] = book
 files["books/catalog.json"] = raw({"mat/seed": {"version": 1, "hash": digest}})
 manifest = dict(format="skolni-partak-backup", schema=2, app="cz.skolnipartak.prototyp",
-                appVersion="0.9.4", createdAt=0, mode="content", catalog=catalog, entries={
+                appVersion="0.9.5", createdAt=0, mode="content", catalog=catalog, entries={
                     n: dict(bytes=len(b), sha256=hashlib.sha256(b).hexdigest()) for n, b in files.items()})
 dest = Path("atlas-assets/default-curriculum.zip")
 assert not dest.exists()

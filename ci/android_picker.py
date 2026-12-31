@@ -80,7 +80,7 @@ def bio():
     tap('Přírodopis', partial=True)
 
 def stats():
-    if version in ('0.9.3','0.9.4'):
+    if version in ('0.9.3','0.9.4','0.9.5'):
         tap('Výsledky')
         tap('Přírodopis')
         expect('Celý předmět','Zvládnuto:','Dosud neprocvičeno:')
