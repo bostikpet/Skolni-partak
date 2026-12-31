@@ -46,7 +46,7 @@ if os.getenv("PREVIOUS_APK"):
                 if name.startswith('ucivo/'):
                     assert json.loads(installed.read(name))==json.loads(expected.read(name)),name
             assert 'mat/seed' in json.loads(installed.read('books/catalog.json'))
-        print('PASS fresh install automatically loaded eight subjects and textbook')
+        print('PASS fresh install automatically loaded all catalog subjects and textbook')
     if candidate=='0.9.4':
         ui.restart()
         ui.tap('Vybrat předmět →')

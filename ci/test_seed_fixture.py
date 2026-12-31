@@ -34,6 +34,12 @@ def spelling(group,count):
 ces["chapters"].append(dict(id="ces-diktaty",title="Diktáty",keywords=["diktáty"],
     lesson=["Test výběru."],questions=spelling("b",21)+spelling("l",2)))
 files["ucivo/ces.json"]=raw(ces)
+files["ucivo/vo.json"]=raw(dict(json.loads(files["ucivo/mat.json"]),subject="vo"))
+catalog=dict(schema=1,grade=6,program="necin",version=2,subjects=[
+    dict(id=code,title=title,hours=hours,aliases=[alias]) for code,title,hours,alias in
+    [("ces","Český jazyk",5,"Čes"),("mat","Matematika",5,"Mat"),("ang","Anglický jazyk",3,"Ang"),
+     ("dej","Dějepis",2,"Děj"),("pri","Přírodopis",2,"Pří"),("fyz","Fyzika",1,"Fyz"),
+     ("zem","Zeměpis",1,"Zem"),("inf","Informatika",1,"Inf"),("vo","Výchova osobnosti",1,"Vo")]])
 book = raw(dict(schema=1, grade=6, subject="mat", chapterId="seed", contentVersion=1,
                 title="Zkušební kapitola", media=[],
                 blocks=[dict(id="uvod", type="paragraph", text="Pouze test instalace.")]))
@@ -41,7 +47,7 @@ digest = hashlib.sha256(book).hexdigest()
 files["books/objects/" + digest] = book
 files["books/catalog.json"] = raw({"mat/seed": {"version": 1, "hash": digest}})
 manifest = dict(format="skolni-partak-backup", schema=2, app="cz.skolnipartak.prototyp",
-                appVersion="0.9.1", createdAt=0, mode="content", entries={
+                appVersion="0.9.4", createdAt=0, mode="content", catalog=catalog, entries={
                     n: dict(bytes=len(b), sha256=hashlib.sha256(b).hexdigest()) for n, b in files.items()})
 dest = Path("atlas-assets/default-curriculum.zip")
 assert not dest.exists()

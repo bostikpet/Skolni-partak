@@ -37,10 +37,7 @@ def validate(path):
         entries = archive.infolist()
         names = {e.filename for e in entries}
         require(len(names) == len(entries) <= ENTRY_LIMIT, "duplicate or too many ZIP entries")
-        require(REQUIRED | {"manifest.json"} <= names, "incomplete curriculum")
-        require(all(n in REQUIRED or n == "manifest.json" or
-                    re.fullmatch(r"books/objects/[0-9a-f]{64}", n)
-                    for n in names), "unexpected curriculum entry")
+        require("manifest.json" in names, "missing manifest")
         require(all(not e.is_dir() and not stat.S_ISLNK(e.external_attr >> 16)
                     and 0 <= e.file_size <= LIMIT for e in entries), "invalid ZIP entry")
         require(sum(e.file_size for e in entries) <= LIMIT + MANIFEST_LIMIT, "expanded ZIP too large")
@@ -48,7 +45,24 @@ def validate(path):
         manifest = parse(archive.read("manifest.json"))
         require(manifest.get("format") == "skolni-partak-backup" and manifest.get("schema") == 2
                 and manifest.get("app") == "cz.skolnipartak.prototyp" and manifest.get("mode") == "content"
-                and "years" not in manifest and "catalog" not in manifest, "not a grade-six content-only ZIP")
+                and "years" not in manifest, "not a grade-six content-only ZIP")
+        subjects = set(SUBJECTS)
+        if "catalog" in manifest:
+            grade = manifest["catalog"]
+            require(isinstance(grade, dict) and grade.get("schema") == 1 and grade.get("program") == "necin"
+                    and grade.get("grade") == 6 and type(grade.get("version")) is int and grade["version"] >= 2,
+                    "invalid grade-six catalog")
+            rows = grade.get("subjects")
+            require(isinstance(rows, list) and 8 <= len(rows) <= 50, "invalid subject list")
+            ids = [row.get("id") for row in rows if isinstance(row, dict)]
+            require(len(ids) == len(rows) and all(isinstance(code, str) and re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,39}", code)
+                    and code != "pri_atlas" for code in ids), "invalid subject ID")
+            require(len(set(ids)) == len(ids) and SUBJECTS <= set(ids), "missing or duplicate subject")
+            subjects = set(ids)
+        required = {"ucivo/" + code + ".json" for code in subjects} | {"books/catalog.json"}
+        require(required | {"manifest.json"} <= names, "incomplete curriculum")
+        require(all(n in required or n == "manifest.json" or re.fullmatch(r"books/objects/[0-9a-f]{64}", n)
+                    for n in names), "unexpected curriculum entry")
         declared = manifest["entries"]
         require(set(declared) == names - {"manifest.json"}, "manifest ZIP mismatch")
         for entry in entries:
@@ -65,7 +79,7 @@ def validate(path):
             require(actual == row["sha256"], "entry digest mismatch")
             if name.startswith("books/objects/"):
                 require(name.rsplit("/", 1)[-1] == actual, "object identity mismatch")
-        for subject in SUBJECTS:
+        for subject in subjects:
             data = parse(archive.read("ucivo/" + subject + ".json"))
             require(data.get("grade") == 6 and data.get("subject") == subject, "wrong grade or subject")
         catalog = parse(archive.read("books/catalog.json"))
