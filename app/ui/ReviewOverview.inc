@@ -66,7 +66,6 @@
             catch(Exception unavailable){/* Show unavailable, never invent zero results. */}
             block(panel,reviewCard(uTitle(id),n,()->mHome(id)));
         }
-        if(grade().legacy()&&!wasReset("dej"))link("Původní dějepis a výsledky","dej",this::historyHome);
     }
     private void mHome(String id){
         if(grade().title(id)==null){resultsPage();return;}

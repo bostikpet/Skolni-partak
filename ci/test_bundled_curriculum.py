@@ -50,6 +50,32 @@ class BundledCurriculumTest(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     validate(p)
 
+    def test_catalog_extension(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "sample.zip"
+            self.sample(p)
+            with zipfile.ZipFile(p) as z:
+                values = {n:z.read(n) for n in z.namelist() if n!="manifest.json"}
+                manifest=json.loads(z.read("manifest.json"))
+            values["ucivo/vo.json"]=json.dumps({"grade":6,"subject":"vo"}).encode()
+            manifest["entries"]["ucivo/vo.json"]={"bytes":len(values["ucivo/vo.json"]),
+                "sha256":hashlib.sha256(values["ucivo/vo.json"]).hexdigest()}
+            manifest["catalog"]={"schema":1,"grade":6,"program":"necin","version":2,
+                "subjects":[{"id":s,"title":s,"hours":1} for s in sorted(SUBJECTS|{"vo"})]}
+            def write():
+                with zipfile.ZipFile(p,"w") as z:
+                    for n,b in values.items():z.writestr(n,b)
+                    z.writestr("manifest.json",json.dumps(manifest))
+            write()
+            validate(p)
+            manifest["catalog"]["program"]="other"
+            write()
+            with self.assertRaises(ValueError):validate(p)
+            manifest["catalog"]["program"]="necin"
+            manifest["catalog"]["subjects"]=[row for row in manifest["catalog"]["subjects"] if row["id"]!="mat"]
+            write()
+            with self.assertRaises(ValueError):validate(p)
+
     def test_no_default_and_no_public_runner(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)

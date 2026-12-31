@@ -245,4 +245,5 @@ def integrate(main):
     target='button("Zpět na předmět",()->subjectHome(id,uTitle(id),""));'
     if stats.count(target)!=1: raise ValueError('Statistics return route changed')
     main=main[:start]+stats.replace(target,'button("Zpět na přehled",this::navigateBack);')+main[end:]
-    return main
+    import runpy
+    return runpy.run_path(str(Path(__file__).with_name("diktaty.py")))["integrate"](main)

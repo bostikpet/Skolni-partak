@@ -12,14 +12,14 @@ import android_picker as ui
 if os.getenv("PREVIOUS_APK"):
     # This emulator was checked empty above. Never uninstall on a populated device.
     candidate=ui.version
-    assert candidate in ('0.9.1','0.9.2','0.9.3') and not os.getenv('TEST_APK')
+    assert candidate in ('0.9.1','0.9.2','0.9.3','0.9.4') and not os.getenv('TEST_APK')
     ui.adb('install','Skolni-partak.apk')
     try:
         ui.launch()
     except AssertionError:
         print(ui.adb('logcat','-d','-s','AndroidRuntime:E'),flush=True)
         raise
-    if candidate=='0.9.3':
+    if candidate in ('0.9.3','0.9.4'):
         ui.tap('Nastavení')
         ui.tap('Přehled učiva')
         ui.tap('Přírodopis',partial=True)
@@ -46,7 +46,36 @@ if os.getenv("PREVIOUS_APK"):
                 if name.startswith('ucivo/'):
                     assert json.loads(installed.read(name))==json.loads(expected.read(name)),name
             assert 'mat/seed' in json.loads(installed.read('books/catalog.json'))
-        print('PASS fresh install automatically loaded eight subjects and textbook')
+        print('PASS fresh install automatically loaded all catalog subjects and textbook')
+    if candidate=='0.9.4':
+        ui.restart()
+        ui.tap('Vybrat předmět →')
+        ui.tap('Český jazyk',partial=True)
+        ui.tap('Diktáty')
+        ui.tap('Vyjmenovaná slova')
+        ui.tap('Po B')
+        assert ui.tap_node(lambda n: n.get('text','').casefold()=='procvičovat' and n.get('enabled')=='true')
+        ui.expect('Otázka 1 / 20','Cvičení b ')
+        answers=[t for t in ui.texts(ui.nodes()) if t in ('i','í','y','ý')]
+        assert answers==['i','í','y','ý'],answers
+        ui.tap('Ukončit bez uložení')
+        ui.restart()
+        ui.tap('Vybrat předmět →')
+        ui.tap('Český jazyk',partial=True)
+        ui.tap('Diktáty')
+        ui.tap('Vyjmenovaná slova')
+        ui.tap('Po L')
+        assert ui.tap_node(lambda n: n.get('text','').casefold()=='procvičovat' and n.get('enabled')=='true')
+        seen=set()
+        for i in range(2):
+            ui.expect('Otázka '+str(i+1)+' / 2','Cvičení l ')
+            q=next(t for t in ui.texts(ui.nodes()) if t.startswith('Cvičení l '))
+            assert q not in seen;seen.add(q)
+            ui.tap('ý',scroll=False)
+            ui.expect('Správně!')
+            ui.tap('Zobrazit výsledek' if i==1 else 'Další otázka →')
+        ui.expect('Výsledek: 2 / 2')
+        print('PASS targeted spelling sessions, 20-question cap, stable answer order, score')
     assert 'Success' in ui.adb('uninstall',ui.pkg)
     ui.version=os.environ['PREVIOUS_VERSION']
     os.environ['TEST_APK']=os.environ['PREVIOUS_APK']
@@ -259,7 +288,7 @@ for attempt in range(2):
     ui.expect('7. třída','Test','Nadcházející týdenní plán')
     ui.tap('Vybrat předmět →')
     ui.expect('Chemie','Matematika')
-    if candidate=='0.9.3':
+    if candidate in ('0.9.3','0.9.4'):
         ui.tap('Výsledky')
         ui.expect('Chemie','Matematika')
         ui.tap('Chemie')

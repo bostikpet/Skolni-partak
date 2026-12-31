@@ -194,8 +194,9 @@
             }
             try(java.util.zip.ZipFile z=new java.util.zip.ZipFile(f)){
                 JSONObject m=bManifest(z);
-                bookRequire("content".equals(m.getString("mode"))&&!m.has("years")
-                    &&Grade.SIX.json().toString().equals(packageGrade(m).json().toString()),"Neplatný vestavěný obsah");
+                Grade bundled=packageGrade(m);
+                bookRequire("content".equals(m.getString("mode"))&&!m.has("years")&&bundled.legacy(),"Neplatný vestavěný obsah");
+                bundled.checkUpdate(Grade.SIX);
                 requireSubjects(m,z);
             }
             ok=true;return f;
