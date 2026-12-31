@@ -54,7 +54,7 @@ if os.getenv("PREVIOUS_APK"):
         ui.tap('Diktáty')
         ui.tap('Vyjmenovaná slova')
         ui.tap('Po B')
-        ui.tap('Procvičovat',scroll=False)
+        assert ui.tap_node(lambda n: n.get('text','').casefold()=='procvičovat' and n.get('enabled')=='true')
         ui.expect('Otázka 1 / 20','Cvičení b ')
         answers=[t for t in ui.texts(ui.nodes()) if t in ('i','í','y','ý')]
         assert answers==['i','í','y','ý'],answers
@@ -65,7 +65,7 @@ if os.getenv("PREVIOUS_APK"):
         ui.tap('Diktáty')
         ui.tap('Vyjmenovaná slova')
         ui.tap('Po L')
-        ui.tap('Procvičovat',scroll=False)
+        assert ui.tap_node(lambda n: n.get('text','').casefold()=='procvičovat' and n.get('enabled')=='true')
         seen=set()
         for i in range(2):
             ui.expect('Otázka '+str(i+1)+' / 2','Cvičení l ')
