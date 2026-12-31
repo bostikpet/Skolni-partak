@@ -46,7 +46,7 @@ sha256sum --check <<'HASHES'
 65d86daad32a9b0580d4a34268cd0932b48461af4a0cb94a0a719bf1558c9d37  baseline-0882.sh
 cb26a06bf7e5fcae5405c101676e576d7e2d5ec316c6b41ca725e0a882fda79f  School.java
 dbeb0f99722e331fb79ebb5171a8516056a4477834fa526484318a004f1a381d  Weekly.java
-87e9661e5717a9f4617609c0f23b8b76dd97a919b42eaef700740c51d270f593  WeekLinks.java
+eebfa0988e9709e7a25c97a4c8b593023e1545363efd1686c90fdcb4a533e832  WeekLinks.java
 HASHES
 echo "dfb7bae2f404cfe0b72b4d23944698cb716b7665171812a0a4d0f5926c0fac79  $json" | sha256sum -c -
 # Use the actual build file list. Never execute the APK signing script.
@@ -79,8 +79,8 @@ class Legacy0882 {
 PY
 read -ra sources <<< "$(sed -n 's/^javac .* -d classes //p' build-v086.sh)"
 javac -encoding UTF-8 -source 8 -target 8 -Xlint:-options -cp "$sdk" -d classes "${sources[@]}"
-javac -encoding UTF-8 -cp "classes:$sdk" -d classes ReviewSelfTest.java BookEmphasisSelfTest.java Legacy0882.java .navigation-source/app/tests/{ModulesTest,BaselineTest,PageTest,SchoolTestData,DiktatyTest}.java .navigation-source/weekly/WeeklyTest.java
-for test in ReviewSelfTest BookEmphasisSelfTest ModulesTest BaselineTest PageTest SchoolTestData DiktatyTest; do
+javac -encoding UTF-8 -cp "classes:$sdk" -d classes ReviewSelfTest.java BookEmphasisSelfTest.java Legacy0882.java .navigation-source/app/tests/{ModulesTest,BaselineTest,PageTest,SchoolTestData,DiktatyTest,VocabularyScopeTest,PlanTopicsTest}.java .navigation-source/weekly/WeeklyTest.java
+for test in ReviewSelfTest BookEmphasisSelfTest ModulesTest BaselineTest PageTest SchoolTestData DiktatyTest VocabularyScopeTest PlanTopicsTest; do
     java -ea -cp "classes:$json:$sdk" "cz.skolnipartak.prototyp.$test"
 done
 java -ea -cp "classes:$json:$sdk" cz.skolnipartak.prototyp.WeeklyTest "$work"
