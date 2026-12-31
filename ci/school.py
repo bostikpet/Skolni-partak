@@ -225,7 +225,7 @@ def integrate(main):
     edit('link("Vybrat ročník","ces",this::chooseGrade);','link("Vybrat ročník","ces",this::chooseGrade);link("Přehled učiva","ces",()->curriculumPage(""));')
     edit('link("Chytré procvičování předmětu","practice",','link("Procvičovat","practice",')
     edit('link("Statistiky znalostí a historie","results",()->sHome(id));','')
-    edit('link("Přehled znalostí","results",()->mHome(id));','')
+    edit('link("Přehled znalostí","results",()->mHome(id));','',2)
     edit('text(p.optString("title")+" • v"+p.optInt("version")+" • "+uQuestions(p,null).size()+" otázek",16);','')
     edit('text(p.optString("source"),14);','')
     # Move the existing last-result lines to the overview, not the subject menu.
