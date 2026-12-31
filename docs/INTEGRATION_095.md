@@ -15,3 +15,8 @@ Základ: ověřený `integration-094`, `ea83ceb01fe4316ddaa9227696a4f415ff8a0b05
 5. Soukromé zabalení, zachování stejného podpisu a vyšší versionCode; ověřit totožnosti a aktualizační kompatibilitu. Žádné veřejné vydání a žádné sloučení bez souhlasu.
 
 Stav: připravená data a samostatná logika, nikoli hotová aplikace. Větev je draft, #16 a #17 zůstávají otevřené.
+
+## Etapa 2 – více témat v plánu (31. 12. 2026)
+- PDF zachovává původní řádek a oddělovače vedle normalizovaného textu. Samostatné části oddělené středníkem/řádkem se řeší odděleně, cíle jsou deduplikovány. Jeden cíl přímo, více přes volbu; neznámé části zobrazí upozornění a neblokují známou kapitolu. U nejasných více kandidátů nabídka namísto tichého přesměrování. Diktáty zachovány jako zvláštní cíl. Zatím není připojen soukromý katalog AJ, takže explicitní chybějící seznam nesmí být zaměněn za obecnou kapitolu. Při ztrátě oddělovače PDF se zachovává nalezená gramatika, přesnost samotné extrakce znaků čeká na emulátor.
+- VocabularyScope + PlanTopics zařazeny do výrobního kompilátoru a zdrojové CI. Lokálně 20 + 9 samostatných JVM případů PASS; doplněny syntetické regresní testy s reálným TextbookPages, čekají na CI. Kontrolní hash WeekLinks změněn pouze za tento známý diff; původní generátor, FERS, podpis, soukromá data a verze APK beze změny.
+- Zbývá: skutečný výběr skupin AJ a filtr otázek/psaní, vazby na učivo a úvodní písemky, ověření soukromého balíku, emulátor, jediné testovací APK. Neoznačovat za hotovo.
