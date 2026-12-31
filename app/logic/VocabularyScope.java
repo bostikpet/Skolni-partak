@@ -35,6 +35,9 @@ final class VocabularyScope {
      * Caller still scopes subject, grade and edition before calling.
      */
     static Result resolve(String text,Set<String> exactGroups,Map<Integer,Set<String>> exactPages) {
+        return resolve(text,exactGroups,exactPages,false);
+    }
+    static Result resolve(String text,Set<String> exactGroups,Map<Integer,Set<String>> exactPages,boolean allowPartial) {
         String s=normalized(text);
         if(!CUE.matcher(s).find())return empty(Status.NOT_VOCABULARY);
         Set<String> target=new LinkedHashSet<>();
@@ -57,7 +60,12 @@ final class VocabularyScope {
                 for(char letter='A';letter<='D';letter++)target.add(u+letter);
             }
         }
-        if(!exactGroups.containsAll(target))return empty(Status.UNAVAILABLE);
+        boolean partial=!exactGroups.containsAll(target);
+        if(partial){
+            if(!allowPartial)return empty(Status.UNAVAILABLE);
+            target.retainAll(exactGroups);
+            if(target.isEmpty())return empty(Status.UNAVAILABLE);
+        }
         Set<String> pages=new LinkedHashSet<>();
         Matcher p=PAGE.matcher(s);
         // A mistaken "str. 6A" is a unit reference, not page 6.
@@ -67,12 +75,17 @@ final class VocabularyScope {
             if(last<first||last-first>20)return empty(Status.CHOOSE);
             for(int i=first;i<=last;i++){
                 Set<String> pg=exactPages.get(i);
-                if(pg==null||pg.isEmpty()||!exactGroups.containsAll(pg))return empty(Status.UNAVAILABLE);
+                if(pg==null||pg.isEmpty()||!exactGroups.containsAll(pg)){
+                    if(!allowPartial)return empty(Status.UNAVAILABLE);
+                    partial=true;
+                    if(pg==null)continue;
+                    pg=new LinkedHashSet<>(pg);pg.retainAll(exactGroups);
+                }
                 pages.addAll(pg);
             }
         }
         if(!target.isEmpty()&&!pages.isEmpty()&&!target.equals(pages))return empty(Status.CHOOSE);
         if(target.isEmpty())target.addAll(pages);
-        return target.isEmpty()?empty(Status.CHOOSE):result(Status.EXACT,target);
+        return target.isEmpty()?empty(partial?Status.UNAVAILABLE:Status.CHOOSE):result(partial?Status.PARTIAL:Status.EXACT,target);
     }
 }

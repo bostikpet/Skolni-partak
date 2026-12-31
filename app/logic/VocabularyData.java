@@ -64,7 +64,7 @@ final class VocabularyData {
             String key=it.next();
             try{pages.put(Integer.parseInt(key),strings(pg.optJSONArray(key)));}catch(NumberFormatException ignored){}
         }
-        VocabularyScope.Result r=VocabularyScope.resolve(text,groups,pages);
+        VocabularyScope.Result r=VocabularyScope.resolve(text,groups,pages,true);
         if(r.status==VocabularyScope.Status.EXACT)for(String id:r.groups){
             JSONObject group=group(pack,id);
             if(group==null||!group.optBoolean("exact"))return new VocabularyScope.Result(VocabularyScope.Status.PARTIAL,r.groups);

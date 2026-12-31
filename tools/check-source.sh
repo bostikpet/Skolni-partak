@@ -79,8 +79,8 @@ class Legacy0882 {
 PY
 read -ra sources <<< "$(sed -n 's/^javac .* -d classes //p' build-v086.sh)"
 javac -encoding UTF-8 -source 8 -target 8 -Xlint:-options -cp "$sdk" -d classes "${sources[@]}"
-javac -encoding UTF-8 -cp "classes:$sdk" -d classes ReviewSelfTest.java BookEmphasisSelfTest.java Legacy0882.java .navigation-source/app/tests/{ModulesTest,BaselineTest,PageTest,SchoolTestData,DiktatyTest,VocabularyScopeTest,PlanTopicsTest,VocabularyDataTest}.java .navigation-source/weekly/WeeklyTest.java
-for test in ReviewSelfTest BookEmphasisSelfTest ModulesTest BaselineTest PageTest SchoolTestData DiktatyTest VocabularyScopeTest PlanTopicsTest VocabularyDataTest; do
+javac -encoding UTF-8 -cp "classes:$sdk" -d classes ReviewSelfTest.java BookEmphasisSelfTest.java Legacy0882.java .navigation-source/app/tests/{ModulesTest,BaselineTest,PageTest,SchoolTestData,DiktatyTest,VocabularyScopeTest,PlanTopicsTest,VocabularyDataTest,AssessmentLinkTest}.java .navigation-source/weekly/WeeklyTest.java
+for test in ReviewSelfTest BookEmphasisSelfTest ModulesTest BaselineTest PageTest SchoolTestData DiktatyTest VocabularyScopeTest PlanTopicsTest VocabularyDataTest AssessmentLinkTest; do
     java -ea -cp "classes:$json:$sdk" "cz.skolnipartak.prototyp.$test"
 done
 java -ea -cp "classes:$json:$sdk" cz.skolnipartak.prototyp.WeeklyTest "$work"

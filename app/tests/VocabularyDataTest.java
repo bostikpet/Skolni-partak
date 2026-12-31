@@ -23,6 +23,8 @@ public class VocabularyDataTest {
         assert VocabularyData.resolve(pack,"Vocabulary str. 40").status==VocabularyScope.Status.PARTIAL;
         assert VocabularyData.resolve(pack,"vocab 4A").status==VocabularyScope.Status.EXACT;
         assert VocabularyData.resolve(pack,"vocab 4B").status==VocabularyScope.Status.UNAVAILABLE;
+        VocabularyScope.Result subset=VocabularyData.resolve(pack,"vocab 4A + 4B");
+        assert subset.status==VocabularyScope.Status.PARTIAL&&subset.groups.equals(Collections.singleton("4A"));
         Set<String> selected=new LinkedHashSet<>(Arrays.asList("3C","4A"));
         assert VocabularyData.pool(pack,selected).size()==3;
         assert VocabularyData.pool(pack,Collections.singleton("3C")).size()==2;
