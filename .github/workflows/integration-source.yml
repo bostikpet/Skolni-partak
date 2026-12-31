@@ -1,7 +1,7 @@
 name: Integration 0.9.1 source regression (no APK)
 on:
   push:
-    branches: [integration-091, integration-092, integration-093, integration-094]
+    branches: [integration-091, integration-092, integration-093, integration-094, integration-095]
 permissions:
   contents: read
 jobs:

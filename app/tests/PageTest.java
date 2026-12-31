@@ -48,6 +48,18 @@ final class PageTest {
     String prefix = "Předpony s-/se, z-/ze-, vz-/vze- (str. 42–43)";
     check(pack("ces", "pravopis", "Pravopis – i/y, předpony"), prefix, null);
     check(pack("ces", "prefix", "Předpony s-, z-, vz-"), prefix, "prefix");
-    System.out.println("PASS textbook pages, conflicting references, prefixes and grade");
+    // The production route collects independently resolved rows, including unknown parts.
+    JSONObject ang=pack("ang","adjectives","Stupňování přídavných jmen");
+    ang.getJSONArray("chapters").getJSONObject(0).put("keywords",new JSONArray().put("stupňování"));
+    WeekLinks mixed=new WeekLinks("ang",WeekLinks.clean("TEST vocabulary 3C; stupňování"),"TEST vocabulary 3C; stupňování",null);
+    PlanTopics.Result<JSONObject> topics=PlanTopics.collect(mixed.raw,
+        part->TextbookPages.resolve(new WeekLinks("ang",WeekLinks.clean(part),part,null),ang),c->c.optString("id"));
+    assert topics.targets.size()==1 && "adjectives".equals(topics.targets.get(0).optString("id"));
+    assert topics.unresolved.equals(Collections.singletonList("TEST vocabulary 3C"));
+    JSONObject physics=pack("fyz","hmotnost","Hmotnost","hustota","Hustota");
+    PlanTopics.Result<JSONObject> pages=PlanTopics.collect("str. 32; str. 38",
+        part->TextbookPages.resolve(new WeekLinks("fyz",WeekLinks.clean(part),part,null),physics),c->c.optString("id"));
+    assert pages.targets.size()==2;
+    System.out.println("PASS textbook pages, conflicting references, prefixes, grade and multi-topic partial links");
   }
 }

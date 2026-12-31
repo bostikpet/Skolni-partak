@@ -6,7 +6,7 @@ import runpy
 
 ROOT = Path(__file__).resolve().parents[1]
 MODULES = {
-    'logic': ('SmartReview', 'Quiz', 'TextbookPages', 'Diktaty'),
+    'logic': ('SmartReview', 'Quiz', 'TextbookPages', 'Diktaty', 'VocabularyScope', 'PlanTopics', 'VocabularyData', 'AssessmentLink'),
     'data': ('JsonValues', 'Grade', 'SchoolBackup', 'Lessons', 'Statistics', 'PlanSource'),
     'ui': ('Widgets', 'BookEmphasis', 'WeekPosition'),
 }
@@ -130,7 +130,10 @@ def activity(source):
     patch('for(String[] subject:SUBJECTS)if(!entries.has("ucivo/"+subject[0]+".json"))throw new IOException("Chybí předmět: "+subject[1]);if(mode.equals("full"))bPrefValues(bJson(bZipRead(z,"nastaveni.json",U_LIMIT)));',
           'java.util.Map<String,Object> stored=mode.equals("full")?bPrefValues(bJson(bZipRead(z,"nastaveni.json",U_LIMIT))):java.util.Collections.emptyMap();'
           'for(String[] subject:SUBJECTS)if(!entries.has("ucivo/"+subject[0]+".json")&&!Boolean.TRUE.equals(stored.get(resetFlag(subject[0]))))throw new IOException("Chybí předmět: "+subject[1]);')
-    return runpy.run_path(str(ROOT / 'ci/school.py'))['integrate'](main.replace(call, 'TextbookPages.resolve(link,uPack(link.subject))'))
+    main = runpy.run_path(str(ROOT / 'ci/school.py'))['integrate'](main.replace(call, 'TextbookPages.resolve(link,uPack(link.subject))'))
+    main = runpy.run_path(str(ROOT / 'ci/plan_topics.py'))['integrate'](main)
+    main = runpy.run_path(str(ROOT / 'ci/vocabulary.py'))['integrate'](main)
+    return runpy.run_path(str(ROOT / 'ci/assessment_links.py'))['integrate'](main)
 
 
 def assemble():
@@ -153,8 +156,8 @@ def assemble():
         raise ValueError('Unexpected compiler invocation')
     suffix = suffix.replace(anchor, anchor.rstrip() + ' ' + ' '.join(files) + '\n')
     Path('baseline-0882.sh').write_text(original)
-    prefix = prefix.replace('android:versionName="0.8.8.2"', 'android:versionName="0.9.4"')
-    suffix = suffix.replace('102000 + GITHUB_RUN_NUMBER', '109300 + GITHUB_RUN_NUMBER')
+    prefix = prefix.replace('android:versionName="0.8.8.2"', 'android:versionName="0.9.5"')
+    suffix = suffix.replace('102000 + GITHUB_RUN_NUMBER', '109400 + GITHUB_RUN_NUMBER')
     path.write_text(prefix + "cat > MainActivity.java <<'JAVA'\n" + main + 'JAVA\n' + suffix)
 
 

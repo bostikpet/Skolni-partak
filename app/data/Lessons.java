@@ -108,6 +108,7 @@ final class Lessons {
         previous=end;
       }
     }
+    VocabularyData.validate(p);
     return p;
   }
 
