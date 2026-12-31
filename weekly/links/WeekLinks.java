@@ -9,9 +9,10 @@ import java.util.*;
 import org.json.*;
 
 final class WeekLinks {
-    final String subject, text;
+    final String subject, text, raw;
     final RectF box;
-    WeekLinks(String id,String row,RectF rect){subject=id;text=row;box=rect;}
+    WeekLinks(String id,String row,RectF rect){this(id,row,row,rect);}
+    WeekLinks(String id,String row,String original,RectF rect){subject=id;text=row;raw=original;box=rect;}
     static String clean(String s){
         return " "+java.text.Normalizer.normalize(s.toLowerCase(Locale.ROOT),java.text.Normalizer.Form.NFD)
             .replaceAll("\\p{M}+","").replaceAll("[^a-z0-9]+"," ").trim()+" ";
@@ -57,7 +58,7 @@ final class WeekLinks {
                     String row=clean(line.toString());
                     if(!lesson(row))continue;
                     float sx=image.getWidth()/(float)w,sy=image.getHeight()/(float)h;
-                    result.add(new WeekLinks(pair[1],row,new RectF(w*.201f*sx,(y-5.8f)*sy,w*.278f*sx,(y+5.8f)*sy)));
+                    result.add(new WeekLinks(pair[1],row,line.toString(),new RectF(w*.201f*sx,(y-5.8f)*sy,w*.278f*sx,(y+5.8f)*sy)));
                 }
             }
             Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);paint.setColor(0x44da732f);
