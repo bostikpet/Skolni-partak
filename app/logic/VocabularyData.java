@@ -110,9 +110,24 @@ final class VocabularyData {
     static boolean typed(JSONObject q){return q!=null&&q.optBoolean("vocabTyped");}
     static boolean accepts(JSONObject q,String input){
         String value=normalize(input);
-        if(value.isEmpty())return false;
+        if(value.isEmpty()||q==null)return false;
+        // The canonical displayed answer must always be accepted, even
+        // when an older content pack omitted it from its variant list.
+        JSONArray options=q.optJSONArray("options");
+        int correct=q.optInt("correct",-1);
+        if(options!=null&&correct>=0&&correct<options.length()
+            &&value.equals(normalize(options.optString(correct))))return true;
         for(String variant:strings(q.optJSONArray("vocabAnswers")))if(value.equals(normalize(variant)))return true;
         return false;
     }
-    static String normalize(String s){return s==null?"":s.trim().toLowerCase(Locale.ROOT).replace("’","'").replaceAll("\\s+"," ");}
+    static int typedIndex(JSONObject q,String input){
+        int correct=q.optInt("correct",-1);
+        return accepts(q,input)?correct:(correct==0?1:0);
+    }
+    static String normalize(String s){
+        if(s==null)return "";
+        return java.text.Normalizer.normalize(s,java.text.Normalizer.Form.NFKC)
+            .toLowerCase(Locale.ROOT).replace("’","'").replaceAll("\\p{Cf}+","")
+            .replaceAll("[\\p{Z}\\s]+"," ").trim();
+    }
 }

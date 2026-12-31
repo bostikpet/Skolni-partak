@@ -94,6 +94,7 @@ def integrate(main):
     edit('private void uAnswer(int ix){if(!sAwaiting)return;',
          'private void uAnswer(int ix){uAnswerValue(ix,null);}\n    private void uAnswerValue(int ix,String typed){if(!sAwaiting)return;')
     edit('boolean ok=ix==correct;String id=q.optString("id");sRecord(q,ix,ok);',
-         'boolean ok=typed==null?ix==correct:VocabularyData.accepts(q,typed);String id=q.optString("id");sRecord(q,ix,ok);\n        if(typed!=null)try{sSession.getJSONObject(sSession.length()-1).put("typed",typed);}catch(Exception e){sSessionValid=false;}')
+         'if(typed!=null)ix=VocabularyData.typedIndex(q,typed);boolean ok=ix==correct;String id=q.optString("id");sRecord(q,typed==null?ix:-1,ok);\n        if(typed!=null)try{sSession.getJSONObject(sSession.length()-1).put("typed",typed);}catch(Exception e){sSessionValid=false;}')
     edit('q.getJSONArray("options").optString(e.getInt("selected"))','e.optString("typed",q.getJSONArray("options").optString(e.getInt("selected")))')
+    edit('opts.optString(ix)+"\\nSprávně: "','(typed==null?opts.optString(ix):typed)+"\\nSprávně: "')
     return main

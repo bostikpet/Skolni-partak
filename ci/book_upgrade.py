@@ -88,11 +88,26 @@ if os.getenv("PREVIOUS_APK"):
         assert ui.tap_node(lambda n:n.get('class')=='android.widget.EditText')
         ui.adb('shell','input','text','testword')
         ui.adb('shell','input','keyevent','4')
+        assert any(n.get('class')=='android.widget.EditText' and n.get('text')=='testword' for n in ui.nodes()), 'Input text differs'
         ui.tap('Zkontrolovat')
         ui.expect('Správně!')
         ui.tap('Zobrazit výsledek')
         ui.expect('Výsledek: 1 / 1')
-        print('PASS vocabulary group, incomplete list label and typed answer')
+        ui.restart()
+        ui.tap('Vybrat předmět →')
+        ui.tap('Anglický jazyk',partial=True)
+        ui.tap('Slovíčka podle učebnice')
+        ui.tap('4A')
+        ui.tap('Procvičovat')
+        assert ui.tap_node(lambda n:n.get('class')=='android.widget.EditText')
+        ui.adb('shell','input','text','testwrod')
+        ui.adb('shell','input','keyevent','4')
+        assert any(n.get('class')=='android.widget.EditText' and n.get('text')=='testwrod' for n in ui.nodes()), 'Input text differs'
+        ui.tap('Zkontrolovat')
+        ui.expect('Správná odpověď: testword')
+        ui.tap('Zobrazit výsledek')
+        ui.expect('Výsledek: 0 / 1','Tvoje odpověď: testwrod')
+        print('PASS vocabulary group, incomplete list label, correct and incorrect typed answers')
     assert 'Success' in ui.adb('uninstall',ui.pkg)
     ui.version=os.environ['PREVIOUS_VERSION']
     os.environ['TEST_APK']=os.environ['PREVIOUS_APK']
@@ -382,3 +397,4 @@ ui.tap('Potvrdit nahrazení všech dat')
 ui.expect('Obnova úspěšná.')
 assert years('restored.zip')==saved
 print('PASS grade isolation, restart, profile privacy, shared export, full restore')
+

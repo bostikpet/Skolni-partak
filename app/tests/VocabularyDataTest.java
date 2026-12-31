@@ -32,6 +32,12 @@ public class VocabularyDataTest {
         JSONObject typed=q("test-a","cs",true);
         assert VocabularyData.accepts(typed," A   test ");
         assert !VocabularyData.accepts(typed,"a tes");
+        typed.put("options",new JSONArray().put("a test").put("other")).put("correct",0);
+        typed.put("vocabAnswers",new JSONArray().put("another test"));
+        assert VocabularyData.typedIndex(typed,"A\u00a0test\u200b")==0;
+        assert VocabularyData.typedIndex(typed,"another test")==0;
+        assert VocabularyData.typedIndex(typed,"a tset")==1;
+        assert VocabularyData.typedIndex(typed,"other")==1;
         groups.getJSONObject("3C").getJSONArray("members").put("not-in-bank");
         try{VocabularyData.validate(pack);throw new AssertionError("dangling membership");}catch(JSONException expected){}
         System.out.println("PASS textbook vocabulary pool, shared IDs, partial page, spelling and validation");
