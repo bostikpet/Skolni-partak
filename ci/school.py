@@ -225,7 +225,7 @@ def integrate(main):
     edit('link("Vybrat ročník","ces",this::chooseGrade);','link("Vybrat ročník","ces",this::chooseGrade);link("Přehled učiva","ces",()->curriculumPage(""));')
     edit('link("Chytré procvičování předmětu","practice",','link("Procvičovat","practice",')
     edit('link("Statistiky znalostí a historie","results",()->sHome(id));','')
-    edit('link("Přehled znalostí","results",()->mHome(id));','',2)
+    edit('link("Přehled znalostí","results",()->mHome(id));','')
     edit('text(p.optString("title")+" • v"+p.optInt("version")+" • "+uQuestions(p,null).size()+" otázek",16);','')
     edit('text(p.optString("source"),14);','')
     # Move the existing last-result lines to the overview, not the subject menu.
@@ -245,4 +245,5 @@ def integrate(main):
     target='button("Zpět na předmět",()->subjectHome(id,uTitle(id),""));'
     if stats.count(target)!=1: raise ValueError('Statistics return route changed')
     main=main[:start]+stats.replace(target,'button("Zpět na přehled",this::navigateBack);')+main[end:]
-    return main
+    import runpy
+    return runpy.run_path(str(Path(__file__).with_name("diktaty.py")))["integrate"](main)

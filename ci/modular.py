@@ -6,7 +6,7 @@ import runpy
 
 ROOT = Path(__file__).resolve().parents[1]
 MODULES = {
-    'logic': ('SmartReview', 'Quiz', 'TextbookPages'),
+    'logic': ('SmartReview', 'Quiz', 'TextbookPages', 'Diktaty'),
     'data': ('JsonValues', 'Grade', 'SchoolBackup', 'Lessons', 'Statistics', 'PlanSource'),
     'ui': ('Widgets', 'BookEmphasis', 'WeekPosition'),
 }
@@ -153,8 +153,8 @@ def assemble():
         raise ValueError('Unexpected compiler invocation')
     suffix = suffix.replace(anchor, anchor.rstrip() + ' ' + ' '.join(files) + '\n')
     Path('baseline-0882.sh').write_text(original)
-    prefix = prefix.replace('android:versionName="0.8.8.2"', 'android:versionName="0.9.3"')
-    suffix = suffix.replace('102000 + GITHUB_RUN_NUMBER', '109200 + GITHUB_RUN_NUMBER')
+    prefix = prefix.replace('android:versionName="0.8.8.2"', 'android:versionName="0.9.4"')
+    suffix = suffix.replace('102000 + GITHUB_RUN_NUMBER', '109300 + GITHUB_RUN_NUMBER')
     path.write_text(prefix + "cat > MainActivity.java <<'JAVA'\n" + main + 'JAVA\n' + suffix)
 
 
