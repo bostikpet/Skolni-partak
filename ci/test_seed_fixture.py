@@ -25,6 +25,15 @@ for subject in SUBJECTS - {"pri"}:
     files["ucivo/" + subject + ".json"] = raw(
         dict(schema=2, grade=6, subject=subject, title="Test", version=1,
              source="Syntetická zkouška instalace", chapters=[chapter]))
+# Add only fabricated practice questions to exercise the selection and fixed labels.
+ces=json.loads(files["ucivo/ces.json"])
+def spelling(group,count):
+    return [dict(id="fixture-"+group+"-"+str(i),question="Cvičení "+group+" "+str(i),
+        options=["ý","i","y","í"],correct=0,difficulty=1,keywords=["diktaty-"+group],
+        explanation="Syntetická kontrola.") for i in range(count)]
+ces["chapters"].append(dict(id="ces-diktaty",title="Diktáty",keywords=["diktáty"],
+    lesson=["Test výběru."],questions=spelling("b",21)+spelling("l",2)))
+files["ucivo/ces.json"]=raw(ces)
 book = raw(dict(schema=1, grade=6, subject="mat", chapterId="seed", contentVersion=1,
                 title="Zkušební kapitola", media=[],
                 blocks=[dict(id="uvod", type="paragraph", text="Pouze test instalace.")]))
