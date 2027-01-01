@@ -1,0 +1,32 @@
+name: Design 0.9.6 source regression (no APK)
+on:
+  push:
+    branches: [design-096]
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Fetch fixed test inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/887089835" > book.zip
+          curl -fsSL --retry 2 https://repo.maven.apache.org/maven2/com/vaadin/external/google/android-json/0.0.20131108.vaadin1/android-json-0.0.20131108.vaadin1.jar -o json.jar
+          sha256sum -c <<'HASHES'
+          b9d1c78c8d8dacd1dc524e60c60325e88f3d5f2507e560b3db3e272315036b4e  book.zip
+          dfb7bae2f404cfe0b72b4d23944698cb716b7665171812a0a4d0f5926c0fac79  json.jar
+          HASHES
+      - name: Test private curriculum packaging without private data
+        run: python3 ci/test_bundled_curriculum.py -v
+      - name: Compile and run application regressions
+        run: bash tools/check-source.sh "$RUNNER_TEMP/book.zip" "$ANDROID_HOME/platforms/android-35/android.jar" "$RUNNER_TEMP/json.jar"

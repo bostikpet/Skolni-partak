@@ -12,14 +12,14 @@ import android_picker as ui
 if os.getenv("PREVIOUS_APK"):
     # This emulator was checked empty above. Never uninstall on a populated device.
     candidate=ui.version
-    assert candidate in ('0.9.1','0.9.2','0.9.3','0.9.4','0.9.5') and not os.getenv('TEST_APK')
+    assert candidate in ('0.9.1','0.9.2','0.9.3','0.9.4','0.9.5','0.9.6') and not os.getenv('TEST_APK')
     ui.adb('install','Skolni-partak.apk')
     try:
         ui.launch()
     except AssertionError:
         print(ui.adb('logcat','-d','-s','AndroidRuntime:E'),flush=True)
         raise
-    if candidate in ('0.9.3','0.9.4','0.9.5'):
+    if candidate in ('0.9.3','0.9.4','0.9.5','0.9.6'):
         ui.tap('Nastavení')
         ui.tap('Přehled učiva')
         ui.tap('Přírodopis',partial=True)
@@ -47,7 +47,7 @@ if os.getenv("PREVIOUS_APK"):
                     assert json.loads(installed.read(name))==json.loads(expected.read(name)),name
             assert 'mat/seed' in json.loads(installed.read('books/catalog.json'))
         print('PASS fresh install automatically loaded all catalog subjects and textbook')
-    if candidate in ('0.9.4','0.9.5'):
+    if candidate in ('0.9.4','0.9.5','0.9.6'):
         ui.restart()
         ui.tap('Vybrat předmět →')
         ui.tap('Český jazyk',partial=True)
@@ -76,7 +76,7 @@ if os.getenv("PREVIOUS_APK"):
             ui.tap('Zobrazit výsledek' if i==1 else 'Další otázka →')
         ui.expect('Výsledek: 2 / 2')
         print('PASS targeted spelling sessions, 20-question cap, stable answer order, score')
-    if candidate=='0.9.5':
+    if candidate in ('0.9.5','0.9.6'):
         ui.restart()
         ui.tap('Vybrat předmět →')
         ui.tap('Anglický jazyk',partial=True)
@@ -319,7 +319,7 @@ for attempt in range(2):
     ui.tap('Potvrdit import učiva')
     ui.expect('Obnova úspěšná.')
     ui.restart()
-    ui.expect('7. třída','Test','Nadcházející týdenní plán')
+    ui.expect('7. ročník' if candidate=='0.9.6' else '7. třída','Test','Nadcházející týdenní plán')
     ui.tap('Vybrat předmět →')
     ui.expect('Chemie','Matematika')
     if candidate in ('0.9.3','0.9.4'):
@@ -390,7 +390,7 @@ ui.restart()
 ui.tap('Nastavení')
 ui.tap('Vybrat ročník')
 ui.tap('6. třída')
-ui.expect('6. třída','Test')
+ui.expect('6. ročník' if candidate=='0.9.6' else '6. třída','Test')
 ui.send_file('both.zip')
 ui.backups()
 ui.tap('Obnovit úplnou zálohu')
