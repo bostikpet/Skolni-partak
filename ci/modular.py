@@ -133,13 +133,15 @@ def activity(source):
     main = runpy.run_path(str(ROOT / 'ci/school.py'))['integrate'](main.replace(call, 'TextbookPages.resolve(link,uPack(link.subject))'))
     main = runpy.run_path(str(ROOT / 'ci/plan_topics.py'))['integrate'](main)
     main = runpy.run_path(str(ROOT / 'ci/vocabulary.py'))['integrate'](main)
-    return runpy.run_path(str(ROOT / 'ci/assessment_links.py'))['integrate'](main)
+    main = runpy.run_path(str(ROOT / 'ci/assessment_links.py'))['integrate'](main)
+    return runpy.run_path(str(ROOT / 'ci/design.py'))['integrate'](main)
 
 
 def assemble():
     runpy.run_path(str(ROOT / 'media/photos.py'))['bundle'](Path('atlas-assets'))
     # The private, optional pack never belongs in the repository or public CI.
     runpy.run_path(str(ROOT / 'ci/bundled_curriculum.py'))['stage'](Path('atlas-assets'))
+    runpy.run_path(str(ROOT / 'ci/design.py'))['stage'](Path('atlas-assets'))
     path = Path('build-v086.sh')
     original = path.read_text()
     prefix, rest = original.split("cat > MainActivity.java <<'JAVA'\n")
@@ -156,8 +158,12 @@ def assemble():
         raise ValueError('Unexpected compiler invocation')
     suffix = suffix.replace(anchor, anchor.rstrip() + ' ' + ' '.join(files) + '\n')
     Path('baseline-0882.sh').write_text(original)
-    prefix = prefix.replace('android:versionName="0.8.8.2"', 'android:versionName="0.9.5"')
-    suffix = suffix.replace('102000 + GITHUB_RUN_NUMBER', '109400 + GITHUB_RUN_NUMBER')
+    prefix = prefix.replace('android:versionName="0.8.8.2"', 'android:versionName="0.9.6"')
+    suffix = suffix.replace('102000 + GITHUB_RUN_NUMBER', '109500 + GITHUB_RUN_NUMBER')
+    prefix = prefix.replace('android:label="Školní parťák"', 'android:label="Školní parťák" android:icon="@mipmap/partak_icon"')
+    anchor = '"$BT/aapt2" link -I "$JAR" --manifest AndroidManifest.xml -A atlas-assets -o base.apk'
+    assert suffix.count(anchor) == 1
+    suffix = suffix.replace(anchor, '"$BT/aapt2" compile --dir design-res -o design-res.zip\n' + anchor + ' design-res.zip')
     path.write_text(prefix + "cat > MainActivity.java <<'JAVA'\n" + main + 'JAVA\n' + suffix)
 
 

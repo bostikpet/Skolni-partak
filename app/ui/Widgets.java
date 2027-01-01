@@ -9,13 +9,26 @@ final class Widgets {
     this.context = context;
   }
 
-  static final int PAPER = 0xfffff7ed,
-      INK = 0xff162740,
-      RUST = 0xff993e16,
-      LINE = 0xffdfcebb,
-      PEACH = 0xffffe5ce,
-      BLUE = 0xffe6ecf1,
-      SAND = 0xfffaebd9;
+  static final int PAPER = 0xfffaf3e6,
+      INK = 0xff142b24,
+      RUST = 0xff103f27, // primary action, historical name retained
+      LINE = 0xffded8cb,
+      PEACH = 0xffebdfca,
+      BLUE = 0xffdbe8e4,
+      SAND = 0xffe6edcf,
+      CARD = 0xfffffbf4;
+
+  private final java.util.Map<String,android.graphics.Bitmap> pictures =
+      new java.util.HashMap<>();
+  android.graphics.Bitmap art(String id) {
+    if (id == null || !id.matches("school|ces|mat|ang|dej|fyz|pri|zem|inf|vo")) return null;
+    if (pictures.containsKey(id)) return pictures.get(id);
+    try (java.io.InputStream in = context.getAssets().open("design/" + id + ".webp")) {
+      android.graphics.Bitmap image = android.graphics.BitmapFactory.decodeStream(in);
+      if (image != null) pictures.put(id, image);
+      return image;
+    } catch (java.io.IOException missing) { return null; }
+  }
 
   int dp(int n) {
     return Math.round(n * context.getResources().getDisplayMetrics().density);
@@ -36,7 +49,7 @@ final class Widgets {
     t.setTextColor(color);
     t.setTextSize(size);
     t.setTypeface(
-        android.graphics.Typeface.create(heading ? "serif" : "sans-serif-medium", heading ? 1 : 0));
+        android.graphics.Typeface.create(heading ? "sans-serif" : "sans-serif", heading ? 1 : 0));
     t.setGravity(android.view.Gravity.CENTER_VERTICAL);
     return t;
   }
