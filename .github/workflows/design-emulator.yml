@@ -1,7 +1,7 @@
 name: Integration 0.9.6 emulator and encrypted synthetic-input transfer
 on:
   push:
-    branches: [design-096]
+    branches: [design-096, video-097]
 permissions:
   contents: read
 concurrency:
@@ -118,7 +118,11 @@ jobs:
           disable-animations: true
           disable-linux-hw-accel: auto
           emulator-boot-timeout: 1200
-          script: python3 -u .navigation-source/ci/book_upgrade.py
+          script: |
+            python3 -u .navigation-source/ci/book_upgrade.py
+            if [ "$GITHUB_REF_NAME" = "video-097" ]; then
+              python3 -u .navigation-source/ci/video_emulator.py
+            fi
       - name: Verify tested bytes
         run: |
           set -euo pipefail
@@ -168,3 +172,4 @@ jobs:
           path: ${{ runner.temp }}/encrypted/partak-096-tested.cms
           retention-days: 1
           if-no-files-found: error
+

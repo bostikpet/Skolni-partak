@@ -15,7 +15,7 @@ def integrate(main):
     edit("    private Grade packageGrade(", (ROOT / "app/ui/Video.inc").read_text() + "    private Grade packageGrade(")
     edit('if("skolni-partak-book".equals(format))action=()->bookImportUri(uri);',
          'if(VideoPack.FORMAT.equals(format))action=()->importVideo(uri);\n                        else if("skolni-partak-book".equals(format))action=()->bookImportUri(uri);')
-    edit('button("Importovat učivo nebo učebnici"', 'button("Importovat učivo, učebnici nebo video"')
+    edit("Učivo, otázky a učebnice. Typ souboru poznám automaticky.", "Učivo, otázky, učebnice a videa. Typ souboru poznám automaticky.")
     edit('if(bookOpen(id,c))return;base("chapter:"+id+":"+c.optString("id"));',
          'if(bookOpen(id,c))return;base("chapter:"+id+":"+c.optString("id"));videoLinks(panel,id,c.optString("id"));')
     edit('root.addView(header,new LinearLayout.LayoutParams(-1,-2));',
