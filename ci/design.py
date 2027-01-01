@@ -52,10 +52,11 @@ def integrate(main):
     main=main[:start]+'''        designProfile();
         android.content.res.Configuration cfg=getResources().getConfiguration();
         int columns=cfg.screenWidthDp>=360&&cfg.fontScale<=1.15f?3:cfg.screenWidthDp>=300&&cfg.fontScale<=1.35f?2:1;
+        columns=Math.min(columns,Math.max(1,grade().order.length));
         int tileHeight=Math.min(142,Math.max(90,(cfg.screenWidthDp-44)/columns));
         LinearLayout band=null;
         for(int i=0;i<grade().order.length;i++){
-            if(i%columns==0){band=row();band.setGravity(android.view.Gravity.TOP);block(panel,band);}
+            if(i%columns==0){band=row();band.setBaselineAligned(false);band.setGravity(android.view.Gravity.TOP);band.setMinimumHeight(dp(tileHeight+52));block(panel,band);}
             String[] sub=grade().subjects[grade().order[i]];
             String id=sub[0];
             LinearLayout tile=row();tile.setOrientation(1);tile.setGravity(android.view.Gravity.CENTER);
@@ -66,11 +67,11 @@ def integrate(main):
             TextView t=type(sub[1],15,true,INK);t.setGravity(android.view.Gravity.CENTER);
             t.setPadding(dp(4),dp(6),dp(4),dp(8));t.setMinHeight(dp(52));tile.addView(t,new LinearLayout.LayoutParams(-1,-2));
             clickable(tile,()->subjectHome(id,sub[1],sub[2]));
-            LinearLayout.LayoutParams lp=fill();lp.height=-1;if(i%columns!=0)lp.leftMargin=dp(6);
+            LinearLayout.LayoutParams lp=fill();if(i%columns!=0)lp.leftMargin=dp(6);
             band.addView(tile,lp);
             if(i==grade().order.length-1)for(int j=i%columns+1;j<columns;j++){
                 android.view.View space=new android.view.View(this);
-                LinearLayout.LayoutParams gap=fill();gap.leftMargin=dp(6);band.addView(space,gap);
+                LinearLayout.LayoutParams gap=fill();gap.height=1;gap.leftMargin=dp(6);band.addView(space,gap);
             }
         }'''+main[end:]
     edit('            chapters(id,p.optJSONArray("chapters"));','''            designBanner(id,116);

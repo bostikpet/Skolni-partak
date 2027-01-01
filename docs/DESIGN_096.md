@@ -26,3 +26,10 @@ algoritmy, počty otázek ani skutečné učivo. Žádné zveřejnění APK.
 - Zbývá kompilace, Android 14 s umělými daty, vizuální kontrola,
   soukromé zabalení totožného opraveného učiva R1 a podpis stejným interním
   certifikátem. Bez úspěšného ověření nenabízet instalační APK.
+
+- První zdrojová regrese PASS (53061252873); emulátor 53061252857
+  prošel importem, migrací, statistikami, zálohou a resetem, ale neprošel
+  zobrazením dvou předmětů testovacího 7. ročníku. Opraveno měření řádku
+  karet: počet sloupců omezen počtem předmětů, výška podle obsahu,
+  neutrální výplň neúplného řádku a vypnuté zarovnávání účaří.
+  Ověření opravy čeká na opakovanou regresi.
