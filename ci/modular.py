@@ -7,7 +7,7 @@ import runpy
 ROOT = Path(__file__).resolve().parents[1]
 MODULES = {
     'logic': ('SmartReview', 'Quiz', 'TextbookPages', 'Diktaty', 'VocabularyScope', 'PlanTopics', 'VocabularyData', 'AssessmentLink'),
-    'data': ('JsonValues', 'Grade', 'SchoolBackup', 'Lessons', 'Statistics', 'PlanSource'),
+    'data': ('JsonValues', 'Grade', 'SchoolBackup', 'VideoPack', 'Lessons', 'Statistics', 'PlanSource'),
     'ui': ('Widgets', 'BookEmphasis', 'WeekPosition'),
 }
 
@@ -134,7 +134,8 @@ def activity(source):
     main = runpy.run_path(str(ROOT / 'ci/plan_topics.py'))['integrate'](main)
     main = runpy.run_path(str(ROOT / 'ci/vocabulary.py'))['integrate'](main)
     main = runpy.run_path(str(ROOT / 'ci/assessment_links.py'))['integrate'](main)
-    return runpy.run_path(str(ROOT / 'ci/design.py'))['integrate'](main)
+    main = runpy.run_path(str(ROOT / 'ci/design.py'))['integrate'](main)
+    return runpy.run_path(str(ROOT / 'ci/video.py'))['integrate'](main)
 
 
 def assemble():
@@ -169,3 +170,4 @@ def assemble():
 
 if __name__ == '__main__':
     assemble()
+

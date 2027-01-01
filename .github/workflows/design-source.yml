@@ -1,7 +1,7 @@
 name: Design 0.9.6 source regression (no APK)
 on:
   push:
-    branches: [design-096]
+    branches: [design-096, video-097]
 permissions:
   contents: read
 jobs:
@@ -30,3 +30,4 @@ jobs:
         run: python3 ci/test_bundled_curriculum.py -v
       - name: Compile and run application regressions
         run: bash tools/check-source.sh "$RUNNER_TEMP/book.zip" "$ANDROID_HOME/platforms/android-35/android.jar" "$RUNNER_TEMP/json.jar"
+

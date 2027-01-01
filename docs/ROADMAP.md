@@ -50,6 +50,12 @@ Každému požadavku ponech stálé ID. U rozpracované položky uveď větev. P
 
 **Ověření.** Stará i nová záloha, neplatný soubor, zrušení obnovy a zachování ostatních dat.
 
+### APP-007 • Import a offline přehrávání výukových videí
+
+**Stav 1. 1. 2027 — implementační kandidát, neověřeno.** [Úkol #22](https://github.com/bostikpet/Skolni-partak/issues/22), pracovní větev `video-097` z ověřovaného redesignu 0.9.6. Jednotná Správa obsahu, samostatný ZIP `skolni-partak-video` mimo APK, nativní přehrání u existující kapitoly, scope ročníku/předmětu/kapitoly, kontrola otisků a verzí, plná záloha s videi (sdílené učivo bez videí). Standard výroby #21. Větev bez vydání a bez osobních dat.
+
+**Ověření.** Zdrojový test, validní a chybné importy, opakování, izolace ročníků a zachování dat, staré a nové zálohy, emulátorové přehrávání v obou čtečkách, návrat, pozadí a otočení; interní podepsaný kandidát až po migraci a ověření verze. Pilotní soubor soukromě po kontrole skutečné kapitoly a komentáře.
+
 ## Stabilizace před 1.0
 
 1. Na zařízení se soukromou ověřenou zálohou zkontrolovat denní synchronizaci v reálném školním týdnu a návraty z PDF. Zaznamenat verzi Androidu, orientaci, přiblížení, očekávání a skutečnost bez osobních údajů.
