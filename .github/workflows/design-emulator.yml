@@ -118,11 +118,7 @@ jobs:
           disable-animations: true
           disable-linux-hw-accel: auto
           emulator-boot-timeout: 1200
-          script: |
-            python3 -u .navigation-source/ci/book_upgrade.py
-            if [ "$GITHUB_REF_NAME" = "video-097" ]; then
-              python3 -u .navigation-source/ci/video_emulator.py
-            fi
+          script: python3 -u .navigation-source/ci/book_upgrade.py && { [ "$GITHUB_REF_NAME" != "video-097" ] || python3 -u .navigation-source/ci/video_emulator.py; }
       - name: Verify tested bytes
         run: |
           set -euo pipefail
