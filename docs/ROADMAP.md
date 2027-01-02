@@ -52,7 +52,7 @@ Každému požadavku ponech stálé ID. U rozpracované položky uveď větev. P
 
 ### APP-007 • Import a offline přehrávání výukových videí
 
-**Stav 1. 1. 2027 — implementační kandidát, neověřeno.** [Úkol #22](https://github.com/bostikpet/Skolni-partak/issues/22), pracovní větev `video-097` z ověřovaného redesignu 0.9.6. Jednotná Správa obsahu, samostatný ZIP `skolni-partak-video` mimo APK, nativní přehrání u existující kapitoly, scope ročníku/předmětu/kapitoly, kontrola otisků a verzí, plná záloha s videi (sdílené učivo bez videí). Standard výroby #21. Větev bez vydání a bez osobních dat.
+**Stav 2. 1. 2027 — implementační kandidát, čeká na ověření emulátorem.** [Úkol #22](https://github.com/bostikpet/Skolni-partak/issues/22), pracovní větev `video-097` z ověřovaného redesignu 0.9.6. Jednotná Správa obsahu, samostatný ZIP `skolni-partak-video` mimo APK, nativní přehrání po klepnutí na náhled z MP4 na začátku posuvného učiva (více videí vodorovně, bez videa nic), scope ročníku/předmětu/kapitoly, kontrola otisků a verzí, plná záloha s videi (sdílené učivo bez videí). Standard výroby #21. Větev bez vydání a bez osobních dat.
 
 **Ověření.** Zdrojový test, validní a chybné importy, opakování, izolace ročníků a zachování dat, staré a nové zálohy, emulátorové přehrávání v obou čtečkách, návrat, pozadí a otočení; interní podepsaný kandidát až po migraci a ověření verze. Pilotní soubor soukromě po kontrole skutečné kapitoly a komentáře.
 

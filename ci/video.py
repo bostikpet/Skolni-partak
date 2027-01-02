@@ -18,8 +18,11 @@ def integrate(main):
     edit("Učivo, otázky a učebnice. Typ souboru poznám automaticky.", "Učivo, otázky, učebnice a videa. Typ souboru poznám automaticky.")
     edit('if(bookOpen(id,c))return;base("chapter:"+id+":"+c.optString("id"));',
          'if(bookOpen(id,c))return;base("chapter:"+id+":"+c.optString("id"));videoLinks(panel,id,c.optString("id"));')
-    edit('root.addView(header,new LinearLayout.LayoutParams(-1,-2));',
-         'videoLinks(header,subject,cid);root.addView(header,new LinearLayout.LayoutParams(-1,-2));')
+    edit('scroll.addView(body,new android.widget.ScrollView.LayoutParams(-1,-2));',
+         'videoLinks(body,subject,cid);scroll.addView(body,new android.widget.ScrollView.LayoutParams(-1,-2));')
+    # The first saved text anchor at zero must also show the optional poster above it.
+    edit('scroll.scrollTo(0,v.getTop()+Math.round(v.getHeight()*fraction));',
+         'scroll.scrollTo(0,i==0&&fraction==0?0:v.getTop()+Math.round(v.getHeight()*fraction));')
     edit('@Override protected void onPause(){', '@Override protected void onPause(){closeVideo();')
     # Only full backups include optional videos; use the existing journal and byte budget.
     edit('bookBackupAdd(z,entries,total);if(mode==B_FULL)bAdd',

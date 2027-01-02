@@ -75,25 +75,48 @@ def open_chapter(subject,title):
     ui.restart();ui.tap("Vybrat předmět →");ui.tap(subject,partial=True);ui.tap(title)
     if "Učivo" in ui.texts(ui.nodes()):ui.tap("Učivo")
 def play(title):
+    # The card itself starts playback, not a second play confirmation.
     ui.expect(title,"Přehrát / pozastavit","Zavřít video")
-    ui.tap("Přehrát / pozastavit",scroll=False)
     time.sleep(2)
     ui.expect("Zavřít video")
-    # Native VideoView is attached and error dialog did not replace it.
     assert "Video nelze přehrát" not in "\n".join(ui.texts(ui.nodes()))
     ui.tap("Zavřít video",scroll=False)
+def start_of(key):
+    ui.tap("Obsah",partial=True)
+    ui.tap("Začátek "+key)
+    ui.expect("Začátek "+key)
+def cards():
+    return [n for n in ui.nodes() if n.get("content-desc","").startswith("Přehrát video: ")]
+def swipe_strip():
+    import re
+    ns=ui.nodes()
+    strip=next(n for n in ns if n.get("class")=="android.widget.HorizontalScrollView")
+    a,b,c,d=map(int,re.findall(r"\d+",strip.get("bounds","")))
+    ui.adb("shell","input","swipe",str(c-15),str((b+d)//2),str(a+15),str((b+d)//2),"450")
+    time.sleep(.5)
 
 open_chapter("Chemie","Pokus a")
-ui.tap("Obsah",partial=True);ui.tap("Střed a");ui.expect("Střed a")
-ui.tap("Výuková videa (2)",partial=True);ui.tap("Zkušební video A")
-play("Zkušební video A");ui.expect("Střed a")
-ui.tap("Výuková videa (2)",partial=True);ui.tap("Zkušební video B")
+start_of("a")
+ui.snap("video-posters")
+assert any("Zkušební video A" in n.get("content-desc","") for n in cards())
+ui.tap("Přehrát video: Zkušební video A",scroll=False)
+play("Zkušební video A")
+ui.expect("Začátek a")
+swipe_strip()
+ui.tap("Přehrát video: Zkušební video B",scroll=False)
 ui.expect("Zavřít video")
 ui.adb("shell","input","keyevent","4")
-ui.expect("Střed a")
-print("PASS native MP4 overlay, two video choices and unchanged reader position")
+# Native controls may consume the first Back; the next closes the dialog.
+if "Zavřít video" in ui.texts(ui.nodes()):ui.adb("shell","input","keyevent","4")
+ui.expect("Začátek a")
+ui.tap("Obsah",partial=True);ui.tap("Střed a");ui.expect("Střed a")
+assert not cards(), "Video cards should scroll away with the lesson"
+open_chapter("Chemie","Pokus b")
+start_of("b")
+assert not cards(),"Chapter without video must contain no video card"
+print("PASS MP4 overlay, scrolling posters, no empty panel and reader position")
 open_chapter("Matematika",math["title"])
-ui.tap("Zkušební video M",partial=True)
+ui.tap("Přehrát video: Zkušební video M",scroll=False)
 play("Zkušební video M")
 print("PASS video in non-structured lesson")
 ui.export_zip("Exportovat pouze učivo","skolni-partak-ucivo-","video-shared.zip")
@@ -117,10 +140,11 @@ for name in ("restored.zip","video-full.zip"):
     ui.send_file(name);ui.backups();ui.tap("Obnovit úplnou zálohu")
     ui.select_file(name);ui.tap("Potvrdit nahrazení všech dat");ui.expect("Obnova úspěšná.")
     open_chapter("Chemie","Pokus a")
-    visible="\n".join(ui.texts(ui.nodes()))
-    assert ("Výuková videa (2)" in visible)==(name=="video-full.zip"),visible
+    start_of("a")
+    assert bool(cards())==(name=="video-full.zip"),name
 ui.export_zip("Vytvořit kompletní zálohu","skolni-partak-zaloha-","video-restored.zip")
 after=verify_archive("video-restored.zip")
 # Reading anchors can change during above navigation; compare actual quiz history.
 assert {k:v for k,v in before.items() if k.startswith(("u2.","u3."))}=={k:v for k,v in after.items() if k.startswith(("u2.","u3."))}
 print("PASS video backup, deduplicated objects, old backup, restore, grade isolation and preserved quiz history")
+

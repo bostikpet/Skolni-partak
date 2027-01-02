@@ -95,3 +95,5 @@ Původní běh 52769095998 ověřil APP-001 až APP-006 a shodu testovaných/př
 ## APP-007 – 1. 1. 2027
 
 Pracovní větev `video-097` z `design-096` @ `bed1f50cccbfee16a600d70fa30aaf8565e75009`. Rozsah a akceptace v issue #22. Import, katalog, přehrávač a napojení úplné zálohy jsou kandidátní kód, čeká na skutečnou kompilaci a emulátor. Nezměněn podpis, main ani vydávací pravidla; žádné skutečné MP4 v Git. Stav testů evidovat v issue #22.
+
+2. 1. 2027: Na žádost Petra jsou náhledy získány z lokálního MP4, dekódovány mimo UI, bez dalšího souboru v balíčku. Na začátku posuvné části učiva, jedno video přes šířku, více jako vodorovný pás, prázdný panel neexistuje. Klepnutí na kartu zahájí přehrávání. Beze změny formátu ZIP, úložiště, podpisu a redesignu. Emulátorový test rozšířen; výsledek ověřit na posledním commitu.
